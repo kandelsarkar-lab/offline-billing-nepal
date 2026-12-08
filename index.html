@@ -657,6 +657,7 @@ body.modal-open { overflow: hidden; }
   <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></symbol>
   <symbol id="i-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
   <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 9.2c.2-.5.4-.5.7-.5h.6c.2 0 .4 0 .6.5l.7 1.7c.1.2.1.4 0 .6l-.3.5c-.1.2-.2.3 0 .5.3.5.8 1.1 1.4 1.5.7.5 1.3.7 1.6.5l.5-.6c.2-.2.4-.2.6-.1l1.7.8c.4.2.5.4.5.6v.5c-.1.4-.5.9-1.1 1.1-.6.2-1.4.2-2.4-.2-1.3-.5-2.5-1.5-3.5-2.8-.8-1.1-1.3-2.2-1.3-3.1 0-.7.2-1.2.3-1.5z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
 </svg>
@@ -712,6 +713,59 @@ const money = (n) => `${esc(S().currency || 'Rs.')} ${fmt(n)}`;
 const pad2 = (n) => String(n).padStart(2, '0');
 const pad4 = (n) => String(n).padStart(4, '0');
 const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+
+function normalizePhoneForWhatsApp(phone, defaultCountryCode) {
+  let digits = String(phone || '').replace(/[^0-9+]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('+')) digits = digits.slice(1);
+  digits = digits.replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  // Nepal local numbers often start with 98/97 (10 digits). Add default country code if missing.
+  const cc = String(defaultCountryCode || '977').replace(/[^0-9]/g, '') || '977';
+  if (digits.length === 10 && digits.startsWith('9')) digits = cc + digits;
+  if (digits.length === 11 && digits.startsWith('0')) digits = cc + digits.slice(1);
+  return digits;
+}
+
+function buildInvoiceWhatsAppMessage(inv) {
+  const s = S();
+  const party = inv.party || {};
+  const lines = [];
+  lines.push(`*${s.businessName || 'Invoice'}*`);
+  lines.push(`${typeLabel(inv.type)}: ${inv.no}`);
+  lines.push(`Date: ${formatDate(inv.date)}${s.showBS ? ` (${bsShort(inv.date)} BS)` : ''}`);
+  lines.push(`Customer: ${party.name || 'Walk-in Customer'}`);
+  lines.push('');
+  lines.push('Items:');
+  (inv.items || []).slice(0, 20).forEach((it, i) => {
+    lines.push(`${i + 1}. ${it.name} x ${fmt(it.qty)} = ${s.currency || 'Rs.'} ${fmt(it.total !== undefined ? it.total : (num(it.qty) * num(it.rate)))}`);
+  });
+  if ((inv.items || []).length > 20) lines.push(`...and ${(inv.items || []).length - 20} more item(s)`);
+  lines.push('');
+  lines.push(`Total: ${s.currency || 'Rs.'} ${fmt(inv.total)}`);
+  if (inv.type !== 'estimate') {
+    lines.push(`Received: ${s.currency || 'Rs.'} ${fmt(inv.received)}`);
+    lines.push(`Due: ${s.currency || 'Rs.'} ${fmt(Math.max(0, num(inv.total) - num(inv.received)))}`);
+  }
+  if (inv.note) lines.push(`Note: ${inv.note}`);
+  if (s.footerNote) lines.push('');
+  if (s.footerNote) lines.push(s.footerNote);
+  return lines.join('\n');
+}
+
+function openWhatsAppForInvoice(id, opts = {}) {
+  const inv = DB.invoices.find((i) => i.id === id);
+  if (!inv) { toast('Invoice not found', 'error'); return; }
+  const s = S();
+  const phone = normalizePhoneForWhatsApp(inv.party?.phone || '', s.whatsappDefaultCountryCode || '977');
+  const text = buildInvoiceWhatsAppMessage(inv);
+  const url = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
+    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+  if (!phone && !opts.silentNoPhone) toast('Customer phone missing. WhatsApp will open without a selected contact.', 'warn');
+  window.open(url, '_blank');
+}
 const APP_VERSION = '1.4.0';
 const THEME_KEY = 'offline-billing-nepal-theme';
 let deferredInstallPrompt = null;
@@ -908,6 +962,9 @@ function defaultSettings() {
     footerNote: 'Thank you for your business!',
     terms: 'Goods once sold will not be taken back.',
     bankDetails: '',
+    whatsappShare: false,
+    whatsappAuto: false,
+    whatsappDefaultCountryCode: '977',
   };
 }
 function blankDB() {
@@ -1185,6 +1242,7 @@ function handleAction(action, id, el, idx) {
       if (inv) printInvoice(inv, el.dataset.size || 'a4');
       break;
     }
+    case 'whatsapp-invoice': openWhatsAppForInvoice(id); break;
     case 'pay-invoice': openPaymentModal(id); break;
     case 'del-invoice': deleteInvoice(id); break;
     case 'new-product': openProductModal(null, el.dataset.for === 'bill'); break;
@@ -2260,15 +2318,28 @@ function saveBill(autoPrint) {
   render();
   openInvoicePreview(inv, autoPrint);
   toast(`Invoice ${inv.no} saved`);
+  const waSetting = S();
+  if (waSetting.whatsappShare && waSetting.whatsappAuto) {
+    const phone = normalizePhoneForWhatsApp(inv.party?.phone || '', waSetting.whatsappDefaultCountryCode || '977');
+    if (phone) {
+      setTimeout(() => openWhatsAppForInvoice(inv.id, { silentNoPhone: true }), 350);
+    }
+  }
 }
 
 function openInvoicePreview(inv, autoPrint) {
   if (!inv) return;
+  const s = S();
+  const wa = s.whatsappShare ? `<button type="button" class="btn" data-act="whatsapp-invoice" data-id="${inv.id}" style="background:#16a34a;border-color:#16a34a;color:#fff">${ico('whatsapp')} Send on WhatsApp</button>` : '';
+  const phoneHint = s.whatsappShare && !normalizePhoneForWhatsApp(inv.party?.phone || '', s.whatsappDefaultCountryCode || '977')
+    ? `<div class="notice" style="margin-top:10px">No customer phone on this bill. WhatsApp will open with the message ready; choose the contact there.</div>`
+    : '';
   openModal({
     title: `Invoice ${esc(inv.no)}`,
     wide: true,
-    body: `<div class="preview-note">Print, save as PDF, or close. Use your browser's print dialog to choose a printer.</div><div class="invoice-preview">${invoiceTemplate(inv, 'a4')}</div>`,
+    body: `<div class="preview-note">Print, save as PDF${s.whatsappShare ? ', or send on WhatsApp' : ''}. Use your browser's print dialog to choose a printer.</div>${phoneHint}<div class="invoice-preview">${invoiceTemplate(inv, 'a4')}</div>`,
     footer: `
+      ${wa}
       <button type="button" class="btn" data-act="print-invoice" data-id="${inv.id}" data-size="thermal">${ico('print')} Thermal 80mm</button>
       <button type="button" class="btn primary" data-act="print-invoice" data-id="${inv.id}" data-size="a4">${ico('print')} Print A4</button>
       <button type="button" class="btn ghost" data-act="close-modal">Close</button>`,
@@ -3217,6 +3288,12 @@ function settingsHTML() {
             <div class="field span-2"><label>Terms &amp; conditions</label><textarea class="input" name="terms" rows="2">${esc(s.terms)}</textarea></div>
             <div class="field span-2"><label>Footer note</label><input class="input" name="footerNote" value="${esc(s.footerNote)}"></div>
             <div class="field span-2"><label class="check"><input type="checkbox" name="showBS" ${s.showBS ? 'checked' : ''}> Show Bikram Sambat (BS) dates on invoices</label></div>
+            <div class="field span-2" style="margin-top:4px"><div class="inv-label" style="margin-bottom:8px">WhatsApp bill sharing (optional)</div>
+              <label class="check"><input type="checkbox" name="whatsappShare" ${s.whatsappShare ? 'checked' : ''}> Show WhatsApp send button on bills</label>
+              <label class="check" style="margin-top:8px"><input type="checkbox" name="whatsappAuto" ${s.whatsappAuto ? 'checked' : ''}> Auto-open WhatsApp after saving a bill (when phone is available)</label>
+              <small>Uses WhatsApp/WhatsApp Web on this device. No data is sent to any server by this app. You still press Send in WhatsApp.</small>
+            </div>
+            <div class="field"><label>Default country code</label><input class="input" name="whatsappDefaultCountryCode" value="${esc(s.whatsappDefaultCountryCode || '977')}" placeholder="977"><small>Used when customer phone has no country code (Nepal: 977).</small></div>
           </div>
           <div class="form-actions"><button type="submit" class="btn primary">${ico('check')} Save settings</button></div>
         </form>
@@ -3308,6 +3385,9 @@ function mountSettings() {
     s.terms = String(fd.get('terms') || '').trim();
     s.footerNote = String(fd.get('footerNote') || '').trim();
     s.showBS = form.elements.showBS.checked;
+    s.whatsappShare = form.elements.whatsappShare.checked;
+    s.whatsappAuto = form.elements.whatsappAuto ? form.elements.whatsappAuto.checked : false;
+    s.whatsappDefaultCountryCode = String(fd.get('whatsappDefaultCountryCode') || '977').replace(/[^0-9]/g, '') || '977';
     saveDB();
     render();
     toast('Settings saved');

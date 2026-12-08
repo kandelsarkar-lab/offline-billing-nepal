@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format is based on 
 - Transfer is protected by a secret code (AES-GCM + PBKDF2); the receiver must enter the code to import.
 - Share transfer by QR scan, copied transfer text, or downloaded transfer file.
 - Transfer receive supports QR scan, pasted text, or file import.
+- **Optional WhatsApp bill sharing:** send a saved bill summary to a customer via WhatsApp/WhatsApp Web (manual button, optional auto-open when phone is available). Off by default.
 
 ## [1.3.0] - 2026-11-29
 
