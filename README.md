@@ -98,10 +98,11 @@ It is designed for **kirana shops, hotels and restaurants, offices, companies, w
 - Export products and contacts back to CSV for editing or backup.
 - Existing products with the same barcode, SKU or name are updated on import.
 
-### Data & backup
+### Data, backup & device transfer
 
 - Data is stored in the browser's **localStorage** on your device.
 - Export a **JSON backup** and restore it later.
+- **Transfer data to another device** (mobile ↔ computer) using an encrypted transfer code + QR/text. The receiver needs the secret code to import.
 - Load demo data to explore the app.
 - Works from `file://`, a USB drive, or GitHub Pages.
 - No backend, no database server, no cloud dependency.

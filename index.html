@@ -409,6 +409,13 @@ body.modal-open { overflow: hidden; }
 .scan-note { margin-top: 10px; font-size: 11px; }
 .inline-field { display: flex; gap: 6px; align-items: stretch; }
 .inline-field .input { flex: 1; min-width: 0; }
+.transfer-code { font-size: 28px; font-weight: 800; letter-spacing: .18em; text-align: center; padding: 14px; border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 12px; color: #1d4ed8; margin: 10px 0; user-select: all; }
+.transfer-qr { display:flex; justify-content:center; padding:12px; background:#fff; border:1px solid var(--line); border-radius:12px; margin:10px 0; }
+.transfer-qr img, .transfer-qr canvas { max-width: 260px; width: 100%; height: auto; image-rendering: pixelated; }
+.transfer-box { width:100%; min-height:110px; font-size:11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.transfer-steps { display:grid; gap:8px; margin:10px 0; }
+.transfer-step { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; background:#f8fafc; border:1px solid var(--line); border-radius:10px; font-size:12px; }
+.transfer-step .num { width:22px; height:22px; border-radius:999px; background:#1d4ed8; color:#fff; display:grid; place-items:center; font-size:11px; font-weight:800; flex:none; }
 @media (max-width: 640px) {
   .scan-stage { aspect-ratio: 3 / 4; }
   .scan-frame { inset: 18% 10%; }
@@ -705,7 +712,7 @@ const money = (n) => `${esc(S().currency || 'Rs.')} ${fmt(n)}`;
 const pad2 = (n) => String(n).padStart(2, '0');
 const pad4 = (n) => String(n).padStart(4, '0');
 const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const THEME_KEY = 'offline-billing-nepal-theme';
 let deferredInstallPrompt = null;
 
@@ -1201,6 +1208,15 @@ function handleAction(action, id, el, idx) {
     case 'welcome-demo': closeModal(); loadDemoData(); break;
     case 'export-backup': exportBackup(); break;
     case 'import-backup': { const f = $('#importFile'); if (f) f.click(); else toast('Open Settings to import a backup', 'warn'); break; }
+    case 'transfer-send': openTransferSend(); break;
+    case 'transfer-receive': openTransferReceive(); break;
+    case 'transfer-copy': copyTransferText(); break;
+    case 'transfer-download': downloadTransferFile(); break;
+    case 'transfer-scan': scanTransferQr(); break;
+    case 'transfer-apply': applyTransferImport(); break;
+    case 'transfer-qr-prev': if (transferState && transferState.mode === 'send') { transferState.qrIndex = Math.max(0, (transferState.qrIndex || 0) - 1); renderCurrentTransferQr(); } break;
+    case 'transfer-qr-next': if (transferState && transferState.mode === 'send') { transferState.qrIndex = Math.min((transferState.chunks?.length || 1) - 1, (transferState.qrIndex || 0) + 1); renderCurrentTransferQr(); } break;
+    case 'transfer-clear-parts': if (transferState && transferState.mode === 'receive') { transferState.parts = {}; transferState.activeTransferId = ''; } openTransferReceive({ code: $('#receiveCode') ? $('#receiveCode').value : '', text: $('#receiveText') ? $('#receiveText').value : '' }); break;
     case 'load-demo': closeModal(); loadDemoData(); break;
     case 'reset-all': resetAll(); break;
     case 'remove-logo': S().logo = ''; saveDB(); render(); toast('Logo removed'); break;
@@ -1677,7 +1693,7 @@ function submitManualBarcode() {
   const input = $('#scanManual');
   if (!input) return;
   const code = input.value.trim();
-  if (!code) { scanStatus(`${ico('warning')} Type a code first, or scan one with the camera.`, 'warn'); input.focus(); return; }
+  if (!code) { scanStatus(`${ico('warning')} Type or paste a value first.`, 'warn'); input.focus(); return; }
   input.value = '';
   if (scannerState) scannerState.manualUsed = true;
   handleScannedCode(code, false);
@@ -1698,6 +1714,14 @@ function handleScannedCode(raw, fromCamera = false) {
     scanFeedback('ok');
     scanStatus(`${ico('check')} <strong>${esc(code)}</strong> captured. Opening the product form…`, 'ok');
     if (typeof s.onCode === 'function') s.onCode(key, closeBarcodeScanner);
+    return;
+  }
+
+  if (s.mode === 'transfer') {
+    scanFeedback('ok');
+    scanStatus(`${ico('check')} Transfer QR scanned.`, 'ok');
+    const payload = raw.trim();
+    if (typeof s.onCode === 'function') s.onCode(payload, closeBarcodeScanner);
     return;
   }
 
@@ -1755,8 +1779,9 @@ function openBarcodeScanner(mode = 'bill', onCode = null) {
   stopScanner();
   const prefs = loadScanPrefs();
   scannerState = { mode, onCode, stream: null, raf: 0, detector: null, running: false, busy: false, count: 0, manualUsed: false, lastCode: '', lastAt: 0, sound: prefs.sound, vibrate: prefs.vibrate, devices: [], deviceIndex: -1, lastDeviceId: '' };
+  const scanTitle = mode === 'product' ? 'Scan product barcode' : mode === 'transfer' ? 'Scan transfer QR' : 'Scan to add items';
   openModal({
-    title: mode === 'product' ? 'Scan product barcode' : 'Scan to add items',
+    title: scanTitle,
     wide: true,
     body: `
       <div class="scan-stage" id="scanStage">
@@ -1771,17 +1796,17 @@ function openBarcodeScanner(mode = 'bill', onCode = null) {
       <div id="scanLast" class="scan-last" hidden></div>
       <div id="scanTally" class="scan-tally" hidden>0 scanned this session</div>
       <div class="scan-manual">
-        <input class="input" id="scanManual" autocomplete="off" inputmode="text" placeholder="Or type / paste a code and press Enter">
-        <button type="button" class="btn primary" data-act="scan-manual">${ico('plus')} Add code</button>
+        <input class="input" id="scanManual" autocomplete="off" inputmode="text" placeholder="${mode === 'transfer' ? 'Or paste transfer text/code manually' : 'Or type / paste a code and press Enter'}">
+        <button type="button" class="btn primary" data-act="scan-manual">${ico('plus')} ${mode === 'transfer' ? 'Use text' : 'Add code'}</button>
       </div>
       <div class="scan-tools">
         <label class="check scan-toggle"><input type="checkbox" id="scanSound" ${prefs.sound ? 'checked' : ''}> Beep sound</label>
         <label class="check scan-toggle"><input type="checkbox" id="scanVibrate" ${prefs.vibrate ? 'checked' : ''}> Vibration</label>
         <button type="button" class="btn sm" id="scanSwitch" hidden>${ico('camera')} Switch camera</button>
         <button type="button" class="btn sm" id="scanTorch" hidden>${ico('sun')} Torch</button>
-        <button type="button" class="btn sm" data-act="scan-add-product" id="scanAddProduct" hidden>${ico('box')} Add this product</button>
+        <button type="button" class="btn sm" data-act="scan-add-product" id="scanAddProduct" ${mode === 'transfer' ? 'style="display:none"' : ''} hidden>${ico('box')} Add this product</button>
       </div>
-      <div class="scan-note muted">Works with mobile back camera or laptop webcam. Keep the barcode inside the frame; good light helps.</div>`,
+      <div class="scan-note muted">${mode === 'transfer' ? 'Scan the transfer QR shown on the other device. The secret code is still required to import.' : 'Works with mobile back camera or laptop webcam. Keep the barcode inside the frame; good light helps.'}</div>`,
     footer: `<button type="button" class="btn ghost" data-act="close-modal">Done</button>`,
     onMount: () => {
       setTimeout(() => { const m = $('#scanManual'); if (m) m.blur(); }, 90); // keep the phone keyboard closed
@@ -3241,6 +3266,14 @@ function settingsHTML() {
           </div>
         </section>
         <section class="card">
+          <div class="card-head"><div><h2>Transfer to another device</h2><p>Move data phone ↔ computer securely</p></div></div>
+          <p class="muted">Send your data with a secret transfer code. The transfer is encrypted, so others cannot read it. Use QR scan or copy/paste the transfer text.</p>
+          <div class="stack-buttons">
+            <button type="button" class="btn primary" data-act="transfer-send">${ico('upload')} Send data from this device</button>
+            <button type="button" class="btn" data-act="transfer-receive">${ico('download')} Receive data on this device</button>
+          </div>
+        </section>
+        <section class="card">
           <div class="card-head"><div><h2>Danger zone</h2><p>These actions cannot be undone</p></div></div>
           <button type="button" class="btn danger full" data-act="reset-all">${ico('trash')} Erase all data</button>
           <p class="muted" style="margin-top:10px">This removes products, invoices, purchases, customers and settings from this browser.</p>
@@ -3329,14 +3362,7 @@ function handleImportFile(e) {
   reader.onload = () => {
     try {
       const data = JSON.parse(reader.result);
-      if (!data || typeof data !== 'object' || !Array.isArray(data.products) || !Array.isArray(data.invoices)) throw new Error('Not a valid backup');
-      if (!confirm('Replace all current data with this backup?')) return;
-      DB = migrate(data);
-      saveDB();
-      draft = null;
-      purchaseDraft = null;
-      render();
-      toast('Backup restored');
+      applyImportedData(data, 'backup');
     } catch (err) {
       console.error(err);
       toast('Invalid backup file', 'error');
@@ -3345,6 +3371,454 @@ function handleImportFile(e) {
   reader.readAsText(file);
   e.target.value = '';
 }
+
+function applyImportedData(data, sourceLabel) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.products) || !Array.isArray(data.invoices)) throw new Error('Not a valid backup');
+  const label = sourceLabel === 'transfer' ? 'transfer' : 'backup';
+  if (!confirm(`Replace all current data on this device with this ${label}?`)) return false;
+  DB = migrate(data);
+  saveDB();
+  draft = null;
+  purchaseDraft = null;
+  render();
+  toast(label === 'transfer' ? 'Data received successfully' : 'Backup restored');
+  return true;
+}
+
+/* ---------------- secure device transfer ---------------- */
+let transferState = null;
+const TRANSFER_PREFIX = 'BNTRANSFER1:';
+const QR_LIB_URL = './vendor/qrcode-generator.js';
+
+function b64urlEncodeBytes(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+function b64urlDecodeBytes(str) {
+  const b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(String(str || '').length / 4) * 4, '=');
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return btoa(bin);
+}
+function b64ToBytes(str) {
+  const bin = atob(String(str || ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function randomCode(len = 8) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = new Uint8Array(len);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < len; i++) out += chars[bytes[i] % chars.length];
+  return out;
+}
+function normalizeTransferCode(v) {
+  return String(v || '').toUpperCase().replace(/[^A-Z2-9]/g, '').slice(0, 16);
+}
+function formatTransferCode(v) {
+  const c = normalizeTransferCode(v);
+  return c.replace(/(.{4})/g, '$1-').replace(/-$/, '');
+}
+async function deriveTransferKey(code, salt) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(normalizeTransferCode(code)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+async function compressBytes(bytes) {
+  if (typeof CompressionStream === 'undefined') return { bytes, encoding: 'plain' };
+  try {
+    const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+    const out = new Uint8Array(await new Response(stream).arrayBuffer());
+    return { bytes: out, encoding: 'gzip' };
+  } catch (err) {
+    return { bytes, encoding: 'plain' };
+  }
+}
+async function decompressBytes(bytes, encoding) {
+  if (encoding === 'gzip') {
+    if (typeof DecompressionStream === 'undefined') throw new Error('This browser cannot open a compressed transfer');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  return bytes;
+}
+function loadQrLib() {
+  const existing = window.qrcode || globalThis.qrcode;
+  if (typeof existing === 'function') return Promise.resolve(existing);
+  if (window.__qrLibPromise) return window.__qrLibPromise;
+  window.__qrLibPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = QR_LIB_URL;
+    script.async = true;
+    script.onload = () => {
+      const q = window.qrcode || globalThis.qrcode;
+      if (typeof q === 'function') resolve(q);
+      else reject(new Error('QR library loaded but was not found'));
+    };
+    script.onerror = () => reject(new Error('Could not load QR library'));
+    document.head.appendChild(script);
+  }).catch((err) => { window.__qrLibPromise = null; throw err; });
+  return window.__qrLibPromise;
+}
+
+async function makeTransferPackage() {
+  if (!window.crypto || !crypto.subtle) throw new Error('Secure transfer is not supported in this browser');
+  const payload = { app: 'Billing Nepal', type: 'billing-nepal-transfer', version: 1, exportedAt: new Date().toISOString(), data: DB };
+  const plain = new TextEncoder().encode(JSON.stringify(payload));
+  const compressed = await compressBytes(plain);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const code = randomCode(8);
+  const key = await deriveTransferKey(code, salt);
+  const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, compressed.bytes);
+  const envelope = {
+    v: 1,
+    app: 'Billing Nepal',
+    enc: 'A256GCM',
+    kdf: 'PBKDF2-SHA256-120000',
+    comp: compressed.encoding,
+    salt: b64urlEncodeBytes(salt),
+    iv: b64urlEncodeBytes(iv),
+    data: b64urlEncodeBytes(new Uint8Array(cipherBuf)),
+  };
+  const text = TRANSFER_PREFIX + b64urlEncodeBytes(new TextEncoder().encode(JSON.stringify(envelope)));
+  return { code, text, bytes: new TextEncoder().encode(text).length };
+}
+
+function chunkTransferText(text, size = 900) {
+  const clean = String(text || '').trim();
+  const parts = [];
+  for (let i = 0; i < clean.length; i += size) parts.push(clean.slice(i, i + size));
+  return parts.length ? parts : [''];
+}
+function makeTransferPartPayload(transferId, index, total, chunk) {
+  return `BNTP1|${transferId}|${index}|${total}|${chunk}`;
+}
+function parseTransferPart(text) {
+  const raw = String(text || '').trim();
+  if (!raw.startsWith('BNTP1|')) return null;
+  const parts = raw.split('|');
+  if (parts.length < 5) return null;
+  const transferId = parts[1] || '';
+  const index = Number(parts[2]);
+  const total = Number(parts[3]);
+  const chunk = parts.slice(4).join('|');
+  if (!transferId || !Number.isFinite(index) || !Number.isFinite(total) || index < 1 || total < 1 || index > total || !chunk) return null;
+  return { transferId, index, total, chunk };
+}
+
+function parseTransferText(text) {
+  let raw = String(text || '').trim();
+  if (!raw) throw new Error('Paste a transfer text first');
+  // accept a chunked QR part by itself
+  const part = parseTransferPart(raw);
+  if (part) {
+    if (part.total !== 1) throw new Error(`This is transfer QR part ${part.index} of ${part.total}. Scan or paste all parts.`);
+    raw = part.chunk;
+  }
+  if (raw.startsWith(TRANSFER_PREFIX)) raw = raw.slice(TRANSFER_PREFIX.length);
+  raw = raw.replace(/\s+/g, '');
+  let obj;
+  try {
+    obj = JSON.parse(new TextDecoder().decode(b64urlDecodeBytes(raw)));
+  } catch (err) {
+    // also accept plain JSON backup as a convenience
+    try {
+      obj = JSON.parse(String(text || '').trim());
+      if (obj && Array.isArray(obj.products) && Array.isArray(obj.invoices)) return { plainBackup: obj };
+    } catch (e) {}
+    throw new Error('This transfer text is not valid');
+  }
+  if (obj && Array.isArray(obj.products) && Array.isArray(obj.invoices)) return { plainBackup: obj };
+  if (!obj || obj.v !== 1 || !obj.salt || !obj.iv || !obj.data) throw new Error('This transfer package is not valid');
+  return { envelope: obj };
+}
+
+async function decryptTransferEnvelope(envelope, code) {
+  if (!window.crypto || !crypto.subtle) throw new Error('Secure transfer is not supported in this browser');
+  const clean = normalizeTransferCode(code);
+  if (clean.length < 6) throw new Error('Enter the transfer code');
+  const salt = b64urlDecodeBytes(envelope.salt);
+  const iv = b64urlDecodeBytes(envelope.iv);
+  const data = b64urlDecodeBytes(envelope.data);
+  const key = await deriveTransferKey(clean, salt);
+  let plainBuf;
+  try {
+    plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, data);
+  } catch (err) {
+    throw new Error('Wrong code or damaged transfer');
+  }
+  const bytes = await decompressBytes(new Uint8Array(plainBuf), envelope.comp || 'plain');
+  const payload = JSON.parse(new TextDecoder().decode(bytes));
+  if (payload && payload.data && Array.isArray(payload.data.products) && Array.isArray(payload.data.invoices)) return payload.data;
+  if (payload && Array.isArray(payload.products) && Array.isArray(payload.invoices)) return payload;
+  throw new Error('Transfer data is not valid');
+}
+
+async function renderTransferQr(text) {
+  const box = $('#transferQr');
+  if (!box) return;
+  const qr = await loadQrLib();
+  let model = null;
+  for (const level of ['M', 'L']) {
+    try {
+      const m = qr(0, level);
+      m.addData(text, 'Byte');
+      m.make();
+      model = m;
+      break;
+    } catch (err) {
+      model = null;
+    }
+  }
+  if (!model) {
+    box.innerHTML = '<span class="muted">This data is too large for a QR code. Use <strong>Copy transfer text</strong> or <strong>Download transfer file</strong> (the secret code still protects it).</span>';
+    return;
+  }
+  const count = model.getModuleCount();
+  const scale = Math.max(2, Math.floor(260 / Math.max(1, count)));
+  const size = count * scale;
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#0f172a';
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (model.isDark(r, c)) ctx.fillRect(c * scale, r * scale, scale, scale);
+    }
+  }
+  box.innerHTML = '';
+  box.appendChild(canvas);
+  // expose for debugging/verification
+  box.dataset.ready = '1';
+}
+
+async function openTransferSend() {
+  try {
+    const pkg = await makeTransferPackage();
+    const chunks = chunkTransferText(pkg.text, 850);
+    const transferId = randomCode(6);
+    transferState = { mode: 'send', ...pkg, transferId, chunks, qrIndex: 0 };
+    openModal({
+      title: 'Send data to another device',
+      wide: true,
+      body: `
+        <div class="notice">Your data is encrypted. The receiver needs this <strong>transfer code</strong> to open it.</div>
+        <div class="transfer-steps">
+          <div class="transfer-step"><div class="num">1</div><div>On the other device open <strong>Settings → Receive data</strong>.</div></div>
+          <div class="transfer-step"><div class="num">2</div><div>Share the transfer code and scan the QR code(s), or copy/download the transfer text.</div></div>
+          <div class="transfer-step"><div class="num">3</div><div>Receiver enters the code and imports. Existing data on that device will be replaced.</div></div>
+        </div>
+        <div class="field"><label>Transfer code (keep/share this)</label><div class="transfer-code" id="transferCode">${esc(formatTransferCode(pkg.code))}</div></div>
+        <div class="field"><label>QR transfer (scan on the other device)</label>
+          <div class="transfer-qr" id="transferQr"><span class="muted">Creating QR…</span></div>
+          <div id="transferQrMeta" class="muted" style="text-align:center; margin-top:6px"></div>
+          <div class="scan-tools" id="transferQrTools" style="justify-content:center; margin-top:8px">
+            <button type="button" class="btn sm" id="transferQrPrev" data-act="transfer-qr-prev">Prev QR</button>
+            <button type="button" class="btn sm" id="transferQrNext" data-act="transfer-qr-next">Next QR</button>
+          </div>
+          <small>If there is more than one QR, the receiver must scan each QR part. For easiest transfer, use copy/download text.</small>
+        </div>
+        <div class="field"><label>Transfer text (copy/paste)</label><textarea class="input transfer-box" id="transferText" readonly>${esc(pkg.text)}</textarea><small>Size: ${Math.ceil(pkg.bytes / 1024)} KB</small></div>
+      `,
+      footer: `<button type="button" class="btn" data-act="transfer-copy">${ico('file')} Copy transfer text</button><button type="button" class="btn" data-act="transfer-download">${ico('download')} Download transfer file</button><button type="button" class="btn primary" data-act="close-modal">Done</button>`,
+      onMount: async () => {
+        await renderCurrentTransferQr();
+      },
+    });
+  } catch (err) {
+    console.error(err);
+    toast(err.message || 'Could not create transfer', 'error');
+  }
+}
+
+async function renderCurrentTransferQr() {
+  const s = transferState;
+  const box = $('#transferQr');
+  const meta = $('#transferQrMeta');
+  if (!s || s.mode !== 'send' || !box) return;
+  const total = s.chunks.length;
+  const idx = Math.max(0, Math.min(total - 1, s.qrIndex || 0));
+  s.qrIndex = idx;
+  const payload = total === 1 ? s.text : makeTransferPartPayload(s.transferId, idx + 1, total, s.chunks[idx]);
+  try {
+    await renderTransferQr(payload);
+  } catch (err) {
+    box.innerHTML = '<span class="muted">QR could not be shown. Use copy/download instead.</span>';
+  }
+  if (meta) meta.textContent = total === 1 ? 'Scan this QR on the other device.' : `QR part ${idx + 1} of ${total}. Scan all parts on the receiving device.`;
+  const prev = $('#transferQrPrev');
+  const next = $('#transferQrNext');
+  if (prev) prev.disabled = total <= 1 || idx === 0;
+  if (next) next.disabled = total <= 1 || idx >= total - 1;
+  const tools = $('#transferQrTools');
+  if (tools) tools.style.display = total > 1 ? 'flex' : 'none';
+}
+
+function openTransferReceive(prefill) {
+  transferState = { mode: 'receive', parts: (transferState && transferState.mode === 'receive' && transferState.parts) ? transferState.parts : {} };
+  const preParts = transferState.parts || {};
+  openModal({
+    title: 'Receive data on this device',
+    wide: true,
+    body: `
+      <div class="notice warn">Importing will replace all products, invoices, purchases, customers and settings on <strong>this</strong> device. Export a backup first if needed.</div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="field span-2"><label>Transfer code</label><input class="input" id="receiveCode" placeholder="XXXX-XXXX" autocomplete="off" value="${esc(prefill && prefill.code ? prefill.code : '')}"></div>
+        <div class="field span-2"><label>Transfer text</label><textarea class="input transfer-box" id="receiveText" placeholder="Paste transfer text here (starts with BNTRANSFER1:)">${esc(prefill && prefill.text ? prefill.text : '')}</textarea></div>
+      </div>
+      <div class="scan-tools" style="margin-top:10px">
+        <button type="button" class="btn sm" data-act="transfer-scan">${ico('camera')} Scan transfer QR</button>
+        <label class="btn sm" style="margin:0; cursor:pointer">${ico('upload')} Choose transfer file<input type="file" id="transferFileInput" accept=".txt,.json,text/plain,application/json" hidden></label>
+        <button type="button" class="btn sm ghost" data-act="transfer-clear-parts">Clear scanned parts</button>
+      </div>
+      <div id="receiveParts" class="muted" style="margin-top:8px">${transferReceivePartsLabel()}</div>
+      <div id="receiveStatus" class="muted" style="margin-top:10px">${transferReceivePartsLabel() ? transferReceivePartsLabel() + '. Scan remaining parts or enter code and import.' : 'Ask the sender for the code and QR/text.'}</div>
+    `,
+    footer: `<button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button type="button" class="btn primary" data-act="transfer-apply">Import data</button>`,
+    onMount: () => {
+      const f = $('#transferFileInput');
+      if (f) f.addEventListener('change', () => {
+        const file = f.files && f.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const t = $('#receiveText');
+          if (t) t.value = String(reader.result || '');
+          const s = $('#receiveStatus');
+          if (s) s.textContent = 'Transfer file loaded. Enter code and tap Import data.';
+        };
+        reader.readAsText(file);
+      });
+    },
+  });
+}
+
+function transferReceivePartsLabel() {
+  const st = transferState && transferState.mode === 'receive' ? transferState : null;
+  if (!st || !st.parts) return '';
+  const ids = Object.keys(st.parts);
+  if (!ids.length) return '';
+  const id = st.activeTransferId || ids[0];
+  const p = st.parts[id];
+  if (!p) return '';
+  const got = Object.keys(p.chunks).length;
+  return `Scanned ${got}/${p.total} QR part(s)`;
+}
+
+async function copyTransferText() {
+  const text = transferState && transferState.text ? transferState.text : ($('#transferText') ? $('#transferText').value : '');
+  if (!text) { toast('No transfer text to copy', 'warn'); return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Transfer text copied');
+  } catch (err) {
+    const ta = $('#transferText');
+    if (ta) { ta.focus(); ta.select(); document.execCommand('copy'); toast('Transfer text copied'); }
+    else toast('Could not copy automatically', 'warn');
+  }
+}
+
+function downloadTransferFile() {
+  const text = transferState && transferState.text ? transferState.text : ($('#transferText') ? $('#transferText').value : '');
+  if (!text) { toast('No transfer to download', 'warn'); return; }
+  download(`billing-transfer-${todayISO()}.txt`, text, 'text/plain;charset=utf-8');
+  toast('Transfer file downloaded');
+}
+
+function scanTransferQr() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('Camera is not available on this device', 'warn');
+    return;
+  }
+  const receiveCode = $('#receiveCode') ? $('#receiveCode').value : '';
+  const prevText = $('#receiveText') ? $('#receiveText').value : '';
+  const existing = (transferState && transferState.mode === 'receive') ? transferState : { mode: 'receive', parts: {} };
+  closeModal();
+  openBarcodeScanner('transfer', (payload, done) => {
+    const part = parseTransferPart(payload);
+    if (part) {
+      const st = (transferState && transferState.mode === 'receive') ? transferState : existing;
+      st.parts = st.parts || {};
+      const entry = st.parts[part.transferId] || { total: part.total, chunks: {} };
+      entry.total = part.total;
+      entry.chunks[String(part.index)] = part.chunk;
+      st.parts[part.transferId] = entry;
+      st.activeTransferId = part.transferId;
+      transferState = st;
+      const got = Object.keys(entry.chunks).length;
+      if (got >= entry.total) {
+        const joined = Array.from({ length: entry.total }, (_, i) => entry.chunks[String(i + 1)] || '').join('');
+        if (typeof done === 'function') done();
+        openTransferReceive({ code: receiveCode, text: joined });
+        const status = $('#receiveStatus');
+        if (status) status.textContent = 'All transfer QR parts scanned. Enter the transfer code and tap Import data.';
+        return;
+      }
+      if (typeof done === 'function') done();
+      openTransferReceive({ code: receiveCode, text: prevText });
+      const status = $('#receiveStatus');
+      if (status) status.textContent = `Scanned QR part ${got}/${entry.total}. Scan the next QR part.`;
+      const parts = $('#receiveParts');
+      if (parts) parts.textContent = transferReceivePartsLabel();
+      return;
+    }
+    if (typeof done === 'function') done();
+    openTransferReceive({ code: receiveCode, text: payload });
+    const status = $('#receiveStatus');
+    if (status) status.textContent = 'QR scanned. Enter the transfer code and tap Import data.';
+  });
+}
+
+async function applyTransferImport() {
+  const code = $('#receiveCode') ? $('#receiveCode').value : '';
+  const text = $('#receiveText') ? $('#receiveText').value : '';
+  const status = $('#receiveStatus');
+  try {
+    let raw = String(text || '').trim();
+    if (!raw) {
+      // if full QR parts already collected, use them
+      const st = transferState && transferState.mode === 'receive' ? transferState : null;
+      const id = st && (st.activeTransferId || Object.keys(st.parts || {})[0]);
+      const p = st && st.parts && id ? st.parts[id] : null;
+      if (p) {
+        const got = Object.keys(p.chunks).length;
+        if (got >= p.total) raw = Array.from({ length: p.total }, (_, i) => p.chunks[String(i + 1)] || '').join('');
+        else throw new Error(`Scan remaining QR parts (${got}/${p.total} scanned).`);
+      }
+    }
+    const parsed = parseTransferText(raw);
+    let data;
+    if (parsed.plainBackup) data = parsed.plainBackup;
+    else data = await decryptTransferEnvelope(parsed.envelope, code);
+    const ok = applyImportedData(data, 'transfer');
+    if (ok) { transferState = null; closeModal(); }
+  } catch (err) {
+    console.error(err);
+    if (status) status.innerHTML = `<span style="color:#b91c1c">${esc(err.message || 'Could not import transfer')}</span>`;
+    toast(err.message || 'Could not import transfer', 'error');
+  }
+}
+
 
 function resetAll() {
   if (!confirm('Erase ALL products, invoices, purchases, customers and settings?')) return;

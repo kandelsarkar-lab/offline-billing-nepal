@@ -12,6 +12,15 @@ All notable changes to this project are documented here. The format is based on 
 - Multi-store support.
 - Optional encrypted backup to a location the user chooses.
 
+## [1.4.0] - 2026-12-08
+
+### Added
+
+- **Secure device transfer:** send billing data from one device to another (mobile ↔ computer/mobile) using an encrypted transfer package.
+- Transfer is protected by a secret code (AES-GCM + PBKDF2); the receiver must enter the code to import.
+- Share transfer by QR scan, copied transfer text, or downloaded transfer file.
+- Transfer receive supports QR scan, pasted text, or file import.
+
 ## [1.3.0] - 2026-11-29
 
 ### Added
