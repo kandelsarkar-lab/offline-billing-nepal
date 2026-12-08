@@ -1668,16 +1668,59 @@ function scanFeedback(kind = 'ok') {
 }
 
 function normalizeBarcode(value) {
-  let s = String(value ?? '').replace(/[\s-]/g, '').trim().toUpperCase();
-  if (/^0\d{12}$/.test(s)) s = s.slice(1); // UPC-A is often stored as a leading-zero EAN-13
+  let s = String(value ?? '').trim().toUpperCase();
+  // remove common separators/noise seen in scanned/manual codes
+  s = s.replace(/[\s\-\.\u200B\u00A0]/g, '');
+  // some scanners prepend AIM/symbology identifiers like ]E0, ]C1 etc.
+  s = s.replace(/^\][A-Z0-9]{2}/, '');
   return s;
 }
 
+function barcodeCandidates(value) {
+  const raw = normalizeBarcode(value);
+  if (!raw) return [];
+  const out = new Set([raw]);
+  const compact = raw.replace(/[^A-Z0-9]/g, '');
+  if (compact) out.add(compact);
+  // UPC-A <-> EAN-13 leading-zero equivalence
+  for (const v of Array.from(out)) {
+    if (/^0\d{12}$/.test(v)) out.add(v.slice(1)); // 13-digit EAN-13 with leading 0 -> UPC-A
+    if (/^0\d{11}$/.test(v)) out.add('0' + v);    // 12-digit UPC-A starting 0 -> EAN-13
+    // sometimes scanners/readers drop leading zero on EAN-8/UPC-E-like numeric codes
+    if (/^\d{7}$/.test(v)) out.add('0' + v);
+    if (/^0\d{7}$/.test(v)) out.add(v.slice(1));
+  }
+  return Array.from(out).filter(Boolean);
+}
+
+function codesMatch(a, b) {
+  const aa = barcodeCandidates(a);
+  if (!aa.length) return false;
+  const bb = new Set(barcodeCandidates(b));
+  return aa.some((v) => bb.has(v));
+}
+
 function findProductByCode(code) {
-  const c = normalizeBarcode(code);
-  if (!c) return null;
-  return DB.products.find((p) => p.barcode && normalizeBarcode(p.barcode) === c)
-    || DB.products.find((p) => p.sku && normalizeBarcode(p.sku) === c) || null;
+  const candidates = barcodeCandidates(code);
+  if (!candidates.length) return null;
+  const set = new Set(candidates);
+  // 1) exact/normalized barcode match
+  let found = DB.products.find((p) => p.barcode && barcodeCandidates(p.barcode).some((v) => set.has(v)));
+  if (found) return found;
+  // 2) SKU match (some shops store barcode in SKU)
+  found = DB.products.find((p) => p.sku && barcodeCandidates(p.sku).some((v) => set.has(v)));
+  if (found) return found;
+  // 3) tolerant numeric-only fallback (handles stray chars in stored values)
+  const numeric = candidates.map((v) => v.replace(/[^0-9]/g, '')).filter(Boolean);
+  if (numeric.length) {
+    const nset = new Set(numeric);
+    found = DB.products.find((p) => {
+      const b = String(p.barcode || '').replace(/[^0-9]/g, '');
+      const s = String(p.sku || '').replace(/[^0-9]/g, '');
+      return (b && nset.has(b)) || (s && nset.has(s));
+    });
+  }
+  return found || null;
 }
 
 function stopScanner() {
@@ -1762,11 +1805,11 @@ function handleScannedCode(raw, fromCamera = false) {
   const code = String(raw || '').trim();
   const s = scannerState;
   if (!code || !s) return;
-  const key = normalizeBarcode(code);
+  const norm = normalizeBarcode(code);
   const now = Date.now();
   // One camera decode can fire on many frames; typed codes are always intentional.
-  if (fromCamera && key === s.lastCode && now - s.lastAt < 1200) return;
-  s.lastCode = key;
+  if (fromCamera && norm && norm === s.lastCode && now - s.lastAt < 1200) return;
+  s.lastCode = norm;
   s.lastAt = now;
 
   if (s.mode === 'product') {
@@ -1787,9 +1830,11 @@ function handleScannedCode(raw, fromCamera = false) {
   const product = findProductByCode(code);
   if (!product) {
     scanFeedback('warn');
-    scanStatus(`${ico('warning')} No product matches <strong>${esc(code)}</strong>. Add it to inventory first.`, 'warn');
+    const norm = normalizeBarcode(code);
+    const hint = norm && norm !== String(code).trim() ? ` (read as <strong>${esc(norm)}</strong>)` : '';
+    scanStatus(`${ico('warning')} No product matches <strong>${esc(String(code).trim())}</strong>${hint}. Check the product barcode in Inventory, or add it.`, 'warn');
     const btn = $('#scanAddProduct');
-    if (btn) { btn.hidden = false; btn.dataset.code = code; }
+    if (btn) { btn.hidden = false; btn.dataset.code = norm || String(code).trim(); }
     flashScanFrame(false);
     return;
   }
@@ -1814,10 +1859,11 @@ function handleScannedCode(raw, fromCamera = false) {
 }
 
 function scanAddProduct(code) {
-  if (!code) return;
+  const clean = normalizeBarcode(code);
+  if (!clean) return;
   closeBarcodeScanner();
-  openProductModal(null, false, { sku: normalizeBarcode(code), barcode: normalizeBarcode(code) });
-  toast(`Enter the product details for code ${code}`, 'ok');
+  openProductModal(null, false, { sku: clean, barcode: clean });
+  toast(`Enter the product details for code ${clean}`, 'ok');
 }
 
 const SCAN_PREF_KEY = 'offline-billing-nepal-scan-prefs';
@@ -2008,7 +2054,10 @@ async function setupScannerVideo() {
         try {
           if (cur.detector) {
             const codes = await cur.detector.detect(video);
-            if (codes.length && codes[0].rawValue) handleScannedCode(codes[0].rawValue, true);
+            if (codes.length) {
+          const raw = codes[0].rawValue || (codes[0].rawValue === 0 ? String(codes[0].rawValue) : '');
+          if (raw) handleScannedCode(raw, true);
+        }
           } else if (cur.zbar && cur.ctx && cur.canvas) {
             const w = video.videoWidth || 0;
             const h = video.videoHeight || 0;
@@ -2600,7 +2649,7 @@ function openProductModal(id, forBill, prefill = null) {
     const payload = {
       name,
       sku: String(fd.get('sku') || '').trim(),
-      barcode: String(fd.get('barcode') || '').trim(),
+      barcode: normalizeBarcode(String(fd.get('barcode') || '')),
       category: String(fd.get('category') || '').trim(),
       unit: String(fd.get('unit') || 'pcs'),
       cost: num(fd.get('cost')),
