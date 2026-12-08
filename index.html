@@ -1231,6 +1231,7 @@ function handleAction(action, id, el, idx) {
     case 'remove-item': if (draft) { draft.items.splice(Number(idx), 1); render(); } break;
     case 'bill-save': saveBill(false); break;
     case 'bill-save-print': saveBill(true); break;
+    case 'bill-save-whatsapp': saveBill(false, { whatsapp: true }); break;
     case 'bill-clear':
       if (draft && draft.items.length && !confirm('Clear this bill and remove all items?')) return;
       draft = null; render(); break;
@@ -2130,8 +2131,10 @@ function billingHTML() {
         <div class="summary-actions">
           <button type="button" class="btn primary full" data-act="bill-save-print">${ico('print')} Save &amp; print</button>
           <button type="button" class="btn success full" data-act="bill-save">${ico('check')} Save invoice</button>
+          <button type="button" class="btn full" data-act="bill-save-whatsapp" style="background:#16a34a;border-color:#16a34a;color:#fff">${ico('whatsapp')} Save &amp; WhatsApp</button>
           <button type="button" class="btn ghost full" data-act="bill-clear">Clear</button>
         </div>
+        <p class="muted" style="margin-top:8px;font-size:11px">WhatsApp opens with the bill message ready (you press Send). Auto-open can be enabled in Settings.</p>
       </section>
     </aside>
   </div>`;
@@ -2253,7 +2256,7 @@ function addBillItem() {
   }, 40);
 }
 
-function saveBill(autoPrint) {
+function saveBill(autoPrint, opts = {}) {
   const d = ensureDraft();
   if (!d.items.length) { toast('Add at least one item to the bill', 'warn'); return; }
   const bad = d.items.find((it) => num(it.qty) <= 0 || num(it.rate) < 0);
@@ -2319,9 +2322,13 @@ function saveBill(autoPrint) {
   openInvoicePreview(inv, autoPrint);
   toast(`Invoice ${inv.no} saved`);
   const waSetting = S();
-  if (waSetting.whatsappShare && waSetting.whatsappAuto) {
+  const wantsWhatsApp = !!opts.whatsapp || !!(waSetting.whatsappShare && waSetting.whatsappAuto);
+  if (wantsWhatsApp) {
     const phone = normalizePhoneForWhatsApp(inv.party?.phone || '', waSetting.whatsappDefaultCountryCode || '977');
-    if (phone) {
+    // Manual "Save & WhatsApp" should open immediately (user click gesture). Auto-open only when phone exists.
+    if (opts.whatsapp) {
+      openWhatsAppForInvoice(inv.id, { silentNoPhone: false });
+    } else if (phone) {
       setTimeout(() => openWhatsAppForInvoice(inv.id, { silentNoPhone: true }), 350);
     }
   }
@@ -2330,14 +2337,16 @@ function saveBill(autoPrint) {
 function openInvoicePreview(inv, autoPrint) {
   if (!inv) return;
   const s = S();
-  const wa = s.whatsappShare ? `<button type="button" class="btn" data-act="whatsapp-invoice" data-id="${inv.id}" style="background:#16a34a;border-color:#16a34a;color:#fff">${ico('whatsapp')} Send on WhatsApp</button>` : '';
-  const phoneHint = s.whatsappShare && !normalizePhoneForWhatsApp(inv.party?.phone || '', s.whatsappDefaultCountryCode || '977')
-    ? `<div class="notice" style="margin-top:10px">No customer phone on this bill. WhatsApp will open with the message ready; choose the contact there.</div>`
+  const phone = normalizePhoneForWhatsApp(inv.party?.phone || '', s.whatsappDefaultCountryCode || '977');
+  const waLabel = phone ? 'Send on WhatsApp' : 'WhatsApp (choose contact)';
+  const wa = `<button type="button" class="btn" data-act="whatsapp-invoice" data-id="${inv.id}" style="background:#16a34a;border-color:#16a34a;color:#fff">${ico('whatsapp')} ${waLabel}</button>`;
+  const phoneHint = !phone
+    ? `<div class="notice" style="margin-top:10px">WhatsApp: no customer phone on this bill. The message will open and you can choose the contact in WhatsApp.</div>`
     : '';
   openModal({
     title: `Invoice ${esc(inv.no)}`,
     wide: true,
-    body: `<div class="preview-note">Print, save as PDF${s.whatsappShare ? ', or send on WhatsApp' : ''}. Use your browser's print dialog to choose a printer.</div>${phoneHint}<div class="invoice-preview">${invoiceTemplate(inv, 'a4')}</div>`,
+    body: `<div class="preview-note">Print, save as PDF, or send the bill on WhatsApp.</div>${phoneHint}<div class="invoice-preview">${invoiceTemplate(inv, 'a4')}</div>`,
     footer: `
       ${wa}
       <button type="button" class="btn" data-act="print-invoice" data-id="${inv.id}" data-size="thermal">${ico('print')} Thermal 80mm</button>
