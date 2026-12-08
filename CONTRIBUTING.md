@@ -112,7 +112,6 @@ Please include:
 Good places to help:
 
 - Nepali UI language toggle.
-- Barcode/QR scanning.
 - Customer credit ledger and reminders.
 - Sales returns and purchase returns.
 - Multi-store or multi-counter support.

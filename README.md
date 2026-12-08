@@ -49,7 +49,9 @@ It is designed for **kirana shops, hotels and restaurants, offices, companies, w
 - **VAT Bill** — adds VAT (13% by default, configurable) to taxable items.
 - **PAN Bill** — no VAT, useful for PAN-registered customers.
 - **Estimate / Quotation** — does not deduct stock.
-- **Keyboard product search** — type a product name, SKU or category instead of scrolling; arrow keys and Enter work.
+- **Keyboard product search** — type a product name, SKU, barcode or category instead of scrolling; arrow keys and Enter work.
+- **Camera barcode scanning** — scan a product to add it to the current bill; scanning it again increases the quantity.
+- Manual code entry fallback when the browser cannot open a camera or decode video.
 - Line-level quantity, rate and discount.
 - Partial payments, balance due and change to return.
 - Invoice numbering based on the **Bikram Sambat fiscal year** (e.g. `INV-2083-84-0001`).
@@ -61,7 +63,8 @@ It is designed for **kirana shops, hotels and restaurants, offices, companies, w
 
 ### Inventory & stock
 
-- Products and services with SKU, category, unit, cost and selling price.
+- Products and services with SKU, barcode/EAN, category, unit, cost and selling price.
+- Scan a barcode while adding or editing a product to fill the code field automatically.
 - Stock quantity, low-stock alerts and stock value.
 - **Purchases** from suppliers with VAT support.
 - **Stock in**, **stock adjustments** and a full movement history.
@@ -89,10 +92,11 @@ It is designed for **kirana shops, hotels and restaurants, offices, companies, w
 
 - Install on **Android** and **iPhone** home screens as a PWA.
 - Works offline after the first load.
+- Camera scanning works on mobile (back camera) and laptop webcam over **HTTPS or localhost**. It uses the browser’s barcode detector when available and includes a built-in offline decoder fallback; typing the code always works too.
 - Download **product** and **customer/supplier** CSV templates.
 - Import data from **Excel or Google Sheets** by saving as CSV UTF-8.
 - Export products and contacts back to CSV for editing or backup.
-- Existing products with the same SKU or name are updated on import.
+- Existing products with the same barcode, SKU or name are updated on import.
 
 ### Data & backup
 
@@ -202,7 +206,7 @@ You can bulk-add products and contacts using Excel, Google Sheets, or any spread
 Product columns:
 
 ```text
-name,sku,category,unit,cost,price,stock,lowStock,vat,track
+name,sku,barcode,category,unit,cost,price,stock,lowStock,vat,track
 ```
 
 Customer/supplier columns:
@@ -213,7 +217,7 @@ type,name,phone,address,pan,vat
 
 - `type` can be `customer` or `supplier`.
 - `vat` and `track` can be `yes` or `no`.
-- Existing products are matched by **SKU or name**.
+- Existing products are matched by **barcode, SKU or name**.
 - Existing contacts are matched by **name and type**.
 - Excel `.xlsx` files are not read directly. Save as **CSV UTF-8** first.
 
@@ -243,6 +247,7 @@ Go to **Inventory → Add product**.
 - Set a **low stock alert** level.
 - Use **Stock in** for opening stock, returns or corrections.
 - Use **Purchases** for proper supplier purchases with VAT.
+- Tap the camera icon next to **Barcode / EAN** to scan a code into the form instead of typing it.
 - To add many products at once, download the CSV template and use **Import Excel/CSV**.
 
 ### 3. Add customers and suppliers
@@ -260,9 +265,10 @@ Go to **New Bill**.
 1. Choose **VAT Bill**, **PAN Bill** or **Estimate**.
 2. Check the invoice number and date.
 3. Select a saved customer or type a walk-in name.
-4. Select a product, enter quantity, rate and discount, then click **Add**.
-5. Enter the amount received, or click **Mark as fully paid**.
-6. Click **Save & print** or **Save invoice**.
+4. Tap **Scan barcode** and point the camera at a product code. The item is added instantly. Repeat scans increase the quantity. If the camera is unavailable, type the code and press Enter.
+5. You can also select a product by name/SKU, enter quantity, rate and discount, then click **Add**.
+6. Enter the amount received, or click **Mark as fully paid**.
+7. Click **Save & print** or **Save invoice**.
 
 Stock is deducted automatically for VAT and PAN bills. Estimates do not change stock.
 
@@ -393,7 +399,6 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 ### Good first issues
 
 - Add a Nepali UI language toggle.
-- Add barcode/QR scanning for products.
 - Add a customer credit ledger.
 - Add purchase returns and sales returns.
 - Add multi-store support.
@@ -412,8 +417,8 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 - [x] Responsive UI
 - [x] Mobile install (PWA)
 - [x] Excel/CSV import for products and contacts
+- [x] Camera barcode scanning with manual code fallback
 - [ ] Nepali UI language toggle
-- [ ] Barcode scanning
 - [ ] Customer credit ledger
 - [ ] Sales/purchase returns
 - [ ] Optional encrypted cloud backup (bring your own storage)

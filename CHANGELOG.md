@@ -7,11 +7,26 @@ All notable changes to this project are documented here. The format is based on 
 ### Planned
 
 - Nepali UI language toggle.
-- Barcode/QR scanning.
 - Customer credit ledger.
 - Sales and purchase returns.
 - Multi-store support.
 - Optional encrypted backup to a location the user chooses.
+
+## [1.3.0] - 2026-11-29
+
+### Added
+
+- Camera barcode scanning in **New Bill**: scan a product to add it to the current bill, and scan it again to increase the quantity.
+- Barcode/EAN field in the product form with a camera button to scan the code into the form.
+- Manual code entry fallback for browsers or devices without camera decoding support.
+- Scanning from **Inventory → Scan to add** to fill a new product form with a captured code.
+- Unknown-code handling with a direct **Add this product** action from the scanner.
+- Barcode support in the product CSV template, export and import. Existing products can now be matched by barcode, SKU or name.
+
+### Changed
+
+- Product search now includes barcode values alongside name, SKU and category.
+- Updated the app version to `1.3.0` and refreshed the offline app cache.
 
 ## [1.2.2] - 2026-11-04
 

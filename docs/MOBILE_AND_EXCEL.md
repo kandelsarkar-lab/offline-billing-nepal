@@ -77,16 +77,16 @@ Open **Inventory** and tap **Download template**.
 The template has these columns:
 
 ```text
-name,sku,category,unit,cost,price,stock,lowStock,vat,track
+name,sku,barcode,category,unit,cost,price,stock,lowStock,vat,track
 ```
 
 Example:
 
 ```csv
-name,sku,category,unit,cost,price,stock,lowStock,vat,track
-Basmati Rice 25kg,RICE-25,Grocery,bag,2200,2500,10,3,yes,yes
-Milk 1L,MILK-1L,Dairy,pcs,90,110,24,6,yes,yes
-Delivery charge,DELIVERY,Service,service,0,100,0,0,no,no
+name,sku,barcode,category,unit,cost,price,stock,lowStock,vat,track
+Basmati Rice 25kg,RICE-25,8901000000015,Grocery,bag,2200,2500,10,3,yes,yes
+Milk 1L,MILK-1L,8901000000024,Dairy,pcs,90,110,24,6,yes,yes
+Delivery charge,DELIVERY,,Service,service,0,100,0,0,no,no
 ```
 
 ### Column meaning
@@ -94,7 +94,8 @@ Delivery charge,DELIVERY,Service,service,0,100,0,0,no,no
 | Column | Meaning | Example |
 | --- | --- | --- |
 | `name` | Product or service name. Required. | `Basmati Rice 25kg` |
-| `sku` | Optional product code. Used to match existing products. | `RICE-25` |
+| `sku` | Optional internal product code. Used to match existing products. | `RICE-25` |
+| `barcode` | Optional retail barcode/EAN/UPC. Used to match existing products and to add items by scanning. | `8901000000015` |
 | `category` | Optional group. | `Grocery` |
 | `unit` | Unit of measure. | `pcs`, `kg`, `bag`, `service` |
 | `cost` | Purchase cost per unit. | `2200` |
@@ -103,6 +104,8 @@ Delivery charge,DELIVERY,Service,service,0,100,0,0,no,no
 | `lowStock` | Low-stock alert level. | `3` |
 | `vat` | `yes` or `no`. Apply VAT? | `yes` |
 | `track` | `yes` or `no`. Track stock? Use `no` for services. | `yes` |
+
+You can fill `barcode` by scanning with the camera button in **Inventory → Add product**, or you can type/paste a code. Old CSV files without the `barcode` column still import normally.
 
 ### Step 2 — Save as CSV UTF-8
 
@@ -120,7 +123,7 @@ Delivery charge,DELIVERY,Service,service,0,100,0,0,no,no
 ### What happens on import
 
 - New products are added.
-- Existing products are updated when the **SKU** matches, or when the **name** matches.
+- Existing products are updated when the **barcode**, **SKU** or **name** matches.
 - If the stock quantity changes, the app records a stock adjustment in the product history.
 - Products with `track = no` are treated as services and do not affect stock.
 - Rows without a name are skipped.

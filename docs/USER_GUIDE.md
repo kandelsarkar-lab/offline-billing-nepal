@@ -110,13 +110,13 @@ You can prepare products or contacts in Excel, Google Sheets or LibreOffice Calc
 Product columns:
 
 ```text
-name,sku,category,unit,cost,price,stock,lowStock,vat,track
+name,sku,barcode,category,unit,cost,price,stock,lowStock,vat,track
 ```
 
 - `name` is required.
 - `vat` and `track` accept `yes` or `no`.
 - Use `track = no` for services.
-- Existing products are matched by **SKU or name**.
+- Existing products are matched by **barcode, SKU or name**.
 - Stock changes are recorded as adjustments.
 
 ### Customers and suppliers
@@ -198,14 +198,15 @@ Your choice is saved on this device. Changing the theme does not affect products
 
 ## Add products and services
 
-Go to **Inventory → Add product**.
+Go to **Inventory → Add product**. You can also open **Inventory → Scan to add** and point the camera at a barcode; the captured code is filled into the new product form. If the camera is unavailable, type the code in the **Barcode / EAN** field instead.
 
 ### Product fields
 
 | Field | Notes |
 | --- | --- |
 | **Product / service name** | Required. For example, `Basmati Rice 25kg`. |
-| **SKU / code** | Optional code for search and stock records. |
+| **SKU / code** | Optional internal code for search and stock records. |
+| **Barcode / EAN** | Optional retail barcode. Use the camera button to scan it, or type it. **New Bill** matches this first, then SKU. |
 | **Category** | Optional group such as `Grocery`, `Food`, `Stationery` or `Room`. |
 | **Unit** | `pcs`, `kg`, `ltr`, `plate`, `hour`, `service`, etc. |
 | **Purchase cost** | What you pay per unit. Used for profit estimates and stock value. |
@@ -302,14 +303,17 @@ The customer details are copied onto the invoice.
 
 ### Step 4: Add items
 
-1. Start typing a product name, SKU or category in the product search box.
-2. Use **↑** and **↓** to move through the matches, then press **Enter** to select one. You can also click a match.
-3. Enter the quantity.
-4. Check the rate. It is filled from the selling price, but you can change it.
-5. Enter a discount percentage if needed.
-6. Press **Enter** in the quantity, rate or discount field to add the item, or click **Add**.
+1. Tap **Scan barcode** in the **Items** card and point the phone camera at a product barcode. The product is added to the bill immediately; scan the same product again to increase its quantity. If the camera cannot be used, type the code in the scanner and press **Enter**.
+2. You can also start typing a product name, SKU, barcode or category in the product search box.
+3. Use **↑** and **↓** to move through the matches, then press **Enter** to select one. You can also click a match.
+4. Enter the quantity.
+5. Check the rate. It is filled from the selling price, but you can change it.
+6. Enter a discount percentage if needed.
+7. Press **Enter** in the quantity, rate or discount field to add the item, or click **Add**.
 
 After an item is added, the cursor returns to the product search box so you can type the next item immediately. Press **Esc** to close the suggestions without selecting anything.
+
+The scanner keeps running after each successful scan, so you can scan several items without reopening it. If a code is not in inventory, the scanner offers **Add this product** to open the product form with that code filled in. Camera decoding needs HTTPS or localhost and a browser with `BarcodeDetector` support; the manual code field works everywhere.
 
 You can edit the quantity, rate and discount directly in the item table. The totals update immediately.
 

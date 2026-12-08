@@ -376,6 +376,45 @@ body.modal-open { overflow: hidden; }
 .toast.error { border-left: 4px solid #ef4444; }
 .toast.warn { border-left: 4px solid #f59e0b; }
 
+/* ---------- barcode scanner ---------- */
+.scan-stage { position: relative; background: #0b1220; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; display: grid; place-items: center; }
+.scan-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.scan-video.hidden { display: none; }
+.scan-frame { position: absolute; inset: 12% 14%; border: 2px solid rgba(255, 255, 255, .5); border-radius: 10px; box-shadow: 0 0 0 9999px rgba(2, 6, 23, .42); pointer-events: none; }
+.scan-frame::before, .scan-frame::after { content: ''; position: absolute; background: #22c55e; border-radius: 3px; }
+.scan-frame::before { left: 12%; right: 12%; top: -2px; height: 3px; animation: scanLine 1.8s ease-in-out infinite alternate; }
+.scan-frame::after { display: none; }
+@keyframes scanLine { from { transform: translateY(0); } to { transform: translateY(calc(var(--scan-h, 220px))); } }
+.scan-hit { position: absolute; inset: 0; background: rgba(34, 197, 94, .18); opacity: 0; pointer-events: none; }
+.scan-hit.show { animation: scanHit .35s ease-out; }
+@keyframes scanHit { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+.scan-placeholder { color: #cbd5e1; font-size: 12px; text-align: center; padding: 20px; line-height: 1.6; }
+.scan-status { margin-top: 10px; min-height: 20px; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.scan-status .ico { width: 16px; height: 16px; flex: none; }
+.scan-status.ok { color: #15803d; }
+.scan-status.warn { color: #b45309; }
+.scan-status.error { color: #b91c1c; }
+.scan-status strong { color: inherit; }
+.scan-last { margin-top: 10px; padding: 10px 12px; border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 10px; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.scan-last-name { font-size: 15px; font-weight: 800; color: #14532d; line-height: 1.2; }
+.scan-last-meta { font-size: 11px; color: #166534; margin-top: 2px; }
+.scan-last-side { text-align: right; }
+.scan-last-qty { font-size: 12px; font-weight: 800; color: #166534; }
+.scan-last-amt { font-size: 13px; font-weight: 800; color: #14532d; margin-top: 2px; }
+.scan-tally { display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; margin-top: 8px; }
+.scan-manual { display: flex; gap: 8px; margin-top: 12px; align-items: stretch; }
+.scan-manual .input { flex: 1; }
+.scan-tools { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+.scan-toggle { font-size: 11.5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.scan-note { margin-top: 10px; font-size: 11px; }
+.inline-field { display: flex; gap: 6px; align-items: stretch; }
+.inline-field .input { flex: 1; min-width: 0; }
+@media (max-width: 640px) {
+  .scan-stage { aspect-ratio: 3 / 4; }
+  .scan-frame { inset: 18% 10%; }
+  .scan-manual { flex-direction: column; }
+}
+
 /* ---------- welcome ---------- */
 .welcome-hero { background: linear-gradient(120deg, #0f172a, #1e3a8a 60%, #0369a1); color: #fff; border-radius: 14px; padding: 20px; }
 .welcome-badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: rgba(255, 255, 255, .14); padding: 4px 8px; border-radius: 999px; margin-bottom: 10px; }
@@ -600,6 +639,8 @@ body.modal-open { overflow: hidden; }
   <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l1.5-2h9L18 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path d="M4 12h16"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 15H6L5 6"/><path d="M10 11v6M14 11v6"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
@@ -664,7 +705,7 @@ const money = (n) => `${esc(S().currency || 'Rs.')} ${fmt(n)}`;
 const pad2 = (n) => String(n).padStart(2, '0');
 const pad4 = (n) => String(n).padStart(4, '0');
 const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.3.0';
 const THEME_KEY = 'offline-billing-nepal-theme';
 let deferredInstallPrompt = null;
 
@@ -1057,6 +1098,7 @@ function openModal({ title, body, footer = '', wide = false, onMount = null }) {
   }, 60);
 }
 function closeModal() {
+  if (typeof stopScanner === 'function') stopScanner();
   $('#modalRoot').innerHTML = '';
   document.body.classList.remove('modal-open');
   modalPointerStartedOnBackdrop = false;
@@ -1108,6 +1150,20 @@ function handleAction(action, id, el, idx) {
     case 'new-bill': draft = null; navigate('billing'); break;
     case 'bill-type': if (draft) { draft.type = id; render(); } break;
     case 'add-item': addBillItem(); break;
+    case 'scan-product': openBarcodeScanner('bill'); break;
+    case 'scan-barcode': {
+      const prefill = productFormValues() || {};
+      const productId = el.dataset.id || '';
+      closeModal();
+      openBarcodeScanner('product', (code, done) => {
+        done();
+        openProductModal(productId || null, false, { ...prefill, barcode: code });
+        toast(`Code ${code} added to the product form`, 'ok');
+      });
+      break;
+    }
+    case 'scan-manual': submitManualBarcode(); break;
+    case 'scan-add-product': scanAddProduct(el.dataset.code || ''); break;
     case 'remove-item': if (draft) { draft.items.splice(Number(idx), 1); render(); } break;
     case 'bill-save': saveBill(false); break;
     case 'bill-save-print': saveBill(true); break;
@@ -1293,14 +1349,14 @@ function ensureDraft() {
 
 function productPickerHTML({ inputId, listId, hiddenId, products, mode = 'sale', forBill = false, placeholder = 'Type product name or SKU…' }) {
   const options = products.map((p) => {
-    const search = [p.name, p.sku, p.category, p.unit].filter(Boolean).join(' ').toLowerCase();
+    const search = [p.name, p.sku, p.barcode, p.category, p.unit].filter(Boolean).join(' ').toLowerCase();
     const stockText = p.track === false ? 'Service' : `${num(p.stock)} ${p.unit || 'pcs'} left`;
     const value = mode === 'purchase' ? num(p.cost) : num(p.price);
     return `<button type="button" class="product-option" role="option" aria-selected="false"
       data-product-id="${esc(p.id)}" data-name="${esc(p.name)}" data-price="${num(p.price)}"
       data-cost="${num(p.cost)}" data-stock="${num(p.stock)}" data-track="${p.track !== false ? 1 : 0}"
       data-search="${esc(search)}">
-      <span class="po-main"><strong>${esc(p.name)}</strong><small>${esc([p.sku, p.category].filter(Boolean).join(' · ') || 'No SKU')}</small></span>
+      <span class="po-main"><strong>${esc(p.name)}</strong><small>${esc([p.sku, p.barcode, p.category].filter(Boolean).join(' · ') || 'No code')}</small></span>
       <span class="po-meta"><b>${money(value)}</b><small class="${p.track !== false && isLowStock(p) ? 'red-text' : ''}">${esc(stockText)}</small></span>
     </button>`;
   }).join('');
@@ -1445,6 +1501,460 @@ function mountProductPicker({ inputSel, listSel, hiddenSel, rateSel, qtySel, dis
   });
 }
 
+/* ---------------- barcode scanner ---------------- */
+const BARCODE_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'];
+let scannerState = null;
+let scanAudioCtx = null;
+let zbarLoadPromise = null;
+let zbarScannerPromise = null;
+
+function loadZBar() {
+  if (window.zbarWasm && typeof window.zbarWasm.scanImageData === 'function') return Promise.resolve(window.zbarWasm);
+  if (zbarLoadPromise) return zbarLoadPromise;
+  zbarLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = './vendor/zbar-wasm.js';
+    script.async = true;
+    script.onload = () => {
+      if (window.zbarWasm && typeof window.zbarWasm.scanImageData === 'function') resolve(window.zbarWasm);
+      else reject(new Error('zbar-wasm loaded but API was not found'));
+    };
+    script.onerror = () => reject(new Error('Could not load barcode decoder'));
+    document.head.appendChild(script);
+  }).catch((err) => {
+    zbarLoadPromise = null; // allow retry
+    throw err;
+  });
+  return zbarLoadPromise;
+}
+
+async function getZBarScanner() {
+  const zbar = await loadZBar();
+  if (!zbarScannerPromise) zbarScannerPromise = zbar.getDefaultScanner();
+  return { zbar, scanner: await zbarScannerPromise };
+}
+
+function ensureScanAudio() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!scanAudioCtx) scanAudioCtx = new Ctx();
+    if (scanAudioCtx.state === 'suspended') scanAudioCtx.resume().catch(() => {});
+    return scanAudioCtx;
+  } catch (err) {
+    return null;
+  }
+}
+
+function scanBeep(kind = 'ok') {
+  const ctx = ensureScanAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const tones = kind === 'error'
+      ? [{ f: 220, t: now, d: 0.16, g: 0.18 }]
+      : kind === 'warn'
+        ? [{ f: 520, t: now, d: 0.1, g: 0.14 }]
+        : [{ f: 1180, t: now, d: 0.11, g: 0.22 }, { f: 1560, t: now + 0.13, d: 0.13, g: 0.22 }];
+    tones.forEach((tone) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(tone.f, tone.t);
+      gain.gain.setValueAtTime(0.0001, tone.t);
+      gain.gain.exponentialRampToValueAtTime(tone.g, tone.t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, tone.t + tone.d);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(tone.t);
+      osc.stop(tone.t + tone.d + 0.02);
+    });
+  } catch (err) {
+    /* audio feedback is optional */
+  }
+}
+
+function scanVibrate(kind = 'ok') {
+  try {
+    if (!navigator.vibrate) return;
+    if (kind === 'error') navigator.vibrate([120, 50, 120]);
+    else if (kind === 'warn') navigator.vibrate([70, 40, 70]);
+    else navigator.vibrate([90, 40, 90]);
+  } catch (err) {
+    /* vibration is optional */
+  }
+}
+
+function scanFeedback(kind = 'ok') {
+  const s = scannerState;
+  if (!s || s.vibrate !== false) scanVibrate(kind);
+  if (!s || s.sound !== false) scanBeep(kind);
+  else ensureScanAudio();
+}
+
+function normalizeBarcode(value) {
+  let s = String(value ?? '').replace(/[\s-]/g, '').trim().toUpperCase();
+  if (/^0\d{12}$/.test(s)) s = s.slice(1); // UPC-A is often stored as a leading-zero EAN-13
+  return s;
+}
+
+function findProductByCode(code) {
+  const c = normalizeBarcode(code);
+  if (!c) return null;
+  return DB.products.find((p) => p.barcode && normalizeBarcode(p.barcode) === c)
+    || DB.products.find((p) => p.sku && normalizeBarcode(p.sku) === c) || null;
+}
+
+function stopScanner() {
+  const s = scannerState;
+  if (!s) return;
+  s.running = false;
+  if (s.raf) cancelAnimationFrame(s.raf);
+  if (s.stream) s.stream.getTracks().forEach((t) => t.stop());
+  scannerState = null;
+}
+
+function closeBarcodeScanner() {
+  stopScanner();
+  closeModal();
+}
+
+function scanStatus(html, kind = '') {
+  const el = $('#scanStatus');
+  if (!el) return;
+  el.className = `scan-status ${kind}`;
+  el.innerHTML = html;
+}
+
+function showScanLast(product, qty, amount) {
+  const el = $('#scanLast');
+  if (!el) return;
+  el.hidden = false;
+  el.innerHTML = `
+    <div class="scan-last-main">
+      <div class="scan-last-name">${esc(product.name)}</div>
+      <div class="scan-last-meta">${esc([product.sku, product.barcode].filter(Boolean).join(' · ') || 'No code')}</div>
+    </div>
+    <div class="scan-last-side">
+      <div class="scan-last-qty">Qty ${qty}</div>
+      <div class="scan-last-amt">${money(amount)}</div>
+    </div>`;
+}
+
+function scanTally() {
+  const el = $('#scanTally');
+  if (!el || !scannerState) return;
+  el.hidden = false;
+  el.textContent = `${scannerState.count} scanned this session`;
+}
+
+function flashScanFrame(ok) {
+  const frame = $('#scanFrame');
+  if (!frame) return;
+  frame.style.borderColor = ok ? '#22c55e' : '#f59e0b';
+  setTimeout(() => { frame.style.borderColor = ''; }, 420);
+}
+
+function addScannedBillItem(p) {
+  const d = ensureDraft();
+  const line = d.items.find((it) => it.productId === p.id);
+  const inCart = line ? num(line.qty) : 0;
+  if (p.track !== false && num(p.stock) <= inCart) {
+    return { ok: false, message: `${p.name} is out of stock (${num(p.stock)} left).` };
+  }
+  if (line) {
+    line.qty = inCart + 1;
+    return { ok: true, qty: line.qty };
+  }
+  d.items.push({
+    productId: p.id, name: p.name, sku: p.sku || '', unit: p.unit || '', qty: 1,
+    rate: num(p.price), disc: 0, vat: p.vat !== false, vatRate: num(S().vatRate), cost: num(p.cost),
+  });
+  return { ok: true, qty: 1 };
+}
+
+function submitManualBarcode() {
+  const input = $('#scanManual');
+  if (!input) return;
+  const code = input.value.trim();
+  if (!code) { scanStatus(`${ico('warning')} Type a code first, or scan one with the camera.`, 'warn'); input.focus(); return; }
+  input.value = '';
+  if (scannerState) scannerState.manualUsed = true;
+  handleScannedCode(code, false);
+}
+
+function handleScannedCode(raw, fromCamera = false) {
+  const code = String(raw || '').trim();
+  const s = scannerState;
+  if (!code || !s) return;
+  const key = normalizeBarcode(code);
+  const now = Date.now();
+  // One camera decode can fire on many frames; typed codes are always intentional.
+  if (fromCamera && key === s.lastCode && now - s.lastAt < 1200) return;
+  s.lastCode = key;
+  s.lastAt = now;
+
+  if (s.mode === 'product') {
+    scanFeedback('ok');
+    scanStatus(`${ico('check')} <strong>${esc(code)}</strong> captured. Opening the product form…`, 'ok');
+    if (typeof s.onCode === 'function') s.onCode(key, closeBarcodeScanner);
+    return;
+  }
+
+  const product = findProductByCode(code);
+  if (!product) {
+    scanFeedback('warn');
+    scanStatus(`${ico('warning')} No product matches <strong>${esc(code)}</strong>. Add it to inventory first.`, 'warn');
+    const btn = $('#scanAddProduct');
+    if (btn) { btn.hidden = false; btn.dataset.code = code; }
+    flashScanFrame(false);
+    return;
+  }
+  const result = addScannedBillItem(product);
+  if (!result.ok) {
+    scanFeedback('error');
+    scanStatus(`${ico('warning')} ${esc(result.message)}`, 'warn');
+    flashScanFrame(false);
+    return;
+  }
+  s.count += 1;
+  const btn = $('#scanAddProduct');
+  if (btn) btn.hidden = true;
+  scanTally();
+  render();
+  showScanLast(product, result.qty, num(product.price) * result.qty);
+  scanStatus(`${ico('check')} <strong>${esc(product.name)}</strong> added to bill · Qty ${result.qty}`, 'ok');
+  flashScanFrame(true);
+  const hit = $('#scanHit');
+  if (hit) { hit.classList.remove('show'); void hit.offsetWidth; hit.classList.add('show'); }
+  scanFeedback('ok');
+}
+
+function scanAddProduct(code) {
+  if (!code) return;
+  closeBarcodeScanner();
+  openProductModal(null, false, { sku: normalizeBarcode(code), barcode: normalizeBarcode(code) });
+  toast(`Enter the product details for code ${code}`, 'ok');
+}
+
+const SCAN_PREF_KEY = 'offline-billing-nepal-scan-prefs';
+function loadScanPrefs() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SCAN_PREF_KEY) || '{}');
+    return { sound: raw.sound !== false, vibrate: raw.vibrate !== false };
+  } catch (err) {
+    return { sound: true, vibrate: true };
+  }
+}
+function saveScanPrefs(prefs) {
+  try { localStorage.setItem(SCAN_PREF_KEY, JSON.stringify({ sound: prefs.sound !== false, vibrate: prefs.vibrate !== false })); } catch (err) {}
+}
+
+function openBarcodeScanner(mode = 'bill', onCode = null) {
+  ensureScanAudio();
+  stopScanner();
+  const prefs = loadScanPrefs();
+  scannerState = { mode, onCode, stream: null, raf: 0, detector: null, running: false, busy: false, count: 0, manualUsed: false, lastCode: '', lastAt: 0, sound: prefs.sound, vibrate: prefs.vibrate, devices: [], deviceIndex: -1, lastDeviceId: '' };
+  openModal({
+    title: mode === 'product' ? 'Scan product barcode' : 'Scan to add items',
+    wide: true,
+    body: `
+      <div class="scan-stage" id="scanStage">
+        <div class="scan-placeholder" id="scanPlaceholder">
+          ${ico('camera')}<div>Camera preview will appear here.<br>Show the product barcode to the camera — it will be detected automatically.</div>
+        </div>
+        <video id="scanVideo" class="scan-video hidden" autoplay muted playsinline></video>
+        <div class="scan-frame" id="scanFrame" hidden></div>
+        <div class="scan-hit" id="scanHit" aria-hidden="true"></div>
+      </div>
+      <div id="scanStatus" class="scan-status">Starting camera…</div>
+      <div id="scanLast" class="scan-last" hidden></div>
+      <div id="scanTally" class="scan-tally" hidden>0 scanned this session</div>
+      <div class="scan-manual">
+        <input class="input" id="scanManual" autocomplete="off" inputmode="text" placeholder="Or type / paste a code and press Enter">
+        <button type="button" class="btn primary" data-act="scan-manual">${ico('plus')} Add code</button>
+      </div>
+      <div class="scan-tools">
+        <label class="check scan-toggle"><input type="checkbox" id="scanSound" ${prefs.sound ? 'checked' : ''}> Beep sound</label>
+        <label class="check scan-toggle"><input type="checkbox" id="scanVibrate" ${prefs.vibrate ? 'checked' : ''}> Vibration</label>
+        <button type="button" class="btn sm" id="scanSwitch" hidden>${ico('camera')} Switch camera</button>
+        <button type="button" class="btn sm" id="scanTorch" hidden>${ico('sun')} Torch</button>
+        <button type="button" class="btn sm" data-act="scan-add-product" id="scanAddProduct" hidden>${ico('box')} Add this product</button>
+      </div>
+      <div class="scan-note muted">Works with mobile back camera or laptop webcam. Keep the barcode inside the frame; good light helps.</div>`,
+    footer: `<button type="button" class="btn ghost" data-act="close-modal">Done</button>`,
+    onMount: () => {
+      setTimeout(() => { const m = $('#scanManual'); if (m) m.blur(); }, 90); // keep the phone keyboard closed
+      const sound = $('#scanSound');
+      const vib = $('#scanVibrate');
+      if (sound) sound.addEventListener('change', () => { if (scannerState) { scannerState.sound = !!sound.checked; saveScanPrefs({ sound: scannerState.sound, vibrate: scannerState.vibrate }); if (scannerState.sound) ensureScanAudio(); } });
+      if (vib) vib.addEventListener('change', () => { if (scannerState) { scannerState.vibrate = !!vib.checked; saveScanPrefs({ sound: scannerState.sound, vibrate: scannerState.vibrate }); } });
+      setupScannerVideo();
+    },
+  });
+}
+
+async function startScannerStream(deviceId) {
+  const s = scannerState;
+  if (!s) return;
+  const video = $('#scanVideo');
+  if (s.stream) { s.stream.getTracks().forEach((t) => t.stop()); s.stream = null; }
+  const base = { width: { ideal: 1280 }, height: { ideal: 720 } };
+  const attempts = deviceId
+    ? [{ deviceId: { exact: deviceId }, ...base }]
+    : [{ facingMode: { ideal: 'environment' }, ...base }, { facingMode: 'user', ...base }, { ...base }, true];
+  let stream = null;
+  let lastErr = null;
+  for (const videoConstraints of attempts) {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: videoConstraints });
+      break;
+    } catch (err) { lastErr = err; }
+  }
+  if (!stream) throw lastErr || new Error('Camera unavailable');
+  if (scannerState !== s) { stream.getTracks().forEach((t) => t.stop()); return; }
+  s.stream = stream;
+  video.srcObject = stream;
+  await video.play();
+  video.classList.remove('hidden');
+  const frame = $('#scanFrame');
+  if (frame) frame.hidden = false;
+  const placeholder = $('#scanPlaceholder');
+  if (placeholder) placeholder.hidden = true;
+  s.lastDeviceId = (stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings().deviceId) || deviceId || '';
+
+  const track = stream.getVideoTracks()[0];
+  const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
+  const torch = $('#scanTorch');
+  if (torch) {
+    if (caps && caps.torch) {
+      torch.hidden = false;
+      let on = false;
+      torch.onclick = async () => {
+        try {
+          on = !on;
+          await track.applyConstraints({ advanced: [{ torch: on }] });
+          torch.innerHTML = `${ico('sun')} ${on ? 'Torch off' : 'Torch on'}`;
+        } catch (err) {
+          on = false;
+          toast('Torch is not available on this camera', 'warn');
+        }
+      };
+    } else {
+      torch.hidden = true;
+      torch.onclick = null;
+    }
+  }
+}
+
+async function setupScannerVideo() {
+  const s = scannerState;
+  if (!s) return;
+  const video = $('#scanVideo');
+  const manual = $('#scanManual');
+  if (manual) manual.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); submitManualBarcode(); }
+  });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) {
+    if (!s.manualUsed && !s.count) scanStatus(`${ico('warning')} Camera needs HTTPS or localhost. You can still type the code below.`, 'warn');
+    return;
+  }
+  try {
+    await startScannerStream('');
+    scanStatus('Point the barcode at the camera — it will be added automatically.');
+
+    try {
+      const devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      s.devices = devices;
+      s.deviceIndex = Math.max(0, devices.findIndex((d) => d.deviceId && d.deviceId === s.lastDeviceId));
+      const sw = $('#scanSwitch');
+      if (sw && devices.length > 1) {
+        sw.hidden = false;
+        sw.onclick = async () => {
+          if (!scannerState || scannerState !== s || !s.devices.length) return;
+          s.deviceIndex = (s.deviceIndex + 1) % s.devices.length;
+          try {
+            await startScannerStream(s.devices[s.deviceIndex].deviceId);
+            scanStatus('Camera switched. Point the barcode at the frame.');
+          } catch (err) {
+            scanStatus(`${ico('warning')} Could not switch camera.`, 'warn');
+          }
+        };
+      }
+    } catch (err) { /* device labels/list may be unavailable */ }
+
+    const Detector = window.BarcodeDetector;
+    let useNative = false;
+    if (Detector) {
+      let formats = BARCODE_FORMATS.slice();
+      if (typeof Detector.getSupportedFormats === 'function') {
+        try {
+          const supported = await Detector.getSupportedFormats();
+          formats = formats.filter((f) => supported.includes(f));
+        } catch (err) { /* use the default list */ }
+      }
+      if (formats.length) {
+        s.detector = new Detector({ formats });
+        useNative = true;
+      }
+    }
+
+    if (!useNative) {
+      scanStatus('Loading barcode reader for this browser…');
+      try {
+        const { zbar, scanner } = await getZBarScanner();
+        if (scannerState !== s) return;
+        s.zbar = zbar;
+        s.zbarScanner = scanner;
+        s.canvas = document.createElement('canvas');
+        s.ctx = s.canvas.getContext('2d', { willReadFrequently: true });
+        scanStatus('Point the barcode at the camera — it will be added automatically.');
+      } catch (err) {
+        if (!s.manualUsed && !s.count) scanStatus(`${ico('warning')} This browser cannot read barcodes from video. Type the code below instead.`, 'warn');
+        return;
+      }
+    }
+
+    s.running = true;
+    const tick = async () => {
+      const cur = scannerState;
+      if (!cur || cur !== s || !cur.running) return;
+      if (video.readyState >= 2 && !cur.busy) {
+        cur.busy = true;
+        try {
+          if (cur.detector) {
+            const codes = await cur.detector.detect(video);
+            if (codes.length && codes[0].rawValue) handleScannedCode(codes[0].rawValue, true);
+          } else if (cur.zbar && cur.ctx && cur.canvas) {
+            const w = video.videoWidth || 0;
+            const h = video.videoHeight || 0;
+            if (w && h) {
+              const maxW = 960;
+              const scale = w > maxW ? maxW / w : 1;
+              const sw = Math.max(1, Math.round(w * scale));
+              const sh = Math.max(1, Math.round(h * scale));
+              if (cur.canvas.width !== sw || cur.canvas.height !== sh) { cur.canvas.width = sw; cur.canvas.height = sh; }
+              cur.ctx.drawImage(video, 0, 0, sw, sh);
+              const img = cur.ctx.getImageData(0, 0, sw, sh);
+              const symbols = await cur.zbar.scanImageData(img, cur.zbarScanner);
+              if (symbols && symbols.length) {
+                const value = symbols[0].decode ? symbols[0].decode('utf-8') : '';
+                if (value) handleScannedCode(value, true);
+              }
+            }
+          }
+        } catch (err) { /* keep trying on the next frame */ }
+        cur.busy = false;
+      }
+      if (cur.running) cur.raf = requestAnimationFrame(tick);
+    };
+    s.raf = requestAnimationFrame(tick);
+  } catch (err) {
+    const name = err && err.name ? err.name : 'error';
+    if (!s.manualUsed && !s.count) scanStatus(`${ico('warning')} Camera unavailable (${esc(name)}). Type the code below instead.`, 'warn');
+  }
+}
+
 function billingHTML() {
   const d = ensureDraft();
   const t = billTotals(d);
@@ -1489,7 +1999,7 @@ function billingHTML() {
       </section>
 
       <section class="card">
-        <div class="card-head"><div><h2>Items</h2><p>Type a product name or SKU, then press Enter</p></div><button type="button" class="btn sm" data-act="new-product" data-for="bill">${ico('plus')} New product</button></div>
+        <div class="card-head"><div><h2>Items</h2><p>Scan a barcode, or type a name / SKU and press Enter</p></div><div class="scan-tools" style="margin:0"><button type="button" class="btn sm primary" data-act="scan-product">${ico('camera')} Scan barcode</button><button type="button" class="btn sm" data-act="new-product" data-for="bill">${ico('plus')} New product</button></div></div>
         <div class="item-add">
           ${productPickerHTML({ inputId: 'itemProductSearch', listId: 'itemProductResults', hiddenId: 'itemProduct', products, mode: 'sale', forBill: true })}
           <input class="input" id="itemQty" type="number" min="0.01" step="any" value="1" placeholder="Qty" title="Quantity">
@@ -1513,7 +2023,7 @@ function billingHTML() {
               <td class="r"><button type="button" class="icon-btn danger" data-act="remove-item" data-idx="${i}" title="Remove">${ico('trash')}</button></td>
             </tr>`;
           }).join('')}</tbody>
-        </table></div>` : `<div class="empty"><div class="big">${ico('cart')}</div>No items yet. Type a product above and press Enter.</div>`}
+        </table></div>` : `<div class="empty"><div class="big">${ico('cart')}</div>No items yet. Scan a barcode or type a product above.</div>`}
       </section>
     </div>
 
@@ -1858,9 +2368,9 @@ function productRowsHTML() {
     const low = isLowStock(p);
     const status = p.track === false ? '<span class="badge gray">Service</span>' : num(p.stock) <= 0 ? '<span class="badge red">Out of stock</span>' : low ? '<span class="badge amber">Low stock</span>' : '<span class="badge green">In stock</span>';
     const margin = num(p.price) > 0 ? ((num(p.price) - num(p.cost)) / num(p.price)) * 100 : 0;
-    const search = `${p.name} ${p.sku || ''} ${p.category || ''}`.toLowerCase();
+    const search = `${p.name} ${p.sku || ''} ${p.barcode || ''} ${p.category || ''}`.toLowerCase();
     return `<tr data-search="${esc(search)}" data-low="${low ? 1 : 0}" data-cat="${esc(p.category || '')}">
-      <td><strong>${esc(p.name)}</strong><div class="sub">${esc(p.sku || 'No SKU')}</div></td>
+      <td><strong>${esc(p.name)}</strong><div class="sub">${esc([p.sku, p.barcode].filter(Boolean).join(' · ') || 'No code')}</div></td>
       <td>${p.category ? `<span class="badge gray">${esc(p.category)}</span>` : '—'}</td>
       <td class="r"><strong>${p.track === false ? '—' : num(p.stock)}</strong> <span class="sub">${esc(p.unit || '')}</span></td>
       <td class="r">${money(p.cost)}</td>
@@ -1885,9 +2395,10 @@ function inventoryHTML() {
   return `
     <div class="toolbar card">
       <div class="toolbar-row">
-        <div class="search-box">${ico('search')}<input class="input" id="prodSearch" placeholder="Search product, SKU, category…"></div>
+        <div class="search-box">${ico('search')}<input class="input" id="prodSearch" placeholder="Search product, SKU, barcode, category…"></div>
         <select class="input" id="prodCat"><option value="">All categories</option>${cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="prodLow"> Low stock only (${lowCount})</label>
+        <button type="button" class="btn" data-act="scan-barcode">${ico('camera')} Scan to add</button>
         <button type="button" class="btn" data-act="export-stock">${ico('download')} Export stock CSV</button>
         <button type="button" class="btn primary" data-act="new-product">${ico('plus')} Add product</button>
       </div>
@@ -1931,16 +2442,36 @@ function unitOptions(current) {
   return units.map((u) => `<option ${current === u ? 'selected' : ''}>${u}</option>`).join('') + `<option ${current && !units.includes(current) ? 'selected' : ''}>${current && !units.includes(current) ? esc(current) : ''}</option>`;
 }
 
-function openProductModal(id, forBill) {
+function productFormValues() {
+  const form = $('#productForm');
+  if (!form) return null;
+  const fd = new FormData(form);
+  return {
+    name: String(fd.get('name') || ''), sku: String(fd.get('sku') || ''), barcode: String(fd.get('barcode') || ''),
+    category: String(fd.get('category') || ''), unit: String(fd.get('unit') || 'pcs'),
+    cost: String(fd.get('cost') || ''), price: String(fd.get('price') || ''),
+    stock: String(fd.get('stock') || ''), lowStock: String(fd.get('lowStock') || ''),
+    vat: !!form.elements.vat.checked, track: !!form.elements.track.checked,
+  };
+}
+
+function openProductModal(id, forBill, prefill = null) {
   const p = id ? DB.products.find((x) => x.id === id) : null;
   const cats = Array.from(new Set(DB.products.map((x) => x.category).filter(Boolean)));
-  const data = p || { name: '', sku: '', category: '', unit: 'pcs', cost: 0, price: 0, stock: 0, lowStock: 5, vat: true, track: true };
+  const data = {
+    name: '', sku: '', barcode: '', category: '', unit: 'pcs', cost: 0, price: 0,
+    stock: 0, lowStock: 5, vat: true, track: true, ...(p || {}), ...(prefill || {}),
+  };
   openModal({
     title: p ? 'Edit product' : 'Add product',
     body: `<form id="productForm">
       <div class="form-grid">
         <div class="field span-2"><label>Product / service name *</label><input class="input" name="name" value="${esc(data.name)}" required placeholder="e.g. Basmati Rice 25kg"></div>
         <div class="field"><label>SKU / code</label><input class="input" name="sku" value="${esc(data.sku)}" placeholder="Optional"></div>
+        <div class="field"><label>Barcode / EAN</label>
+          <div class="inline-field"><input class="input" name="barcode" value="${esc(data.barcode)}" placeholder="Scan or type" inputmode="text"><button type="button" class="btn sm" data-act="scan-barcode" data-id="${esc(p ? p.id : '')}" title="Scan barcode">${ico('camera')}</button></div>
+          <small>The New Bill scanner matches this first, then SKU.</small>
+        </div>
         <div class="field"><label>Category</label><input class="input" name="category" list="catList" value="${esc(data.category)}" placeholder="Grocery, Food…"><datalist id="catList">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div class="field"><label>Unit</label><select class="input" name="unit">${unitOptions(data.unit)}</select></div>
         <div class="field"><label>Purchase cost</label><input class="input" name="cost" type="number" min="0" step="any" value="${num(data.cost)}"></div>
@@ -1964,6 +2495,7 @@ function openProductModal(id, forBill) {
     const payload = {
       name,
       sku: String(fd.get('sku') || '').trim(),
+      barcode: String(fd.get('barcode') || '').trim(),
       category: String(fd.get('category') || '').trim(),
       unit: String(fd.get('unit') || 'pcs'),
       cost: num(fd.get('cost')),
@@ -3145,18 +3677,18 @@ function readTextFile(file, onLoad, onError) {
 
 function downloadProductTemplate() {
   const rows = [
-    ['name', 'sku', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track'],
-    ['Basmati Rice 25kg', 'RICE-25', 'Grocery', 'bag', '2200', '2500', '10', '3', 'yes', 'yes'],
-    ['Milk 1L', 'MILK-1L', 'Dairy', 'pcs', '90', '110', '24', '6', 'yes', 'yes'],
-    ['Delivery charge', 'DELIVERY', 'Service', 'service', '0', '100', '0', '0', 'no', 'no']
+    ['name', 'sku', 'barcode', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track'],
+    ['Basmati Rice 25kg', 'RICE-25', '8901000000015', 'Grocery', 'bag', '2200', '2500', '10', '3', 'yes', 'yes'],
+    ['Milk 1L', 'MILK-1L', '8901000000024', 'Dairy', 'pcs', '90', '110', '24', '6', 'yes', 'yes'],
+    ['Delivery charge', 'DELIVERY', '', 'Service', 'service', '0', '100', '0', '0', 'no', 'no']
   ];
   download('products-template.csv', '\ufeff' + csvRows(rows), 'text/csv;charset=utf-8');
   toast('Product CSV template downloaded');
 }
 function exportProductsCSV() {
-  const rows = [['name', 'sku', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track']];
+  const rows = [['name', 'sku', 'barcode', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track']];
   DB.products.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((p) => {
-    rows.push([p.name, p.sku || '', p.category || '', p.unit || '', num(p.cost), num(p.price), p.track === false ? '' : num(p.stock), num(p.lowStock), p.vat !== false ? 'yes' : 'no', p.track !== false ? 'yes' : 'no']);
+    rows.push([p.name, p.sku || '', p.barcode || '', p.category || '', p.unit || '', num(p.cost), num(p.price), p.track === false ? '' : num(p.stock), num(p.lowStock), p.vat !== false ? 'yes' : 'no', p.track !== false ? 'yes' : 'no']);
   });
   download(`products-${todayISO()}.csv`, '\ufeff' + csvRows(rows), 'text/csv;charset=utf-8');
   toast('Products CSV downloaded');
@@ -3177,6 +3709,7 @@ function importProductsFromCSV(text) {
     parsed.push({
       name,
       sku: csvValue(row, map, ['sku', 'code', 'sku code']),
+      barcode: csvValue(row, map, ['barcode', 'bar code', 'ean', 'upc']),
       category: csvValue(row, map, ['category', 'group']),
       unit: csvValue(row, map, ['unit', 'uom']) || 'pcs',
       cost: Math.max(0, csvNumber(csvValue(row, map, ['cost', 'purchase cost', 'buy price', 'buying price']))),
@@ -3188,10 +3721,13 @@ function importProductsFromCSV(text) {
     });
   }
   if (!parsed.length) throw new Error('No product rows found in the CSV');
-  if (!confirm(`Import ${parsed.length} product(s)?\n\nProducts with the same SKU or name will be updated.`)) return;
+  if (!confirm(`Import ${parsed.length} product(s)?\n\nProducts with the same barcode, SKU or name will be updated.`)) return;
   let added = 0, updated = 0;
   parsed.forEach((payload) => {
-    const existing = DB.products.find((p) => (payload.sku && p.sku && p.sku.toLowerCase() === payload.sku.toLowerCase()) || p.name.toLowerCase() === payload.name.toLowerCase());
+    const existing = DB.products.find((p) =>
+      (payload.sku && p.sku && p.sku.toLowerCase() === payload.sku.toLowerCase())
+      || (payload.barcode && p.barcode && normalizeBarcode(p.barcode) === normalizeBarcode(payload.barcode))
+      || p.name.toLowerCase() === payload.name.toLowerCase());
     if (existing) {
       const oldStock = num(existing.stock);
       Object.assign(existing, payload);
@@ -3331,22 +3867,22 @@ function seedDemo() {
     footerNote: 'Thank you! Please visit again.',
   };
   const productSeed = [
-    ['Basmati Rice 25kg', 'RICE-25', 'Grocery', 'bag', 2200, 2500, 40, 5, true],
-    ['Sunflower Oil 1L', 'OIL-1L', 'Grocery', 'ltr', 230, 270, 60, 10, true],
-    ['Sugar 1kg', 'SUG-1', 'Grocery', 'kg', 95, 110, 80, 15, true],
-    ['Salt 1kg', 'SALT-1', 'Grocery', 'kg', 25, 35, 100, 20, true],
-    ['Tea Leaves 500g', 'TEA-500', 'Beverage', 'pack', 180, 220, 35, 8, true],
-    ['Milk Powder 500g', 'MILK-500', 'Grocery', 'pack', 420, 490, 25, 6, true],
-    ['Detergent 1kg', 'DET-1', 'Household', 'pack', 160, 200, 30, 8, true],
-    ['Bath Soap', 'SOAP-1', 'Household', 'pcs', 55, 75, 70, 15, true],
-    ['Chicken Momo (10 pcs)', 'MOMO-10', 'Food', 'plate', 120, 180, 50, 10, true],
-    ['Veg Fried Rice', 'FRIED-RICE', 'Food', 'plate', 90, 150, 50, 10, true],
-    ['Tea (Cup)', 'TEA-CUP', 'Beverage', 'cup', 10, 25, 200, 30, true],
-    ['A4 Paper Ream', 'A4-REAM', 'Stationery', 'ream', 420, 520, 20, 5, true],
+    ['Basmati Rice 25kg', 'RICE-25', '8901000000015', 'Grocery', 'bag', 2200, 2500, 40, 5, true],
+    ['Sunflower Oil 1L', 'OIL-1L', '8901000000024', 'Grocery', 'ltr', 230, 270, 60, 10, true],
+    ['Sugar 1kg', 'SUG-1', '8901000000033', 'Grocery', 'kg', 95, 110, 80, 15, true],
+    ['Salt 1kg', 'SALT-1', '8901000000042', 'Grocery', 'kg', 25, 35, 100, 20, true],
+    ['Tea Leaves 500g', 'TEA-500', '8901000000051', 'Beverage', 'pack', 180, 220, 35, 8, true],
+    ['Milk Powder 500g', 'MILK-500', '8901000000060', 'Grocery', 'pack', 420, 490, 25, 6, true],
+    ['Detergent 1kg', 'DET-1', '8901000000079', 'Household', 'pack', 160, 200, 30, 8, true],
+    ['Bath Soap', 'SOAP-1', '8901000000088', 'Household', 'pcs', 55, 75, 70, 15, true],
+    ['Chicken Momo (10 pcs)', 'MOMO-10', '8901000000097', 'Food', 'plate', 120, 180, 50, 10, true],
+    ['Veg Fried Rice', 'FRIED-RICE', '8901000000103', 'Food', 'plate', 90, 150, 50, 10, true],
+    ['Tea (Cup)', 'TEA-CUP', '8901000000112', 'Beverage', 'cup', 10, 25, 200, 30, true],
+    ['A4 Paper Ream', 'A4-REAM', '8901000000121', 'Stationery', 'ream', 420, 520, 20, 5, true],
   ];
   DB.products = productSeed.map((p) => ({
-    id: uid(), name: p[0], sku: p[1], category: p[2], unit: p[3], cost: p[4], price: p[5],
-    stock: p[6], lowStock: p[7], vat: p[8], track: true, createdAt: new Date().toISOString(),
+    id: uid(), name: p[0], sku: p[1], barcode: p[2], category: p[3], unit: p[4], cost: p[5], price: p[6],
+    stock: p[7], lowStock: p[8], vat: p[9], track: true, createdAt: new Date().toISOString(),
   }));
   DB.parties = [
     { id: uid(), type: 'customer', name: 'Ram Bahadur Thapa', phone: '9846000001', address: 'Pokhara-8, Kaski', pan: '301111111', vat: '', createdAt: new Date().toISOString() },
