@@ -519,14 +519,14 @@ Use this to move data directly between devices without cloud sync.
 1. On the **sending device** open **Settings → Transfer to another device → Send data from this device**.
 2. A **secret transfer code** and an encrypted transfer QR/text will appear.
 3. On the **receiving device** open **Settings → Transfer to another device → Receive data on this device**.
-4. Scan the transfer QR, or paste the transfer text / load the transfer file.
+4. Scan the transfer QR or load the transfer file.
 5. Enter the same **secret transfer code** and tap **Import data**.
 
 Notes:
 
 - The transfer is encrypted (AES-GCM) and protected by the secret code. Anyone without the code cannot read the data.
 - Import replaces data on the receiving device. Export a backup first if needed.
-- For large data, QR may not fit; use **Copy transfer text** or **Download transfer file**.
+- For large data, QR may be split into parts; if needed use **Download transfer file**.
 - Both devices should use the latest app version.
 
 ### Recommended routine

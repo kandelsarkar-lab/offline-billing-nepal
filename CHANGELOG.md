@@ -18,9 +18,13 @@ All notable changes to this project are documented here. The format is based on 
 
 - **Secure device transfer:** send billing data from one device to another (mobile ↔ computer/mobile) using an encrypted transfer package.
 - Transfer is protected by a secret code (AES-GCM + PBKDF2); the receiver must enter the code to import.
-- Share transfer by QR scan, copied transfer text, or downloaded transfer file.
-- Transfer receive supports QR scan, pasted text, or file import.
+- Share transfer by QR scan or downloaded transfer file.
+- Transfer receive supports QR scan or file import.
 - **Optional WhatsApp bill sharing:** send a saved bill to a customer via WhatsApp/WhatsApp Web. Includes a “Save & WhatsApp” button at billing time and a WhatsApp button on the saved/printed invoice preview (optional auto-open also available). Off by default for auto-open; manual send is always available.
+
+### Fixed
+
+- **Barcode scan not matching existing products:** fixed product-scan capture so scanned barcodes are saved to the product form, and improved barcode normalization/matching (AIM prefix/control-char handling, numeric + raw fallback) so billing scans find previously saved products, including long barcode values.
 
 ## [1.3.0] - 2026-11-29
 

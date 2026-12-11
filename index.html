@@ -1269,7 +1269,6 @@ function handleAction(action, id, el, idx) {
     case 'import-backup': { const f = $('#importFile'); if (f) f.click(); else toast('Open Settings to import a backup', 'warn'); break; }
     case 'transfer-send': openTransferSend(); break;
     case 'transfer-receive': openTransferReceive(); break;
-    case 'transfer-copy': copyTransferText(); break;
     case 'transfer-download': downloadTransferFile(); break;
     case 'transfer-scan': scanTransferQr(); break;
     case 'transfer-apply': applyTransferImport(); break;
@@ -1671,8 +1670,10 @@ function normalizeBarcode(value) {
   let s = String(value ?? '').trim().toUpperCase();
   // remove common separators/noise seen in scanned/manual codes
   s = s.replace(/[\s\-\.\u200B\u00A0]/g, '');
-  // some scanners prepend AIM/symbology identifiers like ]E0, ]C1 etc.
+  // some scanners prepend AIM/symbology identifiers like ]E0, ]C1 etc. (] + 2 chars)
   s = s.replace(/^\][A-Z0-9]{2}/, '');
+  // strip non-printable control chars that can come from some scanners
+  s = s.replace(/[\x00-\x1F\x7F]/g, '');
   return s;
 }
 
@@ -1711,7 +1712,7 @@ function findProductByCode(code) {
   found = DB.products.find((p) => p.sku && barcodeCandidates(p.sku).some((v) => set.has(v)));
   if (found) return found;
   // 3) tolerant numeric-only fallback (handles stray chars in stored values)
-  const numeric = candidates.map((v) => v.replace(/[^0-9]/g, '')).filter(Boolean);
+  const numeric = candidates.map((v) => v.replace(/[^0-9]/g, '')).filter((v) => v.length >= 4);
   if (numeric.length) {
     const nset = new Set(numeric);
     found = DB.products.find((p) => {
@@ -1719,6 +1720,12 @@ function findProductByCode(code) {
       const s = String(p.sku || '').replace(/[^0-9]/g, '');
       return (b && nset.has(b)) || (s && nset.has(s));
     });
+    if (found) return found;
+  }
+  // 4) raw trimmed case-insensitive fallback (last resort)
+  const raw = String(code ?? '').trim().toLowerCase();
+  if (raw) {
+    found = DB.products.find((p) => String(p.barcode || '').trim().toLowerCase() === raw || String(p.sku || '').trim().toLowerCase() === raw);
   }
   return found || null;
 }
@@ -1813,9 +1820,10 @@ function handleScannedCode(raw, fromCamera = false) {
   s.lastAt = now;
 
   if (s.mode === 'product') {
+    const clean = normalizeBarcode(code) || code;
     scanFeedback('ok');
-    scanStatus(`${ico('check')} <strong>${esc(code)}</strong> captured. Opening the product form…`, 'ok');
-    if (typeof s.onCode === 'function') s.onCode(key, closeBarcodeScanner);
+    scanStatus(`${ico('check')} <strong>${esc(clean)}</strong> captured. Opening the product form…`, 'ok');
+    if (typeof s.onCode === 'function') s.onCode(clean, closeBarcodeScanner);
     return;
   }
 
@@ -3402,7 +3410,7 @@ function settingsHTML() {
         </section>
         <section class="card">
           <div class="card-head"><div><h2>Transfer to another device</h2><p>Move data phone ↔ computer securely</p></div></div>
-          <p class="muted">Send your data with a secret transfer code. The transfer is encrypted, so others cannot read it. Use QR scan or copy/paste the transfer text.</p>
+          <p class="muted">Send your data with a secret transfer code. The transfer is encrypted, so others cannot read it. Use QR scan or a transfer file.</p>
           <div class="stack-buttons">
             <button type="button" class="btn primary" data-act="transfer-send">${ico('upload')} Send data from this device</button>
             <button type="button" class="btn" data-act="transfer-receive">${ico('download')} Receive data on this device</button>
@@ -3664,7 +3672,7 @@ function parseTransferPart(text) {
 
 function parseTransferText(text) {
   let raw = String(text || '').trim();
-  if (!raw) throw new Error('Paste a transfer text first');
+  if (!raw) throw new Error('Scan the transfer QR or choose a transfer file first');
   // accept a chunked QR part by itself
   const part = parseTransferPart(raw);
   if (part) {
@@ -3727,7 +3735,7 @@ async function renderTransferQr(text) {
     }
   }
   if (!model) {
-    box.innerHTML = '<span class="muted">This data is too large for a QR code. Use <strong>Copy transfer text</strong> or <strong>Download transfer file</strong> (the secret code still protects it).</span>';
+    box.innerHTML = '<span class="muted">This data is too large for a QR code. Use <strong>Download transfer file</strong> instead (the secret code still protects it).</span>';
     return;
   }
   const count = model.getModuleCount();
@@ -3774,11 +3782,10 @@ async function openTransferSend() {
             <button type="button" class="btn sm" id="transferQrPrev" data-act="transfer-qr-prev">Prev QR</button>
             <button type="button" class="btn sm" id="transferQrNext" data-act="transfer-qr-next">Next QR</button>
           </div>
-          <small>If there is more than one QR, the receiver must scan each QR part. For easiest transfer, use copy/download text.</small>
+          <small>If there is more than one QR, the receiver must scan each QR part. For another device, you can also download the transfer file.</small>
         </div>
-        <div class="field"><label>Transfer text (copy/paste)</label><textarea class="input transfer-box" id="transferText" readonly>${esc(pkg.text)}</textarea><small>Size: ${Math.ceil(pkg.bytes / 1024)} KB</small></div>
       `,
-      footer: `<button type="button" class="btn" data-act="transfer-copy">${ico('file')} Copy transfer text</button><button type="button" class="btn" data-act="transfer-download">${ico('download')} Download transfer file</button><button type="button" class="btn primary" data-act="close-modal">Done</button>`,
+      footer: `<button type="button" class="btn" data-act="transfer-download">${ico('download')} Download transfer file</button><button type="button" class="btn primary" data-act="close-modal">Done</button>`,
       onMount: async () => {
         await renderCurrentTransferQr();
       },
@@ -3822,15 +3829,15 @@ function openTransferReceive(prefill) {
       <div class="notice warn">Importing will replace all products, invoices, purchases, customers and settings on <strong>this</strong> device. Export a backup first if needed.</div>
       <div class="form-grid" style="margin-top:12px">
         <div class="field span-2"><label>Transfer code</label><input class="input" id="receiveCode" placeholder="XXXX-XXXX" autocomplete="off" value="${esc(prefill && prefill.code ? prefill.code : '')}"></div>
-        <div class="field span-2"><label>Transfer text</label><textarea class="input transfer-box" id="receiveText" placeholder="Paste transfer text here (starts with BNTRANSFER1:)">${esc(prefill && prefill.text ? prefill.text : '')}</textarea></div>
       </div>
+      <input type="hidden" id="receiveText" value="${esc(prefill && prefill.text ? prefill.text : '')}">
       <div class="scan-tools" style="margin-top:10px">
         <button type="button" class="btn sm" data-act="transfer-scan">${ico('camera')} Scan transfer QR</button>
         <label class="btn sm" style="margin:0; cursor:pointer">${ico('upload')} Choose transfer file<input type="file" id="transferFileInput" accept=".txt,.json,text/plain,application/json" hidden></label>
         <button type="button" class="btn sm ghost" data-act="transfer-clear-parts">Clear scanned parts</button>
       </div>
       <div id="receiveParts" class="muted" style="margin-top:8px">${transferReceivePartsLabel()}</div>
-      <div id="receiveStatus" class="muted" style="margin-top:10px">${transferReceivePartsLabel() ? transferReceivePartsLabel() + '. Scan remaining parts or enter code and import.' : 'Ask the sender for the code and QR/text.'}</div>
+      <div id="receiveStatus" class="muted" style="margin-top:10px">${transferReceivePartsLabel() ? transferReceivePartsLabel() + '. Scan remaining parts or enter code and import.' : 'Ask the sender for the code, then scan QR or choose the transfer file.'}</div>
     `,
     footer: `<button type="button" class="btn ghost" data-act="close-modal">Cancel</button><button type="button" class="btn primary" data-act="transfer-apply">Import data</button>`,
     onMount: () => {
@@ -3863,18 +3870,6 @@ function transferReceivePartsLabel() {
   return `Scanned ${got}/${p.total} QR part(s)`;
 }
 
-async function copyTransferText() {
-  const text = transferState && transferState.text ? transferState.text : ($('#transferText') ? $('#transferText').value : '');
-  if (!text) { toast('No transfer text to copy', 'warn'); return; }
-  try {
-    await navigator.clipboard.writeText(text);
-    toast('Transfer text copied');
-  } catch (err) {
-    const ta = $('#transferText');
-    if (ta) { ta.focus(); ta.select(); document.execCommand('copy'); toast('Transfer text copied'); }
-    else toast('Could not copy automatically', 'warn');
-  }
-}
 
 function downloadTransferFile() {
   const text = transferState && transferState.text ? transferState.text : ($('#transferText') ? $('#transferText').value : '');
@@ -4320,8 +4315,8 @@ function importProductsFromCSV(text) {
     const stockText = csvValue(row, map, ['stock', 'quantity', 'qty', 'opening stock', 'current stock']);
     parsed.push({
       name,
-      sku: csvValue(row, map, ['sku', 'code', 'sku code']),
-      barcode: csvValue(row, map, ['barcode', 'bar code', 'ean', 'upc']),
+      sku: String(csvValue(row, map, ['sku', 'code', 'sku code']) || '').trim(),
+      barcode: normalizeBarcode(csvValue(row, map, ['barcode', 'bar code', 'ean', 'upc'])),
       category: csvValue(row, map, ['category', 'group']),
       unit: csvValue(row, map, ['unit', 'uom']) || 'pcs',
       cost: Math.max(0, csvNumber(csvValue(row, map, ['cost', 'purchase cost', 'buy price', 'buying price']))),
