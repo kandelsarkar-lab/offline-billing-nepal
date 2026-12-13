@@ -104,8 +104,11 @@ Delivery charge,DELIVERY,,Service,service,0,100,0,0,no,no
 | `lowStock` | Low-stock alert level. | `3` |
 | `vat` | `yes` or `no`. Apply VAT? | `yes` |
 | `track` | `yes` or `no`. Track stock? Use `no` for services. | `yes` |
+| `aliases` | Optional voice names separated by commas. Used by **Voice Bill** to recognize the product. | `chini, चिनी, sugar` |
 
 You can fill `barcode` by scanning with the camera button in **Inventory → Add product**, or you can type/paste a code. Old CSV files without the `barcode` column still import normally.
+
+The `aliases` column is optional. Old CSV files without it still import and do **not** erase voice aliases that are already saved on existing products. When the column is present, it replaces that product's alias list with the values in the file.
 
 ### Step 2 — Save as CSV UTF-8
 

@@ -630,6 +630,140 @@ body.modal-open { overflow: hidden; }
   .inv-table tr { page-break-inside: avoid; }
 }
 
+/* ---------- voice billing ---------- */
+.voice-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.voice-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  background: linear-gradient(125deg, #0b1220 0%, #16338a 55%, #0e7490 100%);
+  color: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 18px 40px rgba(15, 23, 42, .18);
+}
+.voice-hero::after {
+  content: ""; position: absolute; width: 300px; height: 300px; right: -120px; top: -150px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, .3), transparent 68%); pointer-events: none;
+}
+.voice-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.voice-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #bae6fd; }
+.voice-kicker .ico { width: 15px; height: 15px; }
+.voice-hero h2 { font-size: 27px; line-height: 1.15; letter-spacing: -.025em; margin-top: 8px; }
+.voice-hero p { margin: 8px 0 0; color: #c7d2fe; font-size: 12.5px; max-width: 560px; }
+.voice-langs { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 15px; }
+.voice-lang {
+  border: 1px solid rgba(255, 255, 255, .24); background: rgba(255, 255, 255, .09); color: #e0e7ff;
+  padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; transition: background .15s, color .15s;
+}
+.voice-lang:hover { background: rgba(255, 255, 255, .17); }
+.voice-lang.active { background: #fff; border-color: #fff; color: #1d4ed8; box-shadow: 0 4px 12px rgba(2, 6, 23, .25); }
+.voice-status { display: inline-flex; align-items: center; gap: 7px; margin-top: 13px; padding: 5px 10px; border-radius: 999px; background: rgba(2, 6, 23, .28); border: 1px solid rgba(255, 255, 255, .16); font-size: 11px; color: #dbeafe; }
+.voice-status .dot { background: #38bdf8; box-shadow: 0 0 0 3px rgba(56, 189, 248, .2); }
+.voice-status.live .dot { background: #4ade80; box-shadow: 0 0 0 3px rgba(74, 222, 128, .22); animation: voice-dot 1.15s ease-in-out infinite; }
+.voice-status.err { background: rgba(127, 29, 29, .5); border-color: rgba(252, 165, 165, .35); color: #fecaca; }
+@keyframes voice-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.8); } }
+.voice-mic-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; flex: 0 0 auto; }
+.voice-orb {
+  position: relative; width: 112px; height: 112px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  color: #fff; background: radial-gradient(circle at 34% 28%, #60a5fa, #2563eb 58%, #1e3a8a);
+  box-shadow: 0 14px 34px rgba(37, 99, 235, .45), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transition: transform .15s, box-shadow .2s;
+}
+.voice-orb:hover { transform: translateY(-2px) scale(1.02); }
+.voice-orb:active { transform: scale(.98); }
+.voice-orb .ico { width: 38px; height: 38px; }
+.voice-orb::before, .voice-orb::after {
+  content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 1px solid rgba(147, 197, 253, .4); opacity: 0;
+}
+.voice-orb.listening { background: radial-gradient(circle at 34% 28%, #f87171, #dc2626 58%, #7f1d1d); box-shadow: 0 14px 38px rgba(220, 38, 38, .5), 0 0 0 8px rgba(248, 113, 113, .14); }
+.voice-orb.listening::before { animation: voice-ring 1.8s ease-out infinite; }
+.voice-orb.listening::after { animation: voice-ring 1.8s ease-out .55s infinite; }
+@keyframes voice-ring { 0% { opacity: .75; transform: scale(.92); } 100% { opacity: 0; transform: scale(1.4); } }
+.voice-orb small { font-size: 10.5px; color: #c7d2fe; font-weight: 600; }
+.voice-mini-mic { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--brand); display: inline-grid; place-items: center; flex: 0 0 auto; }
+.voice-mini-mic:hover { background: #eff6ff; }
+.voice-mini-mic .ico { width: 17px; height: 17px; }
+.voice-input-row { display: flex; gap: 9px; align-items: stretch; }
+.voice-input-row textarea { flex: 1; min-height: 70px; }
+.voice-input-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.voice-input-actions .muted { margin-left: auto; text-align: right; }
+.voice-line-list { display: flex; flex-direction: column; gap: 8px; }
+.voice-line { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--surface-2); }
+.voice-line-top { display: flex; align-items: flex-start; gap: 8px; }
+.voice-line-name { font-weight: 700; font-size: 12.5px; min-width: 0; }
+.voice-line-name .sub { font-weight: 500; }
+.voice-line-grid { display: grid; grid-template-columns: 72px 88px 68px 1fr; gap: 7px; align-items: end; margin-top: 8px; }
+.voice-line-grid .field > label { font-size: 9.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.voice-line-grid .input { padding: 6px 8px; font-size: 12px; }
+.voice-line-amount { text-align: right; font-weight: 800; font-size: 13px; padding-bottom: 7px; white-space: nowrap; }
+.voice-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; padding: 3px 7px; border-radius: 999px; letter-spacing: .02em; white-space: nowrap; }
+.voice-badge.high { background: #dcfce7; color: #166534; }
+.voice-badge.check { background: #fef3c7; color: #92400e; }
+.voice-badge.new { background: #fee2e2; color: #991b1b; }
+.voice-product { width: 100%; padding: 5px 7px; font-size: 11.5px; }
+.voice-meta-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.voice-chip { display: inline-flex; align-items: center; gap: 5px; background: #eff6ff; border: 1px solid #dbeafe; color: #1e40af; border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 600; }
+.voice-chip .ico { width: 13px; height: 13px; }
+.voice-chip.plain { background: var(--surface-2); border-color: var(--line); color: var(--muted); }
+.voice-totals { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
+.voice-totals b { color: var(--text); font-size: 15px; }
+.voice-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.voice-actions .btn { flex: 1 1 auto; }
+.voice-example { display: block; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 9px 10px; font-size: 11.5px; color: var(--text); transition: border-color .15s, background .15s; }
+.voice-example:hover { border-color: #93c5fd; background: #eff6ff; }
+.voice-example + .voice-example { margin-top: 7px; }
+.voice-example span { display: block; color: var(--muted); font-size: 10px; margin-top: 2px; }
+.voice-log { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow: auto; }
+.voice-log-item { font-size: 11px; padding: 7px 9px; border-left: 3px solid #93c5fd; background: var(--surface-2); border-radius: 0 8px 8px 0; color: var(--muted); }
+.voice-log-item strong { color: var(--text); display: block; font-size: 11.5px; margin-bottom: 1px; }
+.voice-log-item.err { border-left-color: #f87171; }
+.voice-privacy { font-size: 10.5px; color: var(--muted); line-height: 1.55; }
+.voice-privacy strong { color: var(--text); }
+.voice-working { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--brand); font-weight: 700; }
+.voice-working[hidden] { display: none; }
+.voice-working .dot { background: currentColor; animation: voice-dot 1s ease-in-out infinite; }
+.voice-engine { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 10px; }
+.voice-engine-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .09); color: #dbeafe; }
+.voice-engine-chip .ico { width: 13px; height: 13px; }
+.voice-engine-chip.ok { background: rgba(22, 163, 74, .26); border-color: rgba(134, 239, 172, .5); color: #dcfce7; }
+.voice-engine-chip.warn { background: rgba(245, 158, 11, .24); border-color: rgba(253, 230, 138, .5); color: #fef3c7; }
+.voice-engine-chip.err { background: rgba(220, 38, 38, .3); border-color: rgba(252, 165, 165, .5); color: #fee2e2; }
+.voice-engine-chip.cloud { background: rgba(14, 165, 233, .22); border-color: rgba(125, 211, 252, .45); color: #e0f2fe; }
+.voice-engine-btn { border: 1px solid rgba(255, 255, 255, .4); background: #fff; color: #1d4ed8; font-size: 10.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; }
+.voice-engine-btn:disabled { opacity: .65; cursor: wait; }
+.voice-offline-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: #dbeafe; font-weight: 600; cursor: pointer; }
+.voice-offline-toggle input { width: 13px; height: 13px; margin: 0; }
+.bill-voice-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface-2); }
+.bill-voice-bar.live { border-color: #86efac; background: #f0fdf4; border-style: solid; }
+.bill-voice-bar.err { border-color: #fca5a5; background: #fef2f2; border-style: solid; }
+.bill-voice-status { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); flex: 1 1 220px; min-width: 0; }
+.bill-voice-status .dot { flex: 0 0 auto; }
+.bill-voice-bar.live .bill-voice-status { color: #166534; font-weight: 600; }
+.bill-voice-bar.live .bill-voice-status .dot { animation: voice-dot 1.15s ease-in-out infinite; }
+.bill-voice-bar.err .bill-voice-status { color: #991b1b; }
+[data-theme="dark"] .bill-voice-bar { background: #0f1a2b; }
+[data-theme="dark"] .bill-voice-bar.live { background: #0f2a1d; border-color: #166534; }
+[data-theme="dark"] .bill-voice-bar.err { background: #2a1414; border-color: #7f1d1d; }
+[data-theme="dark"] .bill-voice-bar.live .bill-voice-status { color: #86efac; }
+[data-theme="dark"] .bill-voice-bar.err .bill-voice-status { color: #fca5a5; }
+[data-theme="dark"] .voice-example { background: #0f1a2b; }
+[data-theme="dark"] .voice-example:hover { background: #162235; border-color: #3b506b; }
+[data-theme="dark"] .voice-line { background: #0f1a2b; }
+[data-theme="dark"] .voice-chip { background: #10233b; border-color: #1e3a5f; color: #bfdbfe; }
+[data-theme="dark"] .voice-chip.plain { background: #0f1a2b; border-color: #243449; color: #94a3b8; }
+[data-theme="dark"] .voice-badge.high { background: #0f2a1d; color: #86efac; }
+[data-theme="dark"] .voice-badge.check { background: #2b2110; color: #fcd34d; }
+[data-theme="dark"] .voice-badge.new { background: #2a1414; color: #fca5a5; }
+[data-theme="dark"] .voice-log-item { background: #0f1a2b; }
+[data-theme="dark"] .voice-mini-mic:hover { background: #162235; }
+@media (max-width: 1180px) { .voice-layout { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .voice-hero { flex-direction: column; align-items: flex-start; padding: 18px; }
+  .voice-hero h2 { font-size: 23px; }
+  .voice-mic-wrap { align-self: center; }
+  .voice-orb { width: 96px; height: 96px; }
+  .voice-line-grid { grid-template-columns: 1fr 1fr; }
+  .voice-line-amount { grid-column: span 2; text-align: left; padding: 0; }
+  .voice-input-row { flex-direction: column; }
+  .voice-input-actions .muted { margin-left: 0; text-align: left; }
+}
+
 </style>
 </head>
 <body>
@@ -660,6 +794,10 @@ body.modal-open { overflow: hidden; }
   <symbol id="i-whatsapp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.5 7.3L3 20l1.3-5.2A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 9.2c.2-.5.4-.5.7-.5h.6c.2 0 .4 0 .6.5l.7 1.7c.1.2.1.4 0 .6l-.3.5c-.1.2-.2.3 0 .5.3.5.8 1.1 1.4 1.5.7.5 1.3.7 1.6.5l.5-.6c.2-.2.4-.2.6-.1l1.7.8c.4.2.5.4.5.6v.5c-.1.4-.5.9-1.1 1.1-.6.2-1.4.2-2.4-.2-1.3-.5-2.5-1.5-3.5-2.8-.8-1.1-1.3-2.2-1.3-3.1 0-.7.2-1.2.3-1.5z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5M8 22h8"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
 </svg>
 
 <div id="app">
@@ -766,7 +904,7 @@ function openWhatsAppForInvoice(id, opts = {}) {
   if (!phone && !opts.silentNoPhone) toast('Customer phone missing. WhatsApp will open without a selected contact.', 'warn');
   window.open(url, '_blank');
 }
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.6.0';
 const THEME_KEY = 'offline-billing-nepal-theme';
 let deferredInstallPrompt = null;
 
@@ -931,6 +1069,1063 @@ function amountInWords(amount) {
   return intWords(Math.round(Math.abs(num(amount)))) + ' Rupees Only';
 }
 
+/* ============================================================
+   Voice billing engine — offline Nepali + English parser
+   Pure, dependency-free. No network, no external service.
+   ============================================================ */
+const VP_DEVA_DIGITS = '०१२३४५६७८९';
+
+const VP_UNIT_GROUPS = {
+  kg: ['kg', 'kgs', 'kilo', 'kilos', 'kilogram', 'kilograms', 'केजी', 'किलो', 'किलोग्राम'],
+  g: ['g', 'gm', 'gms', 'gram', 'grams', 'ग्राम', 'ग्राम्स'],
+  l: ['l', 'lt', 'ltr', 'ltrs', 'litre', 'litres', 'liter', 'liters', 'लिटर', 'लीटर', 'लिटरमा'],
+  ml: ['ml', 'mls', 'millilitre', 'millilitres', 'milliliter', 'milliliters', 'मिली', 'मिलिलिटर'],
+  pcs: ['pcs', 'pc', 'piece', 'pieces', 'pcs.', 'वटा', 'ओटा', 'थान', 'गोटा'],
+  pack: ['pack', 'packs', 'packet', 'packets', 'pkt', 'pkts', 'प्याकेट', 'पैकेट', 'प्याकेट्स'],
+  dozen: ['dozen', 'dozens', 'dzn', 'दर्जन'],
+  bag: ['bag', 'bags', 'sack', 'sacks', 'बोरा', 'बोरी', 'बोराहरु'],
+  box: ['box', 'boxes', 'carton', 'cartons', 'बक्स', 'कार्टन'],
+  plate: ['plate', 'plates', 'प्लेट'],
+  cup: ['cup', 'cups', 'कप'],
+  bottle: ['bottle', 'bottles', 'बोतल'],
+  bundle: ['bundle', 'bundles', 'गट्ठा', 'गाँठो'],
+  quintal: ['quintal', 'quintals', 'क्विन्टल', 'क्विन्टल'],
+  ream: ['ream', 'reams', 'रिम'],
+  service: ['service', 'job', 'काम'],
+};
+
+const VP_UNIT_LOOKUP = {};
+Object.keys(VP_UNIT_GROUPS).forEach((canon) => {
+  VP_UNIT_GROUPS[canon].forEach((alias) => { VP_UNIT_LOOKUP[alias] = canon; });
+});
+
+const VP_NUM = {
+  // English
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+  seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+  sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100, thousand: 1000,
+  lakh: 100000, lac: 100000, million: 1000000, crore: 10000000,
+
+  // Nepali (Devanagari)
+  'शून्य': 0, 'सुन्ना': 0, 'एक': 1, 'दुई': 2, 'दुइ': 2, 'तीन': 3, 'चार': 4, 'पाँच': 5, 'पांच': 5,
+  'छ': 6, 'छः': 6, 'सात': 7, 'आठ': 8, 'नौ': 9, 'दश': 10, 'दस': 10,
+  'एघार': 11, 'ग्यारह': 11, 'बाह्र': 12, 'बारह': 12, 'तेह्र': 13, 'तेरह': 13, 'चौध': 14,
+  'पन्ध्र': 15, 'पंध्र': 15, 'सोह्र': 16, 'सत्र': 17, 'अठार': 18, 'उन्नाइस': 19, 'उन्नीस': 19,
+  'बीस': 20, 'एक्काइस': 21, 'इक्कीस': 21, 'बाइस': 22, 'बाईस': 22, 'तेइस': 23, 'तेईस': 23,
+  'चौबीस': 24, 'पच्चीस': 25, 'छब्बीस': 26, 'सत्ताइस': 27, 'अठ्ठाइस': 28, 'अट्ठाईस': 28,
+  'उनन्तीस': 29, 'उनतीस': 29, 'तीस': 30, 'एकतीस': 31, 'बत्तीस': 32, 'तेत्तीस': 33,
+  'चौँतीस': 34, 'पैँतीस': 35, 'छत्तीस': 36, 'सैँतीस': 37, 'अठतीस': 38, 'उनन्चालीस': 39,
+  'चालीस': 40, 'एकचालीस': 41, 'बयालीस': 42, 'त्रिचालीस': 43, 'चवालीस': 44,
+  'पैँतालीस': 45, 'छयालीस': 46, 'सतचालीस': 47, 'अठचालीस': 48, 'उनन्चास': 49,
+  'पचास': 50, 'एकाउन्न': 51, 'बाउन्न': 52, 'त्रिपन्न': 53, 'चौवन्न': 54, 'पचपन्न': 55,
+  'छपन्न': 56, 'सन्ताउन्न': 57, 'अन्ठाउन्न': 58, 'उनन्साठी': 59, 'साठी': 60,
+  'एकसठ्ठी': 61, 'बयसठ्ठी': 62, 'तिरसठ्ठी': 63, 'चौंसठ्ठी': 64, 'पैंसठ्ठी': 65,
+  'छैसठ्ठी': 66, 'सतसठ्ठी': 67, 'अठसठ्ठी': 68, 'उनन्सत्तरी': 69, 'सत्तरी': 70,
+  'एकहत्तर': 71, 'बहत्तर': 72, 'त्रिहत्तर': 73, 'चौहत्तर': 74, 'पचहत्तर': 75,
+  'छयहत्तर': 76, 'सतहत्तर': 77, 'अठहत्तर': 78, 'उनासी': 79, 'असी': 80,
+  'एकासी': 81, 'बयासी': 82, 'तिरासी': 83, 'चौरासी': 84, 'पचासी': 85, 'छयासी': 86,
+  'सतासी': 87, 'अठासी': 88, 'उनान्नब्बे': 89, 'नब्बे': 90, 'एकान्नब्बे': 91,
+  'बयान्नब्बे': 92, 'तिरान्नब्बे': 93, 'चौरान्नब्बे': 94, 'पन्चान्नब्बे': 95,
+  'छयान्नब्बे': 96, 'सन्तान्नब्बे': 97, 'अन्ठान्नब्बे': 98, 'उनान्सय': 99,
+  'सय': 100, 'हजार': 1000, 'हजारौं': 1000, 'लाख': 100000, 'करोड': 10000000,
+
+  // Romanised Nepali / Hindi
+  ek: 1, dui: 2, doi: 2, tin: 3, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, pancha: 5,
+  chha: 6, chhah: 6, chhe: 6, saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dash: 10,
+  eghara: 11, gyarah: 11, barha: 12, barah: 12, terha: 13, terah: 13, chaudha: 14,
+  pandhra: 15, pandhrah: 15, sohra: 16, satra: 17, athara: 18, unnais: 19,
+  bis: 20, bees: 20, ekkis: 21, bais: 22, teis: 23, chaubis: 24, pachchis: 25,
+  chhabbis: 26, sattais: 27, atthais: 28, unantis: 29, tis: 30, tees: 30,
+  chalis: 40, challis: 40, pachas: 50, pachaas: 50, sathi: 60, sattari: 70,
+  asi: 80, assi: 80, nabbe: 90, saya: 100, sai: 100, hajar: 1000, hazaar: 1000,
+  lakh: 100000, karod: 10000000,
+  do: 2,
+};
+
+const VP_MODS = {
+  'साढे': (v) => v + 0.5, 'साढ़े': (v) => v + 0.5, sadhe: (v) => v + 0.5, sarhe: (v) => v + 0.5,
+  'डेढ': () => 1.5, 'ढेड': () => 1.5, dedh: () => 1.5, dedha: () => 1.5,
+  'आधा': () => 0.5, adha: () => 0.5, aadha: () => 0.5, half: () => 0.5,
+  'सवा': (v) => v * 1.25, sawa: (v) => v * 1.25,
+  'पौने': (v) => v - 0.25, paune: (v) => v - 0.25,
+};
+
+const VP_CURRENCY = new Set([
+  'rupee', 'rupees', 'rs', 'ru.', 'rupaiya', 'rupaya', 'rupaye', 'rupaiyan', 'rupaiyaa',
+  'रुपैयाँ', 'रुपया', 'रुपैंया', 'रुपयाँ', 'रुपैयाँमा', 'रु', 'मूल्य', 'दाम', 'मोल', 'rate', 'price', '@',
+]);
+
+const VP_PAYMENTS = [
+  [/(?:^|\s)(?:cash|नगद|cash ma|नगदमा)(?=\s|$)/iu, 'Cash'],
+  [/(?:^|\s)(?:card|कार्ड)(?=\s|$)/iu, 'Card'],
+  [/(?:^|\s)(?:esewa|e-sewa|ईसेवा|इसेवा)(?=\s|$)/iu, 'eSewa'],
+  [/(?:^|\s)(?:khalti|खल्ती)(?=\s|$)/iu, 'Khalti'],
+  [/(?:^|\s)(?:bank transfer|bank|बैंक|बैंक ट्रान्सफर)(?=\s|$)/iu, 'Bank Transfer'],
+  [/(?:^|\s)(?:credit|udharo|udhaar|उधारो|उधार|बाँकी)(?=\s|$)/iu, 'Credit'],
+];
+
+const VP_STOP = new Set([
+  // English
+  'a', 'an', 'the', 'of', 'some', 'please', 'add', 'item', 'items', 'bill', 'invoice', 'for', 'to',
+  'at', 'rate', 'price', 'per', 'each', 'and', 'plus', 'give', 'put', 'make', 'create', 'new',
+  'customer', 'name', 'phone', 'mobile', 'pan', 'vat', 'total', 'amount', 'paid', 'pay', 'payment',
+  'received', 'discount', 'off', 'percent', 'percentage', 'only', 'with', 'from', 'in', 'on', 'is', 'it',
+  'do', 'me', 'my', 'this', 'that', 'wants', 'want', 'buy', 'bought', 'sold', 'sell', 'sale',
+  // Nepali / romanised
+  'थप', 'थप्नु', 'थप्नुहोस्', 'राख', 'राख्नु', 'राख्नुहोस्', 'देउ', 'दिनु', 'दिनुहोस्', 'ल', 'नि',
+  'एउटा', 'एउटै', 'अलि', 'केही', 'अनि', 'र', 'हो', 'है', 'बिल', 'इनभ्वाइस', 'ग्राहक', 'नाम', 'फोन',
+  'मूल्य', 'दाम', 'मोल', 'रुपैयाँ', 'रुपया', 'प्रति', 'छुट', 'प्रतिशत', 'जम्मा', 'तिर्यो', 'तिरेको',
+  'दिएको', 'दिए', 'नगद', 'नगदमा', 'उधारो', 'उधार', 'बाँकी', 'गर्नु', 'गर', 'गर्नुहोस्', 'चाहियो',
+  'चाहिन्छ', 'लिनु', 'लिन', 'लिए', 'किन', 'किन्न', 'बेच', 'बेच्न', 'बेच्नु', 'एक', 'दुई',
+  'add', 'थप', 'karo', 'kar', 'do', 'dena', 'dinus', 'rakh', 'rakhnus', 'hal', 'hala', 'euta', 'auta',
+  'ko', 'ka', 'ki', 'lai', 'ma', 'bata', 'sanga', 'samma',
+]);
+
+const VP_NUMWORD_PATTERN = Object.keys(VP_NUM)
+  .sort((a, b) => b.length - a.length)
+  .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+  .join('|');
+
+const VP_DEVA_CONS = {
+  'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ng',
+  'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'n',
+  'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+  'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+  'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+  'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h',
+  'ळ': 'l', 'ॐ': 'om', 'क्ष': 'ksh', 'ज्ञ': 'gy', 'त्र': 'tr', 'श्र': 'shr',
+};
+
+const VP_DEVA_VOWELS = {
+  'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri',
+  'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ॲ': 'a', 'ऑ': 'o',
+};
+
+const VP_DEVA_MATRAS = {
+  'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri',
+  'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au',
+};
+
+const VP_SUFFIXES = ['लाई', 'बाट', 'सँग', 'सम्म', 'को', 'का', 'की', 'मा', 'ले', 'कै', 'नै'];
+
+function vpAsciiDigits(value) {
+  return String(value == null ? '' : value).replace(/[०-९]/g, (ch) => String(VP_DEVA_DIGITS.indexOf(ch)));
+}
+
+function vpNormalize(value) {
+  return vpAsciiDigits(String(value == null ? '' : value).normalize('NFC').toLowerCase())
+    .replace(/[“”„]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/[₹]/g, ' rs ')
+    .replace(/(\d),(?=\d{3}(?!\d))/g, '$1')
+    .replace(/[^\p{L}\p{M}\p{N}%.,;:।+\-@\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function vpStripNepaliSuffix(word) {
+  const w = String(word == null ? '' : word);
+  for (const suffix of VP_SUFFIXES) {
+    if (w.length > suffix.length + 1 && w.endsWith(suffix)) {
+      return { base: w.slice(0, -suffix.length), suffix };
+    }
+  }
+  return { base: w, suffix: '' };
+}
+
+function vpNumberWord(raw) {
+  const token = String(raw == null ? '' : raw).toLowerCase();
+  if (!token) return null;
+  const stripped = vpStripNepaliSuffix(token);
+  const value = Object.prototype.hasOwnProperty.call(VP_NUM, token)
+    ? VP_NUM[token]
+    : Object.prototype.hasOwnProperty.call(VP_NUM, stripped.base)
+      ? VP_NUM[stripped.base]
+      : null;
+  if (value == null) return null;
+  return { value, suffix: stripped.suffix, base: stripped.base };
+}
+
+function vpUnitOf(raw) {
+  const token = String(raw == null ? '' : raw).toLowerCase().trim();
+  if (!token) return null;
+  const stripped = vpStripNepaliSuffix(token);
+  return VP_UNIT_LOOKUP[token] || VP_UNIT_LOOKUP[stripped.base] || null;
+}
+
+function vpUnitCanonical(raw) {
+  const token = String(raw == null ? '' : raw).toLowerCase().trim();
+  if (!token) return '';
+  return VP_UNIT_LOOKUP[token] || VP_UNIT_LOOKUP[vpStripNepaliSuffix(token).base] || token;
+}
+
+function vpIsCurrencyToken(raw) {
+  const token = String(raw == null ? '' : raw).toLowerCase().trim();
+  if (!token) return false;
+  if (VP_CURRENCY.has(token)) return true;
+  const stripped = vpStripNepaliSuffix(token);
+  return VP_CURRENCY.has(stripped.base);
+}
+
+function vpPercentToken(raw) {
+  return /^(?:%|percent|percentage|प्रतिशत|प्रतिसत)$/u.test(String(raw == null ? '' : raw).toLowerCase());
+}
+
+function vpCombineNumber(values) {
+  let total = 0;
+  let current = 0;
+  for (const value of values) {
+    if (value == null) continue;
+    if (value === 100) {
+      current = (current || 1) * 100;
+    } else if (value >= 1000) {
+      total += (current || 1) * value;
+      current = 0;
+    } else {
+      current += value;
+    }
+  }
+  return total + current;
+}
+
+function vpTokenize(text) {
+  const normalized = vpNormalize(text);
+  const rawTokens = normalized.split(/\s+/).filter(Boolean);
+  const tokens = [];
+  for (let raw of rawTokens) {
+    raw = raw.replace(/^[.,;:।]+|[.,;:।]+$/g, '');
+    if (!raw) continue;
+    let match;
+    if ((match = raw.match(/^(\d+(?:\.\d+)?)%$/))) {
+      tokens.push({ raw, norm: raw, kind: 'number', value: Number(match[1]), percent: true });
+      continue;
+    }
+    if ((match = raw.match(/^(?:rs|रु)\.?(\d+(?:\.\d+)?)$/u))) {
+      tokens.push({ raw: 'rs', norm: 'rs', kind: 'currency' });
+      tokens.push({ raw: match[1], norm: match[1], kind: 'number', value: Number(match[1]) });
+      continue;
+    }
+    if ((match = raw.match(/^(\d+(?:\.\d+)?)[-]?([\p{L}\p{M}]+)$/u))) {
+      tokens.push({ raw: match[1], norm: match[1], kind: 'number', value: Number(match[1]) });
+      tokens.push({ raw: match[2], norm: match[2], kind: 'word' });
+      continue;
+    }
+    if (/^\d+(?:\.\d+)?$/.test(raw)) {
+      tokens.push({ raw, norm: raw, kind: 'number', value: Number(raw) });
+      continue;
+    }
+    tokens.push({ raw, norm: raw, kind: 'word' });
+  }
+  return tokens;
+}
+
+function vpIsNumberStart(token) {
+  if (!token) return false;
+  if (token.kind === 'number') return true;
+  if (token.kind !== 'word') return false;
+  return !!vpNumberWord(token.raw) || Object.prototype.hasOwnProperty.call(VP_MODS, token.raw);
+}
+
+function vpExtractNumberGroups(tokens) {
+  const groups = [];
+  let i = 0;
+  while (i < tokens.length) {
+    if (!vpIsNumberStart(tokens[i])) { i += 1; continue; }
+    const start = i;
+    let modifier = null;
+    if (Object.prototype.hasOwnProperty.call(VP_MODS, tokens[i].raw)) {
+      modifier = VP_MODS[tokens[i].raw];
+      i += 1;
+      if (i >= tokens.length) break;
+    }
+    const parts = [];
+    let decimal = false;
+    let fraction = '';
+    let lastSuffix = '';
+    let lastWasDigit = false;
+    while (i < tokens.length) {
+      const token = tokens[i];
+      if (token.kind === 'number') {
+        if (lastWasDigit && parts.length) break;
+        if (decimal) fraction += String(token.value);
+        else parts.push(token.value);
+        lastWasDigit = true;
+        i += 1;
+        continue;
+      }
+      if (token.kind !== 'word') break;
+      if (token.norm === 'point' || token.norm === 'दशमलव') { decimal = true; i += 1; continue; }
+      const num = vpNumberWord(token.raw);
+      if (num) {
+        if (decimal) fraction += String(num.value);
+        else parts.push(num.value);
+        lastWasDigit = false;
+        if (num.suffix) lastSuffix = num.suffix;
+        i += 1;
+        continue;
+      }
+      if (token.raw === 'and' && parts.length && i + 1 < tokens.length && vpIsNumberStart(tokens[i + 1])) {
+        i += 1;
+        continue;
+      }
+      break;
+    }
+    if (!parts.length && !fraction && !modifier) { i = start + 1; continue; }
+    let value = parts.length ? vpCombineNumber(parts) : 0;
+    if (fraction) value = Number(String(value) + '.' + fraction.replace(/\D/g, ''));
+    if (modifier) value = modifier(value);
+
+    let unit = null;
+    let percent = false;
+    let rate = false;
+    let currency = false;
+
+    if (i < tokens.length) {
+      const nextUnit = vpUnitOf(tokens[i].raw);
+      if (nextUnit) { unit = nextUnit; i += 1; }
+    }
+    if (i < tokens.length && vpPercentToken(tokens[i].norm)) {
+      percent = true;
+      i += 1;
+    }
+    if (i < tokens.length && vpIsCurrencyToken(tokens[i].raw)) {
+      rate = true;
+      currency = true;
+      i += 1;
+    }
+    if (lastSuffix === 'मा') rate = true;
+    const previous = tokens[start - 1];
+    if (previous && (
+      previous.norm === 'at' || previous.norm === '@' || previous.norm === 'rate'
+      || previous.norm === 'price' || previous.norm === 'मूल्य' || previous.norm === 'दाम'
+      || previous.norm === 'मोल' || vpIsCurrencyToken(previous.raw)
+    )) rate = true;
+
+    groups.push({
+      value,
+      start,
+      end: i - 1,
+      unit,
+      percent,
+      rate,
+      currency,
+      raw: tokens.slice(start, i).map((token) => token.raw).join(' '),
+    });
+  }
+  return groups;
+}
+
+function vpTransliterate(text) {
+  const source = String(text == null ? '' : text).normalize('NFC');
+  let out = '';
+  for (let i = 0; i < source.length; i += 1) {
+    const ch = source[i];
+    if (VP_DEVA_VOWELS[ch]) { out += VP_DEVA_VOWELS[ch]; continue; }
+    if (ch === '्' || ch === '़') continue;
+    if (VP_DEVA_MATRAS[ch]) { out += VP_DEVA_MATRAS[ch]; continue; }
+    if (VP_DEVA_CONS[ch]) {
+      out += VP_DEVA_CONS[ch];
+      const next = source[i + 1];
+      if (!next || !(VP_DEVA_MATRAS[next] || next === '्' || next === 'ं' || next === 'ँ' || next === 'ः')) out += 'a';
+      continue;
+    }
+    if (ch === 'ं' || ch === 'ँ') { out += 'n'; continue; }
+    if (ch === 'ः') { out += 'h'; continue; }
+    out += ch;
+  }
+  return out;
+}
+
+function vpTranslitVariants(text) {
+  const source = String(text == null ? '' : text);
+  if (!/[\u0900-\u097F]/.test(source)) return [];
+  const raw = vpTransliterate(source);
+  const simplified = raw
+    .replace(/chh/g, 'ch')
+    .replace(/aa/g, 'a')
+    .replace(/ee/g, 'i')
+    .replace(/oo/g, 'u');
+  const loose = simplified
+    .replace(/kh/g, 'k')
+    .replace(/gh/g, 'g')
+    .replace(/th/g, 't')
+    .replace(/dh/g, 'd')
+    .replace(/ph/g, 'f')
+    .replace(/bh/g, 'b')
+    .replace(/sh/g, 's');
+  const variants = new Set([raw, simplified, loose]);
+  const dropFinalA = (value) => value.split(/\s+/).map((word) => word.replace(/a$/, '')).join(' ');
+  const dropInnerA = (value) => value.split(/\s+/).map((word) => word.replace(/a(?=[^aeiou]|$)/g, '')).join(' ');
+  [raw, simplified, loose].forEach((variant) => {
+    variants.add(dropFinalA(variant));
+    variants.add(dropInnerA(variant));
+  });
+  return Array.from(variants).filter(Boolean);
+}
+
+function vpClean(text) {
+  return vpNormalize(text)
+    .replace(/[.,;:।@]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function vpCleanMatchText(text) {
+  return vpClean(text)
+    .split(' ')
+    .map((word) => (/[\u0900-\u097F]/.test(word) ? vpStripNepaliSuffix(word).base : word))
+    .filter(Boolean)
+    .join(' ');
+}
+
+function vpLevenshtein(a, b) {
+  const s = String(a || '');
+  const t = String(b || '');
+  if (s === t) return 0;
+  if (!s.length) return t.length;
+  if (!t.length) return s.length;
+  let previous = Array.from({ length: t.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= s.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= t.length; j += 1) {
+      const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
+    }
+    previous = current;
+  }
+  return previous[t.length];
+}
+
+function vpDice(a, b) {
+  const s = String(a || '');
+  const t = String(b || '');
+  if (s === t) return 1;
+  if (s.length < 2 || t.length < 2) return 0;
+  const pairs = new Map();
+  for (let i = 0; i < s.length - 1; i += 1) {
+    const pair = s.slice(i, i + 2);
+    pairs.set(pair, (pairs.get(pair) || 0) + 1);
+  }
+  let hits = 0;
+  for (let i = 0; i < t.length - 1; i += 1) {
+    const pair = t.slice(i, i + 2);
+    const count = pairs.get(pair) || 0;
+    if (count > 0) { hits += 1; pairs.set(pair, count - 1); }
+  }
+  return (2 * hits) / (s.length - 1 + t.length - 1);
+}
+
+function vpScoreName(query, name) {
+  const q = vpCleanMatchText(query);
+  const n = vpCleanMatchText(name);
+  if (!q || !n) return 0;
+  if (q === n) return 1;
+  const qCompact = q.replace(/\s+/g, '');
+  const nCompact = n.replace(/\s+/g, '');
+  if (qCompact === nCompact) return 1;
+
+  const qTokens = q.split(' ').filter(Boolean);
+  const nTokens = n.split(' ').filter(Boolean);
+  const nSet = new Set(nTokens);
+  const qSet = new Set(qTokens);
+  let score = 0;
+  if (qTokens.every((token) => nSet.has(token))) score = Math.max(score, 0.94);
+  if (nTokens.every((token) => qSet.has(token))) score = Math.max(score, 0.9);
+  if (n.startsWith(q + ' ') || n === q) score = Math.max(score, 0.86);
+  if (q.startsWith(n + ' ')) score = Math.max(score, 0.84);
+
+  const dice = vpDice(qCompact, nCompact);
+  const lev = 1 - vpLevenshtein(qCompact, nCompact) / Math.max(qCompact.length, nCompact.length, 1);
+  score = Math.max(score, dice * 0.9, lev * 0.85);
+
+  let overlap = 0;
+  qTokens.forEach((token) => {
+    if (nTokens.some((candidate) => candidate.includes(token) || token.includes(candidate))) overlap += 1;
+  });
+  score = Math.max(score, (overlap / qTokens.length) * 0.82);
+  return Math.min(1, score);
+}
+
+function vpQueryVariants(query) {
+  const clean = vpCleanMatchText(query);
+  if (!clean) return [];
+  const variants = new Set([clean]);
+  vpTranslitVariants(clean).forEach((variant) => variants.add(vpCleanMatchText(variant)));
+  return Array.from(variants).filter(Boolean);
+}
+
+function vpNameVariants(name) {
+  const clean = vpCleanMatchText(name);
+  if (!clean) return [];
+  const variants = new Set([clean]);
+  vpTranslitVariants(clean).forEach((variant) => variants.add(vpCleanMatchText(variant)));
+  return Array.from(variants).filter(Boolean);
+}
+
+function vpMatchProduct(phrase, products, unitHint) {
+  const query = vpCleanMatchText(phrase);
+  if (!query) return { best: null, score: 0, candidates: [], via: '' };
+  const queryVariants = vpQueryVariants(query);
+  const hint = unitHint ? vpUnitCanonical(unitHint) : '';
+  const scored = (products || []).map((product) => {
+    const names = [product.name, product.sku, product.barcode, ...(Array.isArray(product.aliases) ? product.aliases : [])]
+      .filter(Boolean);
+    let score = 0;
+    let via = '';
+    for (const name of names) {
+      const nameVariants = vpNameVariants(name);
+      for (const nameVariant of nameVariants) {
+        for (const queryVariant of queryVariants) {
+          const next = vpScoreName(queryVariant, nameVariant);
+          if (next > score) { score = next; via = name; }
+        }
+      }
+    }
+    // An explicit spoken unit is a strong hint: "3 cups of tea" should prefer
+    // Tea (Cup) over Tea Leaves, even when both share the alias "tea".
+    let rank = score;
+    if (hint && product.unit) {
+      const productUnit = vpUnitCanonical(product.unit);
+      const same = productUnit === hint || (hint === 'pcs' && ['pcs', 'piece', 'unit'].includes(productUnit));
+      if (same) rank += 0.08;
+    }
+    return { product, score, rank, via };
+  }).sort((a, b) => (b.rank - a.rank) || (b.score - a.score) || String(a.product.name).localeCompare(String(b.product.name)));
+  const top = scored[0] || null;
+  return {
+    best: top ? top.product : null,
+    score: top ? top.score : 0,
+    via: top ? top.via : '',
+    candidates: scored.slice(0, 5),
+  };
+}
+
+function vpProductTokenIndices(tokens, groups) {
+  const used = new Set();
+  groups.forEach((group) => {
+    for (let i = group.start; i <= group.end; i += 1) used.add(i);
+  });
+  const indices = [];
+  tokens.forEach((token, index) => {
+    if (used.has(index)) return;
+    if (token.kind !== 'word') return;
+    if (vpIsCurrencyToken(token.raw) || vpPercentToken(token.norm) || vpUnitOf(token.raw)) return;
+    if (VP_STOP.has(token.norm)) return;
+    const base = vpStripNepaliSuffix(token.norm).base;
+    if (!base || VP_STOP.has(base)) return;
+    indices.push(index);
+  });
+  return indices;
+}
+
+function vpProductPhrase(tokens, groups, { loose = false } = {}) {
+  const used = new Set();
+  groups.forEach((group) => {
+    for (let i = group.start; i <= group.end; i += 1) used.add(i);
+  });
+  const words = [];
+  tokens.forEach((token, index) => {
+    if (!loose && used.has(index)) return;
+    if (token.kind === 'word' && (vpIsCurrencyToken(token.raw) || vpPercentToken(token.norm))) return;
+    if (token.kind === 'word' && VP_STOP.has(token.norm)) return;
+    if (token.kind === 'word' && vpUnitOf(token.raw)) return;
+    if (token.kind === 'word') {
+      const base = vpStripNepaliSuffix(token.norm).base;
+      if (!base || VP_STOP.has(base)) return;
+      words.push(base);
+    }
+  });
+  return words.join(' ').trim();
+}
+
+function vpGroupPosition(group, productIndices) {
+  if (!productIndices.length) return 'none';
+  if (group.end < productIndices[0]) return 'before';
+  if (group.start > productIndices[productIndices.length - 1]) return 'after';
+  return 'inside';
+}
+
+function vpFloat(value, digits = 2) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  const factor = Math.pow(10, digits);
+  return Math.round((number + Number.EPSILON) * factor) / factor;
+}
+
+function vpParseSegment(tokens, products, options = {}) {
+  if (!tokens || !tokens.length) return null;
+  const groups = vpExtractNumberGroups(tokens);
+  let phrase = vpProductPhrase(tokens, groups);
+  let loosePhrase = vpProductPhrase(tokens, groups, { loose: true });
+  const unitHint = (groups.find((group) => group.unit && !group.percent && !group.rate) || {}).unit
+    || tokens.map((token) => vpUnitOf(token.raw)).find(Boolean) || '';
+  let match = vpMatchProduct(phrase, products, unitHint);
+  if (match.score < 0.55 && loosePhrase && loosePhrase !== phrase) {
+    const looseMatch = vpMatchProduct(loosePhrase, products, unitHint);
+    if (looseMatch.score > match.score) {
+      match = looseMatch;
+      phrase = loosePhrase || phrase;
+    }
+  }
+  if (match.score < 0.35 && phrase) {
+    const allMatch = vpMatchProduct(vpProductPhrase(tokens, [], { loose: true }), products, unitHint);
+    if (allMatch.score > match.score) { match = allMatch; loosePhrase = vpProductPhrase(tokens, [], { loose: true }); }
+  }
+  const productIndices = vpProductTokenIndices(tokens, groups);
+
+  const percentGroups = groups.filter((group) => group.percent);
+  let discount = percentGroups.length ? Math.max(0, Math.min(100, percentGroups[0].value)) : 0;
+  const candidates = groups.filter((group) => !group.percent);
+
+  let quantity = 1;
+  let rate = null;
+  let quantityGroup = null;
+  let rateGroup = null;
+
+  if (candidates.length === 1) {
+    const group = candidates[0];
+    if (group.rate) {
+      rate = group.value;
+      rateGroup = group;
+    } else if (group.unit) {
+      quantity = group.value;
+      quantityGroup = group;
+    } else {
+      const position = vpGroupPosition(group, productIndices);
+      const price = match.best ? Number(match.best.price) || 0 : 0;
+      if (position === 'before') {
+        quantity = group.value;
+        quantityGroup = group;
+      } else if (position === 'after') {
+        if (price > 0 && group.value >= 8 && group.value >= price * 0.35 && group.value <= price * 3.5) {
+          rate = group.value;
+          rateGroup = group;
+        } else if (price <= 0 && group.value >= 10) {
+          rate = group.value;
+          rateGroup = group;
+        } else {
+          quantity = group.value;
+          quantityGroup = group;
+        }
+      } else if (price > 0 && group.value >= 8 && group.value >= price * 0.5 && group.value <= price * 2.5) {
+        rate = group.value;
+        rateGroup = group;
+      } else {
+        quantity = group.value;
+        quantityGroup = group;
+      }
+    }
+  } else if (candidates.length > 1) {
+    const rateIndex = candidates.findIndex((group) => group.rate);
+    const unitIndex = candidates.findIndex((group) => group.unit && !group.rate);
+    if (rateIndex >= 0 && unitIndex >= 0) {
+      quantityGroup = candidates[unitIndex];
+      rateGroup = candidates[rateIndex];
+    } else if (rateIndex >= 0) {
+      if (rateIndex === 0 && candidates.length > 1 && !candidates[1].rate) {
+        rateGroup = candidates[0];
+        quantityGroup = candidates[candidates.length - 1];
+      } else {
+        rateGroup = candidates[rateIndex];
+        quantityGroup = candidates.find((group, index) => index !== rateIndex) || null;
+      }
+    } else if (unitIndex >= 0) {
+      quantityGroup = candidates[unitIndex];
+      rateGroup = candidates.find((group, index) => index !== unitIndex) || null;
+    } else {
+      quantityGroup = candidates[0];
+      rateGroup = candidates[candidates.length - 1];
+      if (quantityGroup === rateGroup) rateGroup = null;
+    }
+    quantity = quantityGroup ? quantityGroup.value : 1;
+    rate = rateGroup ? rateGroup.value : null;
+  }
+
+  const product = match.best;
+  if (!product && !phrase) return null;
+  if (!product && match.score < 0.2 && !groups.length) return null;
+
+  const spokenUnit = quantityGroup && quantityGroup.unit ? quantityGroup.unit : '';
+  const productUnit = product && product.unit ? String(product.unit) : '';
+  const unit = spokenUnit || productUnit;
+  const unitMismatch = !!(spokenUnit && productUnit
+    && vpUnitCanonical(spokenUnit) !== vpUnitCanonical(productUnit)
+    && !(vpUnitCanonical(spokenUnit) === 'pcs' && ['pcs', 'piece', 'unit'].includes(vpUnitCanonical(productUnit))));
+
+  if (rate == null && product) rate = Number(product.price) || 0;
+  if (quantity == null || quantity <= 0) quantity = 1;
+  if (!Number.isFinite(rate)) rate = 0;
+
+  const topCandidate = match.candidates[0];
+  const secondCandidate = match.candidates[1];
+  const ambiguous = !!(topCandidate && secondCandidate && topCandidate.score >= 0.45
+    && topCandidate.score - secondCandidate.score < 0.05);
+
+  return {
+    productId: product ? product.id : '',
+    name: product ? product.name : (phrase || loosePhrase || ''),
+    spokenName: phrase || loosePhrase || '',
+    unit,
+    qty: vpFloat(quantity),
+    rate: vpFloat(rate),
+    qtyExplicit: !!quantityGroup,
+    rateExplicit: !!rateGroup,
+    disc: discount,
+    vat: product ? product.vat !== false : true,
+    vatRate: options.vatRate != null ? Number(options.vatRate) : 13,
+    cost: product ? Number(product.cost) || 0 : 0,
+    confidence: vpFloat(match.score, 3),
+    candidates: match.candidates.map((candidate) => ({
+      id: candidate.product.id,
+      name: candidate.product.name,
+      score: vpFloat(candidate.score, 3),
+    })),
+    needsReview: !product || match.score < 0.68 || ambiguous,
+    ambiguous,
+    unitMismatch,
+    stock: product && product.track !== false ? Number(product.stock) : null,
+    source: tokens.map((token) => token.raw).join(' '),
+  };
+}
+
+function vpSplitQtyGroups(tokens) {
+  if (!tokens || tokens.length < 3) return [tokens];
+  const groups = vpExtractNumberGroups(tokens);
+  const qtyStarts = groups
+    .filter((group) => group.unit && !group.percent && !group.rate)
+    .map((group) => group.start);
+  if (qtyStarts.length < 2) return [tokens];
+  const parts = [];
+  let start = 0;
+  for (let i = 1; i < qtyStarts.length; i += 1) {
+    const cut = qtyStarts[i];
+    if (cut > start) {
+      parts.push(tokens.slice(start, cut));
+      start = cut;
+    }
+  }
+  if (start < tokens.length) parts.push(tokens.slice(start));
+  return parts.length > 1 ? parts : [tokens];
+}
+
+function vpSegmentText(text) {
+  let s = vpNormalize(text);
+  s = s.replace(new RegExp(`(${VP_NUMWORD_PATTERN})\\s+and\\s+(?=${VP_NUMWORD_PATTERN}\\b)`, 'giu'), '$1 ');
+  s = s.replace(/\b(?:plus|ani|अनि)\b/giu, ' | ');
+  s = s.replace(/\s*[+;,।:]\s*/gu, ' | ');
+  s = s.replace(/\s+and\s+/giu, ' | ');
+  s = s.replace(/\s+र\s+/gu, ' | ');
+  s = s.replace(/\b(?:add|थप|थप्नु|थप्नुहोस्|add item)\b/giu, ' | ');
+  return s.split('|').map((part) => part.trim()).filter(Boolean);
+}
+
+function vpFindSequence(haystack, needle) {
+  if (!needle.length || needle.length > haystack.length) return -1;
+  for (let i = 0; i <= haystack.length - needle.length; i += 1) {
+    let ok = true;
+    for (let j = 0; j < needle.length; j += 1) {
+      if (haystack[i + j] !== needle[j]) { ok = false; break; }
+    }
+    if (ok) return i;
+  }
+  return -1;
+}
+
+function vpTokenSim(a, b) {
+  const s = String(a || '');
+  const t = String(b || '');
+  if (!s || !t) return 0;
+  if (s === t) return 1;
+  const compactS = s.replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+  const compactT = t.replace(/[^\p{L}\p{M}\p{N}]/gu, '');
+  if (!compactS || !compactT) return 0;
+  if (compactS === compactT) return 1;
+  if (compactS.length >= 3 && compactT.startsWith(compactS)) return 0.92;
+  if (compactT.length >= 3 && compactS.startsWith(compactT)) return 0.92;
+  const distance = vpLevenshtein(compactS, compactT);
+  const ratio = 1 - distance / Math.max(compactS.length, compactT.length);
+  return ratio > 0.72 ? ratio : 0;
+}
+
+function vpFindFuzzySequence(haystack, needleTokens) {
+  if (!needleTokens.length || needleTokens.length > haystack.length) return { index: -1, score: 0 };
+  let best = { index: -1, score: 0 };
+  for (let i = 0; i <= haystack.length - needleTokens.length; i += 1) {
+    let total = 0;
+    let first = 0;
+    let ok = true;
+    for (let j = 0; j < needleTokens.length; j += 1) {
+      const sim = vpTokenSim(haystack[i + j], needleTokens[j]);
+      if (j === 0) first = sim;
+      if (sim < 0.72) { ok = false; break; }
+      total += sim;
+    }
+    if (!ok) continue;
+    const average = total / needleTokens.length;
+    const score = average * 0.7 + first * 0.3;
+    if (score > best.score) best = { index: i, score: Math.min(1, score) };
+  }
+  return best;
+}
+
+function vpFindParty(text, parties, { includeSuppliers = false } = {}) {
+  const originalTokens = vpCleanMatchText(text).split(' ').filter(Boolean);
+  if (!originalTokens.length) return null;
+  const haystacks = [originalTokens];
+  vpTranslitVariants(text).forEach((variant) => {
+    const tokens = vpCleanMatchText(variant).split(' ').filter(Boolean);
+    if (tokens.length) haystacks.push(tokens);
+  });
+  let best = null;
+  (parties || []).forEach((party) => {
+    if (!includeSuppliers && party.type && party.type !== 'customer') return;
+    const names = [party.name, ...(Array.isArray(party.aliases) ? party.aliases : [])].filter(Boolean);
+    for (const name of names) {
+      for (const variant of vpNameVariants(name)) {
+        const tokens = variant.split(' ').filter(Boolean);
+        if (!tokens.length) continue;
+        for (const haystack of haystacks) {
+          const full = vpFindFuzzySequence(haystack, tokens);
+          if (full.index >= 0 && full.score >= 0.78) {
+            const score = full.score;
+            if (!best || score > best.score) best = { party, score, index: full.index, length: tokens.length };
+            continue;
+          }
+          if (tokens.length >= 2) {
+            const shortTokens = tokens.slice(0, 2);
+            const short = vpFindFuzzySequence(haystack, shortTokens);
+            if (short.index >= 0 && short.score >= 0.82) {
+              const score = short.score * (tokens.length === 2 ? 1 : 0.82);
+              if (!best || score > best.score) best = { party, score, index: short.index, length: shortTokens.length };
+            }
+          }
+          if (tokens.length === 1 && tokens[0].length >= 3) {
+            let index = -1;
+            let score = 0;
+            haystack.forEach((candidate, position) => {
+              const sim = vpTokenSim(candidate, tokens[0]);
+              if (sim >= 0.9 && sim > score) { score = sim; index = position; }
+            });
+            if (index >= 0) {
+              const candidateScore = score * 0.85;
+              if (!best || candidateScore > best.score) best = { party, score: candidateScore, index, length: 1 };
+            }
+          }
+        }
+      }
+    }
+  });
+  if (!best) return null;
+  const matchedTokens = originalTokens.slice(best.index, best.index + best.length);
+  if (!matchedTokens.length) return null;
+  return { party: best.party, score: best.score, matched: matchedTokens.join(' '), tokens: matchedTokens };
+}
+
+function vpRemoveTokens(text, tokens) {
+  if (!tokens || !tokens.length) return text;
+  const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const suffixPattern = VP_SUFFIXES.map(escapeRegex).join('|');
+  const body = tokens
+    .map((token) => `${escapeRegex(token)}(?:${suffixPattern})?`)
+    .join('[\\s,;:।]*');
+  const pattern = new RegExp(`(^|[\\s,;:।])${body}(?=[\\s,;:।]|$)`, 'iu');
+  return vpNormalize(text).replace(pattern, '$1').replace(/\s+/g, ' ').trim();
+}
+
+const VP_COMMANDS = {
+  undo: ['undo', 'remove last', 'last item remove', 'फिर्ता', 'अघिल्लो हटाउ', 'पछिल्लो हटाउ'],
+  clear: ['clear bill', 'clear all', 'सबै हटाउ', 'सफा गर', 'खाली गर', 'बिल खाली'],
+  save: ['save bill', 'save invoice', 'बिल बनाऊ', 'बिल बनाउ', 'बिल सेभ', 'बिल सुरक्षित', 'बिल सेभ गर'],
+};
+
+function vpPhraseRegex(phrase) {
+  return new RegExp(`(?:^|\\s)${String(phrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`, 'iu');
+}
+
+function vpHasPhrase(text, phrases) {
+  return (phrases || []).some((phrase) => vpPhraseRegex(phrase).test(text));
+}
+
+function vpStripPhrases(text, phrases) {
+  let out = text;
+  (phrases || []).forEach((phrase) => {
+    out = out.replace(vpPhraseRegex(phrase), ' ');
+  });
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+function vpParseNumberPhrase(text) {
+  const tokens = vpTokenize(text);
+  const groups = vpExtractNumberGroups(tokens);
+  if (!groups.length) return null;
+  return groups[0].value;
+}
+
+
+function vpMergeItems(items) {
+  const out = [];
+  (items || []).forEach((item) => {
+    const existing = item.productId ? out.find((candidate) =>
+      candidate.productId === item.productId
+      && (vpUnitCanonical(candidate.unit) === vpUnitCanonical(item.unit) || !item.qtyExplicit || !candidate.qtyExplicit)
+      && (!item.rateExplicit || !candidate.rateExplicit || candidate.rate === item.rate)
+    ) : null;
+    if (!existing) {
+      out.push({ ...item });
+      return;
+    }
+    if (item.rateExplicit && !item.qtyExplicit) {
+      existing.rate = item.rate;
+      existing.rateExplicit = true;
+      existing.spokenName = [existing.spokenName, item.spokenName].filter(Boolean).join(', ');
+    } else {
+      existing.qty = vpFloat(existing.qty + item.qty);
+      existing.qtyExplicit = existing.qtyExplicit || item.qtyExplicit;
+      if (item.rateExplicit) {
+        existing.rate = item.rate;
+        existing.rateExplicit = true;
+      }
+      if (item.disc) existing.disc = item.disc;
+      existing.spokenName = [existing.spokenName, item.spokenName].filter(Boolean).join(', ');
+    }
+    existing.needsReview = existing.needsReview || item.needsReview;
+    existing.ambiguous = existing.ambiguous || item.ambiguous;
+    existing.candidates = existing.candidates.length >= item.candidates.length ? existing.candidates : item.candidates;
+  });
+  return out;
+}
+
+function vpParse(text, options = {}) {
+  const products = options.products || [];
+  const parties = options.parties || [];
+  const settings = options.settings || {};
+  const result = {
+    text: String(text == null ? '' : text).trim(),
+    items: [],
+    party: null,
+    phone: '',
+    payment: '',
+    received: null,
+    discount: 0,
+    actions: [],
+    transcript: '',
+    notes: [],
+  };
+  let source = vpNormalize(text);
+  if (!source) return result;
+  result.transcript = source;
+
+  if (vpHasPhrase(source, VP_COMMANDS.clear)) result.actions.push('clear');
+  else if (vpHasPhrase(source, VP_COMMANDS.undo)) result.actions.push('undo');
+  if (vpHasPhrase(source, VP_COMMANDS.save)) result.actions.push('save');
+
+  const phoneMatch = source.match(/(?:\+?977[-\s]?)?(9\d{9})\b/);
+  if (phoneMatch) {
+    result.phone = phoneMatch[1];
+    source = source.replace(phoneMatch[0], ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  const partyHit = vpFindParty(source, parties);
+  if (partyHit) {
+    result.party = { ...partyHit.party };
+    if (result.phone && !result.party.phone) result.party.phone = result.phone;
+    source = vpRemoveTokens(source, partyHit.tokens);
+    result.notes.push(`Customer: ${partyHit.party.name}`);
+  } else {
+    const customerMatch = source.match(/(?:customer|ग्राहक|नाममा)\s+((?:[\p{L}\p{M}\p{N}'.]+\s*){1,3})/iu);
+    if (customerMatch) {
+      const words = customerMatch[1].trim().split(/\s+/)
+        .filter((word) => !VP_STOP.has(word) && !vpUnitOf(word) && !vpIsCurrencyToken(word) && !/^\d/.test(word));
+      const name = words.slice(0, 3).join(' ').trim();
+      if (name) {
+        result.party = { name, phone: result.phone || '', address: '', pan: '', vat: '' };
+        result.notes.push(`Customer: ${name}`);
+      }
+      source = source.replace(customerMatch[0], ' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+
+  VP_PAYMENTS.forEach(([pattern, label]) => {
+    if (pattern.test(source)) result.payment = label;
+  });
+  // Remove method words only after the received amount has been read.
+  const receivedPatterns = [
+    /(?:paid|received|जम्मा|तिर्यो|तिरेको|दिएको|दिए|नगदमा|नगद|advance|अग्रिम|cash|card|कार्ड|esewa|e-sewa|ईसेवा|इसेवा|khalti|खल्ती|bank|बैंक)\s+(?:from\s+\S+\s+|बाट\s+|से\s+)?([\p{L}\p{M}\p{N}.]+(?:\s+[\p{L}\p{M}\p{N}.]+){0,4}?)(?=\s*(?:rupees|रुपैयाँ|rs|in cash|नगद|card|esewa|khalti|bank|credit)\b|[,;।]|$)/iu,
+    /([\p{L}\p{M}\p{N}.]+(?:\s+[\p{L}\p{M}\p{N}.]+){0,4}?)\s+(?:rupees\s+)?(?:received|paid|जम्मा|तिर्यो|तिरेको|दिएको|दिए)\b/iu,
+    /([\p{L}\p{M}\p{N}.]+(?:\s+[\p{L}\p{M}\p{N}.]+){0,4}?)\s*(?:rupees|रुपैयाँ|rs)?\s*(?:by\s+|बाट\s+|मा\s+)?(?:cash|card|कार्ड|esewa|e-sewa|ईसेवा|इसेवा|khalti|खल्ती|bank|बैंक)\b/iu,
+  ];
+  for (const pattern of receivedPatterns) {
+    const match = source.match(pattern);
+    if (!match) continue;
+    const amount = vpParseNumberPhrase(match[1]);
+    if (amount != null && amount > 0) {
+      result.received = vpFloat(amount);
+      if (/(?:नगद|cash)/iu.test(match[0]) && !result.payment) result.payment = 'Cash';
+      result.notes.push(`Received: ${amount}`);
+      source = source.replace(match[0], ' ').replace(/\s+/g, ' ').trim();
+      break;
+    }
+  }
+
+  source = source.replace(/\b(?:cash|नगद|नगदमा|card|कार्ड|esewa|e-sewa|ईसेवा|इसेवा|khalti|खल्ती|bank transfer|bank|बैंक|credit|udharo|udhaar|उधारो|उधार|बाँकी)\b/giu, ' ');
+
+  let discountMatch = source.match(/(?:discount|छुट)\s*(?:of\s*)?(\d+(?:\.\d+)?|[a-z\u0900-\u097F]+)\s*(?:%|percent|प्रतिशत)?/iu);
+  if (!discountMatch) discountMatch = source.match(/(\d+(?:\.\d+)?)\s*(?:%|percent|प्रतिशत)\s*(?:discount|छुट)?/iu);
+  if (discountMatch) {
+    const discountValue = vpParseNumberPhrase(discountMatch[1]) ?? Number(discountMatch[1]);
+    if (Number.isFinite(discountValue)) {
+      result.discount = Math.max(0, Math.min(100, discountValue));
+      source = source.replace(discountMatch[0], ' ').replace(/\s+/g, ' ').trim();
+    }
+  }
+
+  source = vpStripPhrases(source, [
+    ...VP_COMMANDS.undo,
+    ...VP_COMMANDS.clear,
+    ...VP_COMMANDS.save,
+  ]);
+
+  const segments = vpSegmentText(source);
+  segments.forEach((segment) => {
+    const tokens = vpTokenize(segment);
+    if (!tokens.length) return;
+    const chunks = vpSplitQtyGroups(tokens);
+    chunks.forEach((chunk) => {
+      const item = vpParseSegment(chunk, products, { vatRate: settings.vatRate });
+      if (!item) return;
+      if (!item.productId && !item.name) return;
+      if (!item.productId && item.rate <= 0 && !item.qtyExplicit) return;
+      // A weak fuzzy match with no quantity or rate is usually a name, payment
+      // or command fragment, not a real line item.
+      if (!item.qtyExplicit && !item.rateExplicit && vpFloat(item.confidence) < 0.75) return;
+      if (!item.qtyExplicit && vpFloat(item.confidence) < 0.55) return;
+      if (result.discount && !item.disc) item.disc = result.discount;
+      if (item.qty <= 0) item.qty = 1;
+      result.items.push(item);
+    });
+  });
+
+  if (result.discount && !result.items.length) result.notes.push(`Discount: ${result.discount}%`);
+  result.items = vpMergeItems(result.items).slice(0, 40);
+  return result;
+}
+
+const VP_ENGINE = {
+  normalize: vpNormalize,
+  tokenize: vpTokenize,
+  transliterate: vpTransliterate,
+  translitVariants: vpTranslitVariants,
+  scoreName: vpScoreName,
+  matchProduct: vpMatchProduct,
+  segmentText: vpSegmentText,
+  parse: vpParse,
+  parseNumberPhrase: vpParseNumberPhrase,
+  findParty: vpFindParty,
+  units: VP_UNIT_LOOKUP,
+  numberWords: VP_NUM,
+};
+
 /* ---------------- store ---------------- */
 const STORAGE_KEY = 'offline-billing-nepal-v1';
 let DB = null;
@@ -965,6 +2160,10 @@ function defaultSettings() {
     whatsappShare: false,
     whatsappAuto: false,
     whatsappDefaultCountryCode: '977',
+    voiceLang: 'ne-NP',
+    voiceSpeak: false,
+    voiceAutoAdd: false,
+    voiceOfflineOnly: false,
   };
 }
 function blankDB() {
@@ -1084,6 +2283,7 @@ function typeLabel(type) {
 const NAV_ITEMS = [
   { page: 'dashboard', icon: 'home', label: 'Dashboard' },
   { page: 'billing', icon: 'receipt', label: 'New Bill' },
+  { page: 'voice', icon: 'mic', label: 'Voice Bill' },
   { page: 'invoices', icon: 'list', label: 'Invoices' },
   { page: 'inventory', icon: 'box', label: 'Inventory' },
   { page: 'purchases', icon: 'cart', label: 'Purchases' },
@@ -1127,6 +2327,10 @@ function render() {
 
 function navigate(page) {
   if (!PAGES[page]) return;
+  if (currentPage === 'voice' && page !== 'voice'
+    && (voiceState.listening || voiceState.status === 'Checking speech engine…' || voiceState.status === 'Starting microphone…')) voiceStop(true);
+  if (currentPage === 'billing' && page !== 'billing'
+    && (billVoice.listening || billVoice.status === 'Checking speech engine…' || billVoice.status === 'Starting microphone…')) billVoiceStop(true);
   currentPage = page;
   closeModal();
   $('#app').classList.remove('nav-open');
@@ -1212,6 +2416,33 @@ function handleAction(action, id, el, idx) {
     case 'toggle-theme': toggleTheme(); break;
     case 'set-theme': applyTheme(id); break;
     case 'new-bill': draft = null; navigate('billing'); break;
+    case 'voice-open': navigate('voice'); break;
+    case 'voice-toggle': voiceToggle(); break;
+    case 'voice-lang': voiceSetLang(id); break;
+    case 'voice-read': voiceApplyText(); break;
+    case 'voice-example': voiceUseExample(idx); break;
+    case 'voice-add': voiceAddToBill(); break;
+    case 'voice-save': voiceSave(); break;
+    case 'voice-clear': voiceClear(); break;
+    case 'voice-undo': voiceUndo(); break;
+    case 'voice-speak': voiceSpeakSummary(); break;
+    case 'voice-remove-item': voiceRemoveItem(idx); break;
+    case 'voice-install': voiceInstallPack(); break;
+    case 'voice-offline-only': {
+      S().voiceOfflineOnly = !!(el && el.checked);
+      saveDB();
+      if (voiceState.listening) voiceStop(true);
+      voiceState.engine = '';
+      voiceState.engineLang = '';
+      voiceState.status = '';
+      voiceState.error = '';
+      render();
+      voiceCheckEngine(true);
+      toast(S().voiceOfflineOnly ? 'Offline only: audio stays on this device' : 'On-device speech is preferred, with browser fallback');
+      break;
+    }
+    case 'bill-voice-toggle': billVoiceToggle(); break;
+    case 'bill-voice-lang': billVoiceSetLang(); break;
     case 'bill-type': if (draft) { draft.type = id; render(); } break;
     case 'add-item': addBillItem(); break;
     case 'scan-product': openBarcodeScanner('bill'); break;
@@ -1351,6 +2582,7 @@ function dashboardHTML() {
       </div>
       <div class="hero-actions">
         <button type="button" class="btn primary" data-act="new-bill">${ico('plus')} New bill</button>
+        <button type="button" class="btn" data-page="voice">${ico('mic')} Voice bill</button>
         <button type="button" class="btn" data-page="inventory">${ico('box')} Inventory</button>
       </div>
     </div>
@@ -1423,7 +2655,7 @@ function ensureDraft() {
 
 function productPickerHTML({ inputId, listId, hiddenId, products, mode = 'sale', forBill = false, placeholder = 'Type product name or SKU…' }) {
   const options = products.map((p) => {
-    const search = [p.name, p.sku, p.barcode, p.category, p.unit].filter(Boolean).join(' ').toLowerCase();
+    const search = [p.name, p.sku, p.barcode, p.category, p.unit, ...(Array.isArray(p.aliases) ? p.aliases : [])].filter(Boolean).join(' ').toLowerCase();
     const stockText = p.track === false ? 'Service' : `${num(p.stock)} ${p.unit || 'pcs'} left`;
     const value = mode === 'purchase' ? num(p.cost) : num(p.price);
     return `<button type="button" class="product-option" role="option" aria-selected="false"
@@ -2140,7 +3372,7 @@ function billingHTML() {
       </section>
 
       <section class="card">
-        <div class="card-head"><div><h2>Items</h2><p>Scan a barcode, or type a name / SKU and press Enter</p></div><div class="scan-tools" style="margin:0"><button type="button" class="btn sm primary" data-act="scan-product">${ico('camera')} Scan barcode</button><button type="button" class="btn sm" data-act="new-product" data-for="bill">${ico('plus')} New product</button></div></div>
+        <div class="card-head"><div><h2>Items</h2><p>Speak, scan, or type a name / SKU and press Enter</p></div><div class="scan-tools" style="margin:0"><button type="button" class="btn sm ${billVoice.listening ? 'danger' : 'primary'}" data-act="bill-voice-toggle">${ico(billVoice.listening ? 'close' : 'mic')} ${billVoice.listening ? 'Stop listening' : 'Speak to add'}</button><button type="button" class="btn sm" data-page="voice">${ico('spark')} Voice bill</button><button type="button" class="btn sm" data-act="scan-product">${ico('camera')} Scan barcode</button><button type="button" class="btn sm" data-act="new-product" data-for="bill">${ico('plus')} New product</button></div></div>
         <div class="item-add">
           ${productPickerHTML({ inputId: 'itemProductSearch', listId: 'itemProductResults', hiddenId: 'itemProduct', products, mode: 'sale', forBill: true })}
           <input class="input" id="itemQty" type="number" min="0.01" step="any" value="1" placeholder="Qty" title="Quantity">
@@ -2148,6 +3380,12 @@ function billingHTML() {
           <input class="input" id="itemDisc" type="number" min="0" max="100" step="any" value="0" placeholder="Disc %" title="Discount percent">
           <button type="button" class="btn primary" data-act="add-item">${ico('plus')} Add</button>
         </div>
+        <div class="bill-voice-bar ${billVoice.listening ? 'live' : billVoice.error ? 'err' : ''}">
+          <button type="button" class="btn sm ${billVoice.listening ? 'danger' : ''}" data-act="bill-voice-toggle">${ico(billVoice.listening ? 'close' : 'mic')} ${billVoice.listening ? 'Stop' : 'Speak to add'}</button>
+          <span class="bill-voice-status"><span class="dot"></span>${esc(billVoice.error || billVoice.status || 'Say “दुई किलो चिनी दुई सय बीस” — matched items go straight into this bill.')}</span>
+          <button type="button" class="btn sm ghost" data-act="bill-voice-lang" title="Switch voice language">${esc(voiceLangLabel(S().voiceLang || 'ne-NP'))}</button>
+        </div>
+        <div class="voice-working" id="billVoiceLive" ${billVoice.interim ? '' : 'hidden'}><span class="dot"></span><span id="billVoiceInterim">${esc(billVoice.interim)}</span></div>
         ${d.items.length ? `<div class="table-wrap"><table class="bill-table">
           <thead><tr><th>#</th><th>Item</th><th class="r">Qty</th><th>Unit</th><th class="r">Rate</th><th class="r">Disc %</th><th class="r">VAT</th><th class="r">Amount</th><th></th></tr></thead>
           <tbody id="billItems">${d.items.map((it, i) => {
@@ -2465,6 +3703,1131 @@ function deleteInvoice(id) {
   toast('Invoice deleted');
 }
 
+/* ---------------- voice billing ---------------- */
+const VOICE_EXAMPLES = [
+  {
+    label: 'Nepali · grocery',
+    text: 'दुई किलो चिनी दुई सय बीस रुपैयाँ, एक लिटर तेल तीन सय रुपैयाँ',
+  },
+  {
+    label: 'English · snacks',
+    text: 'three tea, two plates momo, 10 percent discount',
+  },
+  {
+    label: 'Nepali · customer and cash',
+    text: 'राम बहादुरलाई बिल, नगद दुई हजार',
+  },
+  {
+    label: 'English · mixed rates',
+    text: '1 kg salt and 2 kg sugar at 105 rupees',
+  },
+];
+
+const voiceState = {
+  lang: '',
+  listening: false,
+  stopping: false,
+  recognition: null,
+  text: '',
+  interim: '',
+  parsed: null,
+  items: [],
+  party: null,
+  payment: '',
+  received: null,
+  discount: 0,
+  status: '',
+  error: '',
+  pendingSave: false,
+  log: [],
+  engine: '',
+  engineLang: '',
+  engineStatus: '',
+  engineMode: '',
+  installing: false,
+  startToken: 0,
+};
+
+const billVoice = {
+  listening: false,
+  stopping: false,
+  recognition: null,
+  interim: '',
+  status: '',
+  error: '',
+  mode: '',
+  lang: '',
+  startToken: 0,
+  heard: 0,
+};
+
+function voiceRecognitionCtor() {
+  if (typeof window === 'undefined') return null;
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+function voiceSupported() {
+  return !!voiceRecognitionCtor();
+}
+function voiceLangLabel(lang) {
+  if (String(lang).toLowerCase().startsWith('en')) return 'English';
+  return 'नेपाली';
+}
+function voicePreferredLang() {
+  return voiceState.lang || S().voiceLang || 'ne-NP';
+}
+function voiceLog(title, text, err) {
+  voiceState.log.unshift({ title, text, err: !!err, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) });
+  voiceState.log = voiceState.log.slice(0, 12);
+}
+
+let voiceAudioCtx = null;
+function voiceBeep(frequency, duration) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    voiceAudioCtx = voiceAudioCtx || new Ctx();
+    if (voiceAudioCtx.state === 'suspended') voiceAudioCtx.resume();
+    const osc = voiceAudioCtx.createOscillator();
+    const gain = voiceAudioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = frequency || 880;
+    gain.gain.setValueAtTime(0.0001, voiceAudioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.07, voiceAudioCtx.currentTime + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, voiceAudioCtx.currentTime + (duration || 0.09));
+    osc.connect(gain).connect(voiceAudioCtx.destination);
+    osc.start();
+    osc.stop(voiceAudioCtx.currentTime + (duration || 0.09) + 0.02);
+  } catch (e) {
+    /* sound is optional */
+  }
+}
+function voiceVibrate(pattern) {
+  try {
+    if (navigator.vibrate) navigator.vibrate(pattern);
+  } catch (e) {
+    /* optional */
+  }
+}
+
+function voiceStop(silent) {
+  voiceState.startToken += 1;
+  voiceState.stopping = true;
+  voiceState.listening = false;
+  const rec = voiceState.recognition;
+  voiceState.recognition = null;
+  if (rec) {
+    try { rec.stop(); } catch (e) { /* already stopped */ }
+  }
+  voiceState.interim = '';
+  voiceState.status = 'Mic stopped';
+  if (!silent) render();
+}
+
+async function voiceAvailable(Ctor, lang, local) {
+  try {
+    return await Ctor.available({ langs: [lang], processLocally: local, quality: 'dictation' });
+  } catch (e) {
+    try { return await Ctor.available({ langs: [lang], processLocally: local }); }
+    catch (e2) { return 'unavailable'; }
+  }
+}
+
+/* Prefer on-device recognition, which keeps audio on this device and works
+   without internet. Fall back to the browser speech service only when the
+   user has not asked for offline-only. */
+async function voicePrepareRecognition(lang) {
+  const Ctor = voiceRecognitionCtor();
+  if (!Ctor) {
+    return { code: 'unsupported', error: 'This browser does not support live speech. Type the bill instead — the parser works fully offline.' };
+  }
+  let localStatus = '';
+  if (typeof Ctor.available === 'function') {
+    localStatus = await voiceAvailable(Ctor, lang, true);
+    if (localStatus === 'available') {
+      const rec = new Ctor();
+      rec.lang = lang;
+      try { rec.processLocally = true; } catch (e) { /* old browser */ }
+      return { rec, mode: 'offline', localStatus };
+    }
+  }
+  if (S().voiceOfflineOnly) {
+    const downloadable = localStatus === 'downloadable' || localStatus === 'downloading';
+    return {
+      code: 'local-missing',
+      localStatus: localStatus || 'unavailable',
+      error: downloadable
+        ? `${voiceLangLabel(lang)} offline speech is not installed on this device. Download the offline pack, switch the language, or type the bill — typing always works offline.`
+        : `${voiceLangLabel(lang)} on-device speech is not supported in this browser. Turn off Offline only to use the browser speech service, or type the bill — typing always works offline.`,
+    };
+  }
+  let remoteStatus = 'available';
+  if (typeof Ctor.available === 'function') {
+    remoteStatus = await voiceAvailable(Ctor, lang, false);
+  }
+  if (remoteStatus !== 'available') {
+    return {
+      code: 'unavailable',
+      localStatus: localStatus || 'unavailable',
+      error: `${voiceLangLabel(lang)} speech is not available in this browser. Type the bill — the parser works fully offline.`,
+    };
+  }
+  const rec = new Ctor();
+  rec.lang = lang;
+  try { rec.processLocally = false; } catch (e) { /* old browser */ }
+  return { rec, mode: 'online', localStatus: localStatus || 'unavailable' };
+}
+
+async function voiceCheckEngine(force) {
+  const Ctor = voiceRecognitionCtor();
+  const lang = voicePreferredLang();
+  if (!force && voiceState.engineLang === lang && voiceState.engine) return;
+  if (!Ctor) {
+    if (voiceState.engine !== 'unsupported' || voiceState.engineLang !== lang) {
+      voiceState.engine = 'unsupported';
+      voiceState.engineLang = lang;
+      if (currentPage === 'voice') render();
+    }
+    return;
+  }
+  if (typeof Ctor.available !== 'function') {
+    if (voiceState.engine !== 'browser' || voiceState.engineLang !== lang) {
+      voiceState.engine = 'browser';
+      voiceState.engineLang = lang;
+      voiceState.engineStatus = 'unknown';
+      if (currentPage === 'voice') render();
+    }
+    return;
+  }
+  voiceState.engine = 'checking';
+  voiceState.engineLang = lang;
+  voiceState.engineStatus = '';
+  if (currentPage === 'voice') render();
+  const localStatus = await voiceAvailable(Ctor, lang, true);
+  if (voiceState.engineLang !== lang) return;
+  voiceState.engineStatus = localStatus;
+  if (localStatus === 'available') {
+    voiceState.engine = 'offline';
+  } else if (localStatus === 'downloadable' || localStatus === 'downloading') {
+    voiceState.engine = 'pack';
+  } else {
+    const remoteStatus = await voiceAvailable(Ctor, lang, false);
+    if (voiceState.engineLang !== lang) return;
+    voiceState.engine = remoteStatus === 'available' ? 'online' : 'none';
+  }
+  if (currentPage === 'voice') render();
+}
+
+function voiceEngineInfo() {
+  const map = {
+    offline: { cls: 'ok', text: 'On-device · works offline', icon: 'check' },
+    pack: { cls: 'warn', text: 'Offline pack not installed', icon: 'spark' },
+    online: { cls: 'cloud', text: 'Browser speech · online', icon: 'mic' },
+    none: { cls: 'err', text: 'Live speech unavailable here', icon: 'warning' },
+    unsupported: { cls: 'err', text: 'Live speech not supported', icon: 'warning' },
+    browser: { cls: 'cloud', text: 'Browser speech', icon: 'mic' },
+    checking: { cls: '', text: 'Checking offline speech…', icon: 'spark' },
+  };
+  return map[voiceState.engine] || { cls: '', text: 'Speech engine ready', icon: 'mic' };
+}
+
+function voiceEngineHTML() {
+  const Ctor = voiceRecognitionCtor();
+  const info = voiceEngineInfo();
+  const canInstall = voiceState.engine === 'pack' && Ctor && typeof Ctor.install === 'function';
+  return `<div class="voice-engine">
+    <span class="voice-engine-chip ${info.cls}">${ico(info.icon)} ${esc(info.text)}</span>
+    ${canInstall ? `<button type="button" class="voice-engine-btn" data-act="voice-install" ${voiceState.installing ? 'disabled' : ''}>${voiceState.installing ? 'Downloading…' : 'Download offline pack'}</button>` : ''}
+    <label class="voice-offline-toggle"><input type="checkbox" data-act="voice-offline-only" ${S().voiceOfflineOnly ? 'checked' : ''}> <span>Offline only</span></label>
+  </div>`;
+}
+
+async function voiceInstallPack() {
+  const Ctor = voiceRecognitionCtor();
+  const lang = voicePreferredLang();
+  if (!Ctor || typeof Ctor.install !== 'function') {
+    toast('This browser cannot download offline speech packs', 'warn');
+    return;
+  }
+  voiceState.installing = true;
+  voiceState.error = '';
+  voiceState.status = `Downloading offline ${voiceLangLabel(lang)} speech…`;
+  render();
+  try {
+    let ok = false;
+    try {
+      ok = await Ctor.install({ langs: [lang], processLocally: true, quality: 'dictation' });
+    } catch (e) {
+      ok = await Ctor.install({ langs: [lang], processLocally: true });
+    }
+    voiceState.installing = false;
+    if (ok) {
+      voiceState.status = `Offline ${voiceLangLabel(lang)} speech is ready.`;
+      voiceLog('Offline speech installed', lang);
+      toast('Offline speech installed — the mic now works without internet');
+    } else {
+      voiceState.error = `Could not install offline ${voiceLangLabel(lang)} speech. You can still type the bill offline.`;
+      voiceLog('Offline speech failed', voiceState.error, true);
+    }
+  } catch (e) {
+    voiceState.installing = false;
+    voiceState.error = e && e.name === 'NotAllowedError'
+      ? 'The browser did not allow the download. Press the button again and allow it, or type the bill.'
+      : 'Could not install offline speech. Type the bill — it works offline.';
+    voiceLog('Offline speech error', voiceState.error, true);
+  }
+  voiceState.engineLang = '';
+  await voiceCheckEngine(true);
+  if (currentPage === 'voice') render();
+}
+
+async function voiceToggle() {
+  if (voiceState.listening) {
+    voiceStop();
+    toast('Microphone stopped');
+    return;
+  }
+  if (billVoice.listening) billVoiceStop(true);
+  const token = voiceState.startToken + 1;
+  voiceState.startToken = token;
+  voiceState.stopping = false;
+  voiceState.error = '';
+  voiceState.interim = '';
+  voiceState.status = 'Checking speech engine…';
+  voiceState.engine = 'checking';
+  voiceState.engineLang = voicePreferredLang();
+  render();
+
+  const lang = voicePreferredLang();
+  let prepared;
+  try {
+    prepared = await voicePrepareRecognition(lang);
+  } catch (e) {
+    prepared = { code: 'error', error: 'Could not start the microphone on this browser. Type the bill instead.' };
+  }
+  if (voiceState.startToken !== token) return;
+
+  voiceState.engineStatus = prepared.localStatus || voiceState.engineStatus;
+  if (!prepared.rec) {
+    voiceState.error = prepared.error || 'Could not start the microphone. Type the bill instead.';
+    voiceState.status = '';
+    if (prepared.code === 'local-missing') {
+      voiceState.engine = (prepared.localStatus === 'downloadable' || prepared.localStatus === 'downloading') ? 'pack' : 'none';
+    } else if (prepared.code === 'unsupported') {
+      voiceState.engine = 'unsupported';
+    }
+    voiceLog('Microphone error', voiceState.error, true);
+    render();
+    toast(prepared.code === 'unsupported' ? 'Use the text box below to type the bill' : 'Type the bill below, or download offline speech', 'warn');
+    return;
+  }
+
+  const rec = prepared.rec;
+  voiceState.engineMode = prepared.mode;
+  voiceState.engine = prepared.mode === 'offline' ? 'offline' : (prepared.mode === 'online' ? 'online' : 'browser');
+  try {
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      if (voiceState.startToken !== token) {
+        try { rec.stop(); } catch (e) { /* ignore */ }
+        return;
+      }
+      voiceState.listening = true;
+      voiceState.recognition = rec;
+      const where = prepared.mode === 'offline' ? 'on this device (offline)' : 'through the browser speech service';
+      voiceState.status = `Listening ${where} in ${voiceLangLabel(rec.lang)} — speak naturally`;
+      voiceBeep(880, 0.08);
+      voiceVibrate(30);
+      render();
+    };
+
+    rec.onresult = (event) => {
+      if (voiceState.startToken !== token) return;
+      let finalText = '';
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const transcript = result[0] && result[0].transcript ? result[0].transcript : '';
+        if (result.isFinal) finalText += `${transcript} `;
+        else interim += `${transcript} `;
+      }
+      voiceState.interim = interim.trim();
+      const interimEl = $('#voiceInterim');
+      if (interimEl) interimEl.textContent = voiceState.interim;
+      const interimWrap = $('#voiceInterimWrap');
+      if (interimWrap) interimWrap.hidden = !voiceState.interim;
+      if (finalText.trim()) {
+        voiceState.text = `${voiceState.text} ${finalText.trim()}`.trim();
+        voiceState.interim = '';
+        voiceBeep(1040, 0.07);
+        voiceVibrate(18);
+        voiceApplyText({ speak: !!S().voiceSpeak, fromMic: true });
+      }
+    };
+
+    rec.onerror = (event) => {
+      const code = event.error || 'unknown';
+      if (code === 'aborted') return;
+      voiceState.listening = false;
+      voiceState.recognition = null;
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        voiceState.error = prepared.mode === 'offline'
+          ? 'On-device speech stopped. Install the offline pack, turn off “Offline only”, or type the bill below.'
+          : 'Microphone permission was blocked. Allow the mic in your browser (HTTPS or localhost), or type the bill below.';
+      } else if (code === 'language-not-supported') {
+        voiceState.error = `${voiceLangLabel(voicePreferredLang())} speech is not available in this browser. Switch the language chip, or type the bill below.`;
+      } else if (code === 'no-speech') {
+        voiceState.status = 'No speech heard. Press the mic and try again.';
+        voiceState.error = '';
+        render();
+        return;
+      } else if (code === 'network') {
+        voiceState.error = 'The browser speech service did not respond. Check internet, install offline speech, or type the bill below.';
+      } else if (code === 'audio-capture') {
+        voiceState.error = 'No microphone was found on this device. Type the bill below.';
+      } else {
+        voiceState.error = `Microphone error: ${code}. You can type the bill below.`;
+      }
+      voiceLog('Microphone error', voiceState.error, true);
+      render();
+    };
+
+    rec.onend = () => {
+      if (voiceState.startToken !== token) return;
+      if (voiceState.listening && !voiceState.stopping) {
+        try {
+          rec.start();
+          return;
+        } catch (e) {
+          /* fall through and stop cleanly */
+        }
+      }
+      voiceState.listening = false;
+      voiceState.recognition = null;
+      if (!voiceState.stopping) voiceState.status = 'Mic stopped';
+      render();
+    };
+
+    voiceState.recognition = rec;
+    voiceState.status = 'Starting microphone…';
+    render();
+    rec.start();
+  } catch (e) {
+    voiceState.error = 'Could not start the microphone on this browser. Type the bill instead.';
+    voiceLog('Microphone error', voiceState.error, true);
+    render();
+  }
+}
+
+function billVoiceStop(silent) {
+  billVoice.startToken += 1;
+  billVoice.stopping = true;
+  billVoice.listening = false;
+  const rec = billVoice.recognition;
+  billVoice.recognition = null;
+  if (rec) {
+    try { rec.stop(); } catch (e) { /* already stopped */ }
+  }
+  billVoice.interim = '';
+  billVoice.status = 'Voice stopped';
+  if (!silent) render();
+}
+
+function billVoiceAddHeard(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  const parsed = vpParse(clean, { products: DB.products, parties: DB.parties, settings: S() });
+  const d = ensureDraft();
+  let added = 0;
+  let review = 0;
+  let blocked = 0;
+  const notes = [];
+  parsed.items.forEach((item) => {
+    const product = item.productId ? DB.products.find((p) => p.id === item.productId) : null;
+    // Add only confident, unambiguous matches. Anything fuzzy goes to the
+    // Voice Bill page where it can be checked before it reaches the bill.
+    if (!product || item.needsReview || num(item.confidence) < 0.8) { review += 1; return; }
+    let qty = num(item.qty) > 0 ? r2(num(item.qty)) : 1;
+    if (d.type !== 'estimate' && product.track !== false) {
+      const already = r2(d.items.filter((it) => it.productId === product.id).reduce((sum, it) => sum + num(it.qty), 0));
+      const available = r2(num(product.stock) - already);
+      if (available <= 0) {
+        blocked += 1;
+        notes.push(`${product.name} is out of stock`);
+        return;
+      }
+      if (qty > available) {
+        qty = available;
+        notes.push(`only ${available} ${product.unit || 'unit'} of ${product.name} left`);
+      }
+    }
+    d.items.push({
+      productId: product.id,
+      name: product.name,
+      sku: product.sku || '',
+      unit: product.unit || item.unit || '',
+      qty,
+      rate: item.rate > 0 ? num(item.rate) : num(product.price),
+      disc: Math.max(0, Math.min(100, num(item.disc))),
+      vat: product.vat !== false,
+      vatRate: num(S().vatRate),
+      cost: num(product.cost),
+    });
+    voiceLearnAlias(item, product);
+    added += 1;
+  });
+  if (parsed.party && String(parsed.party.name || '').trim()) {
+    const saved = DB.parties.find((p) => p.type === 'customer' && String(p.name || '').toLowerCase() === String(parsed.party.name).toLowerCase());
+    d.partyId = saved ? saved.id : '';
+    d.party = {
+      name: parsed.party.name,
+      phone: parsed.party.phone || (saved ? saved.phone : '') || '',
+      address: parsed.party.address || (saved ? saved.address : '') || '',
+      pan: parsed.party.pan || (saved ? saved.pan : '') || '',
+      vat: parsed.party.vat || (saved ? saved.vat : '') || '',
+    };
+  }
+  if (parsed.payment) d.payment = parsed.payment;
+  if (parsed.received != null) d.received = num(parsed.received);
+
+  billVoice.heard += added;
+  const bits = [];
+  if (added) bits.push(`${added} item${added === 1 ? '' : 's'} added`);
+  if (review) bits.push(`${review} needs review in Voice Bill`);
+  if (blocked) bits.push(`${blocked} blocked by stock`);
+  if (notes.length) bits.push(notes[0]);
+  billVoice.status = bits.length
+    ? `${bits.join(' · ')} — keep speaking or tap stop`
+    : 'Listening — say an item and quantity';
+  if (added) {
+    voiceBeep(1040, 0.07);
+    voiceVibrate(18);
+    toast(`${added} item${added === 1 ? '' : 's'} added to the bill`);
+  }
+  voiceLog('Billing voice', clean);
+  render();
+}
+
+async function billVoiceToggle() {
+  if (billVoice.listening) {
+    billVoiceStop();
+    toast('Voice stopped');
+    return;
+  }
+  if (voiceState.listening) voiceStop(true);
+  const token = billVoice.startToken + 1;
+  billVoice.startToken = token;
+  billVoice.stopping = false;
+  billVoice.error = '';
+  billVoice.interim = '';
+  billVoice.status = 'Checking speech engine…';
+  const lang = S().voiceLang || 'ne-NP';
+  billVoice.lang = lang;
+  render();
+
+  let prepared;
+  try {
+    prepared = await voicePrepareRecognition(lang);
+  } catch (e) {
+    prepared = { code: 'error', error: 'Could not start the microphone. Type the item above.' };
+  }
+  if (billVoice.startToken !== token) return;
+
+  if (!prepared.rec) {
+    billVoice.error = prepared.code === 'local-missing'
+      ? 'Offline-only is on and offline speech is not ready. Open Voice Bill to download the pack, or type the item above.'
+      : (prepared.error || 'Live speech is unavailable. Type the item above.');
+    billVoice.status = '';
+    render();
+    toast('Voice unavailable — type the item above', 'warn');
+    return;
+  }
+
+  const rec = prepared.rec;
+  billVoice.mode = prepared.mode;
+  try {
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+
+    rec.onstart = () => {
+      if (billVoice.startToken !== token) {
+        try { rec.stop(); } catch (e) { /* ignore */ }
+        return;
+      }
+      billVoice.listening = true;
+      billVoice.recognition = rec;
+      billVoice.error = '';
+      billVoice.status = prepared.mode === 'offline'
+        ? `Listening offline in ${voiceLangLabel(lang)} — say items`
+        : `Listening via browser speech (online) in ${voiceLangLabel(lang)} — say items`;
+      voiceBeep(880, 0.08);
+      voiceVibrate(30);
+      render();
+    };
+
+    rec.onresult = (event) => {
+      if (billVoice.startToken !== token) return;
+      let finalText = '';
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const transcript = result[0] && result[0].transcript ? result[0].transcript : '';
+        if (result.isFinal) finalText += `${transcript} `;
+        else interim += `${transcript} `;
+      }
+      billVoice.interim = interim.trim();
+      const interimEl = $('#billVoiceInterim');
+      if (interimEl) interimEl.textContent = billVoice.interim;
+      const live = $('#billVoiceLive');
+      if (live) live.hidden = !billVoice.interim;
+      if (finalText.trim()) {
+        billVoice.interim = '';
+        billVoiceAddHeard(finalText.trim());
+      }
+    };
+
+    rec.onerror = (event) => {
+      const code = event.error || 'unknown';
+      if (code === 'aborted') return;
+      billVoice.listening = false;
+      billVoice.recognition = null;
+      if (code === 'no-speech') {
+        billVoice.status = 'No speech heard. Tap the mic and try again.';
+        billVoice.error = '';
+        render();
+        return;
+      }
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        billVoice.error = 'Microphone was blocked. Allow the mic, or type the item above.';
+      } else if (code === 'network') {
+        billVoice.error = 'Speech service did not respond. Type the item above; parsing is offline.';
+      } else if (code === 'audio-capture') {
+        billVoice.error = 'No microphone was found. Type the item above.';
+      } else {
+        billVoice.error = `Microphone error: ${code}. Type the item above.`;
+      }
+      billVoice.status = '';
+      render();
+    };
+
+    rec.onend = () => {
+      if (billVoice.startToken !== token) return;
+      if (billVoice.listening && !billVoice.stopping) {
+        try {
+          rec.start();
+          return;
+        } catch (e) { /* fall through */ }
+      }
+      billVoice.listening = false;
+      billVoice.recognition = null;
+      if (!billVoice.stopping) billVoice.status = 'Voice stopped';
+      render();
+    };
+
+    billVoice.recognition = rec;
+    billVoice.status = 'Starting microphone…';
+    render();
+    rec.start();
+  } catch (e) {
+    billVoice.error = 'Could not start the microphone. Type the item above.';
+    billVoice.status = '';
+    render();
+  }
+}
+
+function billVoiceSetLang() {
+  if (billVoice.listening) billVoiceStop(true);
+  const next = (S().voiceLang || 'ne-NP') === 'ne-NP' ? 'en-IN' : 'ne-NP';
+  S().voiceLang = next;
+  saveDB();
+  billVoice.status = `Voice language: ${voiceLangLabel(next)}`;
+  billVoice.error = '';
+  render();
+  toast(`Voice language: ${voiceLangLabel(next)}`);
+}
+
+function voiceSetLang(lang) {
+  if (voiceState.listening) voiceStop(true);
+  if (billVoice.listening) billVoiceStop(true);
+  voiceState.lang = lang === 'en-IN' ? 'en-IN' : 'ne-NP';
+  S().voiceLang = voiceState.lang;
+  saveDB();
+  voiceState.status = '';
+  voiceState.error = '';
+  voiceState.engine = '';
+  voiceState.engineLang = '';
+  render();
+  voiceCheckEngine(true);
+}
+
+function voiceUseExample(index) {
+  const example = VOICE_EXAMPLES[Number(index)];
+  if (!example) return;
+  if (voiceState.listening) voiceStop(true);
+  voiceState.text = example.text;
+  voiceApplyText();
+}
+
+function voiceEditQty(idx, value) {
+  const item = voiceState.items[Number(idx)];
+  if (!item) return;
+  const qty = num(value);
+  if (qty > 0) item.qty = r2(qty);
+  render();
+}
+function voiceEditRate(idx, value) {
+  const item = voiceState.items[Number(idx)];
+  if (!item) return;
+  item.rate = Math.max(0, r2(num(value)));
+  render();
+}
+function voiceEditDisc(idx, value) {
+  const item = voiceState.items[Number(idx)];
+  if (!item) return;
+  item.disc = Math.max(0, Math.min(100, r2(num(value))));
+  render();
+}
+function voiceRemoveItem(idx) {
+  voiceState.items.splice(Number(idx), 1);
+  render();
+  toast('Item removed');
+}
+function voiceUndo() {
+  if (voiceState.items.length) voiceState.items.pop();
+  const text = voiceState.text
+    .replace(/\b(?:undo|remove last|last item remove|फिर्ता|अघिल्लो हटाउ|पछिल्लो हटाउ)\b/giu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  voiceState.text = text;
+  render();
+  toast('Last voice item removed');
+}
+function voiceClear() {
+  voiceState.text = '';
+  voiceState.interim = '';
+  voiceState.parsed = null;
+  voiceState.items = [];
+  voiceState.party = null;
+  voiceState.payment = '';
+  voiceState.received = null;
+  voiceState.discount = 0;
+  voiceState.pendingSave = false;
+  voiceState.error = '';
+  voiceState.status = voiceState.listening ? 'Listening…' : '';
+  render();
+  toast('Voice bill cleared');
+}
+
+function voiceLearnAlias(item, product) {
+  if (!item || !product) return;
+  const spoken = String(item.spokenName || '').trim();
+  if (!spoken || spoken.length < 2) return;
+  const aliases = Array.isArray(product.aliases) ? product.aliases : [];
+  const existing = [product.name, product.sku, product.barcode, ...aliases]
+    .filter(Boolean)
+    .map((value) => String(value).toLowerCase().trim());
+  if (existing.includes(spoken.toLowerCase())) return;
+  product.aliases = aliases;
+  product.aliases.push(spoken);
+  saveDB();
+}
+
+function voiceAssignProduct(idx, productId) {
+  const item = voiceState.items[Number(idx)];
+  const product = DB.products.find((p) => p.id === productId);
+  if (!item || !product) return;
+  item.productId = product.id;
+  item.name = product.name;
+  item.unit = item.unit || product.unit || '';
+  if (!item.rate) item.rate = num(product.price);
+  item.vat = product.vat !== false;
+  item.cost = num(product.cost);
+  item.confidence = 1;
+  item.needsReview = false;
+  item.ambiguous = false;
+  item.candidates = [{ id: product.id, name: product.name, score: 1 }];
+  voiceLearnAlias(item, product);
+  render();
+  toast(`Matched to ${product.name}`);
+}
+
+function voiceApplyText(opts) {
+  const options = opts || {};
+  const text = String(voiceState.text || '').trim();
+  if (!text) {
+    toast('Speak or type a bill first', 'warn');
+    return;
+  }
+  const parsed = vpParse(text, { products: DB.products, parties: DB.parties, settings: S() });
+  voiceState.parsed = parsed;
+  voiceState.error = '';
+
+  if (parsed.party) {
+    voiceState.party = {
+      name: parsed.party.name || '',
+      phone: parsed.party.phone || parsed.phone || '',
+      address: parsed.party.address || '',
+      pan: parsed.party.pan || '',
+      vat: parsed.party.vat || '',
+    };
+  }
+  if (parsed.payment) voiceState.payment = parsed.payment;
+  if (parsed.received != null) voiceState.received = parsed.received;
+  voiceState.discount = parsed.discount || 0;
+
+  let items = parsed.items.map((item) => ({
+    ...item,
+    localId: uid(),
+    productId: item.productId || '',
+    name: item.name || item.spokenName || 'Unmatched item',
+    qty: item.qty > 0 ? item.qty : 1,
+    rate: Math.max(0, item.rate || 0),
+  }));
+
+  if (parsed.actions.includes('clear')) {
+    items = [];
+    voiceState.text = '';
+    voiceState.party = null;
+    voiceState.payment = '';
+    voiceState.received = null;
+    voiceState.discount = 0;
+    voiceLog('Command', 'Clear bill');
+  } else if (parsed.actions.includes('undo')) {
+    items = items.slice(0, -1);
+    voiceLog('Command', 'Remove last item');
+  }
+  if (parsed.actions.includes('save')) {
+    voiceState.pendingSave = true;
+    voiceLog('Command', 'Save requested');
+  }
+
+  voiceState.items = items;
+  voiceState.pendingSave = false;
+  if (parsed.actions.includes('save')) {
+    voiceState.pendingSave = true;
+    toast('Bill ready. Review it, then press Save invoice.', 'warn');
+  }
+
+  const summary = [];
+  if (items.length) summary.push(`${items.length} item${items.length === 1 ? '' : 's'}`);
+  if (voiceState.party && voiceState.party.name) summary.push(voiceState.party.name);
+  if (voiceState.payment) summary.push(voiceState.payment);
+  if (voiceState.received != null) summary.push(`received ${fmt(voiceState.received)}`);
+  voiceLog(`Heard · ${voiceLangLabel(voicePreferredLang())}`, parsed.transcript || text);
+
+  if (options.fromMic) {
+    if (items.length) voiceState.status = `Heard ${summary.join(' · ')}. Keep speaking or review below.`;
+    else voiceState.status = 'Listening — try saying an item and quantity.';
+  } else {
+    voiceState.status = items.length ? `Recognized ${summary.join(' · ')}` : 'No bill items found. Try “दुई किलो चिनी” or “2 kg sugar”.';
+  }
+
+  if (options.speak && items.length) voiceSpeakSummary();
+
+  render();
+
+  if (S().voiceAutoAdd && items.length && !voiceState.pendingSave) {
+    voiceAddToBill({ stay: true, silent: true });
+    toast('Voice items added to the current bill');
+  }
+}
+
+function voiceTotals() {
+  return billTotals({ type: 'vat', items: voiceState.items });
+}
+
+function voiceAddToBill(options) {
+  const opts = options || {};
+  if (!voiceState.items.length) {
+    if (!opts.silent) toast('No voice items to add yet', 'warn');
+    return false;
+  }
+  const d = ensureDraft();
+  let added = 0;
+  let unmatched = 0;
+  voiceState.items.forEach((item) => {
+    const product = item.productId ? DB.products.find((p) => p.id === item.productId) : null;
+    if (!product) unmatched += 1;
+    d.items.push({
+      productId: product ? product.id : '',
+      name: product ? product.name : (item.name || 'Item'),
+      sku: product ? (product.sku || '') : '',
+      unit: product ? (product.unit || item.unit || '') : (item.unit || ''),
+      qty: num(item.qty) > 0 ? num(item.qty) : 1,
+      rate: Math.max(0, num(item.rate)),
+      disc: Math.max(0, Math.min(100, num(item.disc))),
+      vat: product ? product.vat !== false : item.vat !== false,
+      vatRate: num(S().vatRate),
+      cost: product ? num(product.cost) : 0,
+    });
+    added += 1;
+    if (product) voiceLearnAlias(item, product);
+  });
+  if (voiceState.party && String(voiceState.party.name || '').trim()) {
+    const saved = DB.parties.find((p) => p.type === 'customer' && String(p.name || '').toLowerCase() === String(voiceState.party.name).toLowerCase());
+    d.partyId = saved ? saved.id : '';
+    d.party = {
+      name: voiceState.party.name,
+      phone: voiceState.party.phone || (saved ? saved.phone : '') || '',
+      address: voiceState.party.address || (saved ? saved.address : '') || '',
+      pan: voiceState.party.pan || (saved ? saved.pan : '') || '',
+      vat: voiceState.party.vat || (saved ? saved.vat : '') || '',
+    };
+  }
+  if (voiceState.payment) d.payment = voiceState.payment;
+  if (voiceState.received != null) d.received = num(voiceState.received);
+  voiceLog('Added to bill', `${added} item${added === 1 ? '' : 's'}${unmatched ? ` · ${unmatched} without a saved product` : ''}`);
+  voiceState.items = [];
+  voiceState.text = '';
+  voiceState.interim = '';
+  voiceState.parsed = null;
+  voiceState.party = null;
+  voiceState.payment = '';
+  voiceState.received = null;
+  voiceState.discount = 0;
+  voiceState.pendingSave = false;
+  voiceState.status = opts.stay ? 'Added to the bill — speak or type the next item.' : '';
+  if (!opts.silent) toast(`${added} item${added === 1 ? '' : 's'} added to the bill${unmatched ? ` · ${unmatched} matched by name only` : ''}`);
+  if (opts.stay) render();
+  else navigate('billing');
+  return true;
+}
+
+function voiceSave() {
+  if (voiceState.items.length) voiceAddToBill({ stay: true, silent: true });
+  if (!draft || !draft.items.length) {
+    toast('Add at least one item to the bill', 'warn');
+    return;
+  }
+  navigate('billing');
+  saveBill(false);
+}
+
+function voiceSpeakSummary() {
+  if (!('speechSynthesis' in window)) {
+    toast('This browser cannot speak text', 'warn');
+    return;
+  }
+  const t = voiceTotals();
+  const n = voiceState.items.length;
+  const cur = S().currency || 'Rs.';
+  const lang = voicePreferredLang();
+  let text;
+  if (lang.startsWith('ne')) {
+    text = `बिलमा ${n} वस्तु छन्। जम्मा ${fmt(t.total)} रुपैयाँ।`;
+    if (voiceState.party && voiceState.party.name) text = `ग्राहक ${voiceState.party.name}। ${text}`;
+    if (voiceState.payment) text += ` भुक्तानी ${voiceState.payment}।`;
+  } else {
+    text = `The bill has ${n} item${n === 1 ? '' : 's'}. Total ${cur} ${fmt(t.total)}.`;
+    if (voiceState.party && voiceState.party.name) text = `Customer ${voiceState.party.name}. ${text}`;
+    if (voiceState.payment) text += ` Payment ${voiceState.payment}.`;
+  }
+  try {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang;
+    utter.rate = 0.98;
+    speechSynthesis.speak(utter);
+  } catch (e) {
+    toast('Could not speak the summary', 'warn');
+  }
+}
+
+function voiceConfidenceBadge(item) {
+  const score = vpFloat(item.confidence);
+  if (!item.productId) return `<span class="voice-badge new">New item</span>`;
+  if (score >= 0.85 && !item.needsReview) return `<span class="voice-badge high">${Math.round(score * 100)}% match</span>`;
+  if (score >= 0.6) return `<span class="voice-badge check">Check ${Math.round(score * 100)}%</span>`;
+  return `<span class="voice-badge new">Check item</span>`;
+}
+
+function voiceProductSelect(item, idx) {
+  const products = DB.products.slice().sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const seen = new Set();
+  const options = [];
+  const add = (p, label) => {
+    if (!p || seen.has(p.id)) return;
+    seen.add(p.id);
+    options.push(`<option value="${esc(p.id)}" ${item.productId === p.id ? 'selected' : ''}>${esc(label || p.name)}</option>`);
+  };
+  if (item.productId) {
+    const current = products.find((p) => p.id === item.productId);
+    if (current) add(current, `${current.name} · saved`);
+  }
+  (item.candidates || []).forEach((candidate) => {
+    const p = DB.products.find((x) => x.id === candidate.id);
+    if (p && candidate.id !== item.productId) add(p, `${p.name} · ${Math.round(num(candidate.score) * 100)}%`);
+  });
+  products.forEach((p) => add(p));
+  return `<select class="input voice-product" data-voice-product="${idx}" aria-label="Match product">
+    <option value="">Choose product…</option>
+    ${options.join('')}
+  </select>`;
+}
+
+function voiceHTML() {
+  const lang = voicePreferredLang();
+  const supported = voiceSupported();
+  const items = voiceState.items;
+  const t = voiceTotals();
+  const statusClass = voiceState.error ? 'err' : voiceState.listening ? 'live' : '';
+  const statusText = voiceState.error
+    || voiceState.status
+    || (supported ? 'Ready — press the mic and speak your bill' : 'Live speech is not supported in this browser — type below');
+  const meta = [];
+  if (voiceState.party && voiceState.party.name) meta.push(`<span class="voice-chip">${ico('users')} ${esc(voiceState.party.name)}${voiceState.party.phone ? ' · ' + esc(voiceState.party.phone) : ''}</span>`);
+  if (voiceState.payment) meta.push(`<span class="voice-chip">${ico('receipt')} ${esc(voiceState.payment)}</span>`);
+  if (voiceState.received != null) meta.push(`<span class="voice-chip">${ico('check')} Received ${money(voiceState.received)}</span>`);
+  if (voiceState.discount) meta.push(`<span class="voice-chip plain">${Math.round(voiceState.discount)}% discount</span>`);
+  if (voiceState.pendingSave) meta.push(`<span class="voice-chip plain">Save requested — review below</span>`);
+
+  const lineRows = items.map((item, i) => {
+    const c = lineCalc(item, 'vat', S().vatRate);
+    const needsPick = !item.productId || item.needsReview || item.ambiguous;
+    return `<div class="voice-line">
+      <div class="voice-line-top">
+        <div class="grow voice-line-name">
+          ${needsPick ? voiceProductSelect(item, i) : esc(item.name)}
+          <div class="sub muted">${esc(item.spokenName || 'Heard phrase')}${item.unit ? ` · ${esc(item.unit)}` : ''}${item.unitMismatch ? ' · unit differs from product' : ''}</div>
+        </div>
+        ${voiceConfidenceBadge(item)}
+        <button type="button" class="icon-btn danger" data-act="voice-remove-item" data-idx="${i}" title="Remove">${ico('trash')}</button>
+      </div>
+      <div class="voice-line-grid">
+        <div class="field"><label>Qty</label><input class="input" type="number" min="0.01" step="any" value="${num(item.qty)}" data-voice-qty="${i}"></div>
+        <div class="field"><label>Rate</label><input class="input" type="number" min="0" step="any" value="${num(item.rate)}" data-voice-rate="${i}"></div>
+        <div class="field"><label>Disc %</label><input class="input" type="number" min="0" max="100" step="any" value="${num(item.disc)}" data-voice-disc="${i}"></div>
+        <div class="field"><label>Line total</label><div class="voice-line-amount">${money(c.total)}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="voice-layout">
+    <div class="stack">
+      <section class="voice-hero">
+        <div class="voice-hero-copy">
+          <span class="voice-kicker">${ico('spark')} Voice billing · Nepali + English</span>
+          <h2>Speak the bill. We'll do the typing.</h2>
+          <p>Say item, quantity and rate the way you talk in the shop. Customer, cash received and discount are picked up too. Review below before saving.</p>
+          <div class="voice-langs" role="group" aria-label="Voice language">
+            <button type="button" class="voice-lang ${lang === 'ne-NP' ? 'active' : ''}" data-act="voice-lang" data-id="ne-NP" aria-pressed="${lang === 'ne-NP'}">नेपाली</button>
+            <button type="button" class="voice-lang ${lang === 'en-IN' ? 'active' : ''}" data-act="voice-lang" data-id="en-IN" aria-pressed="${lang === 'en-IN'}">English</button>
+          </div>
+          ${voiceEngineHTML()}
+          <div class="voice-status ${statusClass}"><span class="dot"></span>${esc(statusText)}</div>
+        </div>
+        <div class="voice-mic-wrap">
+          <button type="button" class="voice-orb ${voiceState.listening ? 'listening' : ''}" data-act="voice-toggle" aria-label="${voiceState.listening ? 'Stop microphone' : 'Start microphone'}">
+            ${ico(voiceState.listening ? 'close' : 'mic')}
+          </button>
+          <small>${voiceState.listening ? 'Tap to stop' : 'Tap to speak'}</small>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Speak or type the bill</h2><p>On-device speech keeps audio here. The text box always works offline.</p></div>
+          <div class="scan-tools" style="margin:0">
+            <button type="button" class="btn sm" data-act="voice-undo">${ico('undo')} Undo</button>
+            <button type="button" class="btn sm" data-act="voice-clear">${ico('trash')} Clear</button>
+          </div>
+        </div>
+        <div class="voice-input-row">
+          <textarea class="input" id="voiceText" rows="3" aria-label="Bill text to parse" placeholder="e.g. दुई किलो चिनी दुई सय बीस रुपैयाँ, एक लिटर तेल तीन सय…">${esc(voiceState.text)}</textarea>
+          <button type="button" class="voice-mini-mic" data-act="voice-toggle" title="Start or stop the microphone" aria-label="Start or stop the microphone">${ico('mic')}</button>
+        </div>
+        <div class="voice-working" id="voiceInterimWrap" ${voiceState.interim ? '' : 'hidden'}><span class="dot"></span><span id="voiceInterim">${esc(voiceState.interim)}</span></div>
+        <div class="voice-input-actions">
+          <button type="button" class="btn primary" data-act="voice-read">${ico('spark')} Extract bill</button>
+          <button type="button" class="btn" data-act="voice-speak">${ico('volume')} Speak total</button>
+          <span class="muted">Text parsing is offline · on-device speech sends no audio</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Recognised bill</h2><p>${items.length ? `${items.length} line item${items.length === 1 ? '' : 's'} ready for review` : 'Speak or type above, then extract'}</p></div>
+          ${items.length ? `<span class="badge blue">${ico('check')} ${items.length} item${items.length === 1 ? '' : 's'}</span>` : ''}
+        </div>
+        ${meta.length ? `<div class="voice-meta-chips">${meta.join('')}</div>` : ''}
+        ${items.length ? `
+          <div class="voice-line-list">${lineRows}</div>
+          <div class="voice-totals"><span>Subtotal ${money(t.subtotal)} · VAT ${money(t.vat)}</span><b>${money(t.total)}</b></div>
+          <div class="voice-actions">
+            <button type="button" class="btn primary" data-act="voice-add">${ico('plus')} Add to current bill</button>
+            <button type="button" class="btn success" data-act="voice-save">${ico('check')} Save invoice</button>
+            <button type="button" class="btn ghost" data-act="voice-clear">Clear</button>
+          </div>
+          <p class="muted" style="margin-top:8px">VAT is calculated at ${num(S().vatRate)}% like a normal VAT bill. Stock is checked when you save.</p>
+        ` : `<div class="empty"><div class="big">${ico('mic')}</div>No items yet. Try an example on the right, or type a phrase like <strong>दुई किलो चिनी दुई सय बीस</strong>.</div>`}
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="card">
+        <div class="card-head"><div><h2>Try saying</h2><p>Tap an example to fill the box</p></div></div>
+        ${VOICE_EXAMPLES.map((example, i) => `<button type="button" class="voice-example" data-act="voice-example" data-idx="${i}">${esc(example.text)}<span>${esc(example.label)}</span></button>`).join('')}
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>How it understands you</h2><p>No cloud parser, no setup</p></div></div>
+        <div class="voice-privacy">
+          <p><strong>Natural numbers:</strong> “दुई सय बीस”, “साढे दुई किलो”, “10 percent”, “2.5 kg”.</p>
+          <p><strong>Units:</strong> किलो, लिटर, वटा, प्याकेट, बोरा, kg, litre, pcs, pack, plate, cup.</p>
+          <p><strong>Customer:</strong> saved names are matched in Nepali or English. Say “राम बहादुरलाई बिल”.</p>
+          <p><strong>Payment:</strong> “नगद”, “cash”, “eSewa”, “Khalti”, “card”, “उधारो”.</p>
+          <p><strong>Commands:</strong> “undo”, “clear bill”, “save bill”, “फिर्ता”, “सबै हटाउ”.</p>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Privacy</h2><p>What leaves this device</p></div></div>
+        <div class="voice-privacy">
+          <p><strong>Typed bills:</strong> never leave this device. The parser runs inside this page and works offline.</p>
+          <p><strong>On-device microphone:</strong> when your browser has the offline language pack, speech is recognised on this device and audio is not sent anywhere. Download the pack above, or tick <strong>Offline only</strong> to never use a cloud service.</p>
+          <p><strong>Browser fallback:</strong> if no offline pack is available, Chrome and Edge may use their online speech service. This app does not record or store audio.</p>
+          <p><strong>Learned names:</strong> when you confirm a spoken item, that phrase is saved as an alias on this device to improve matching next time.</p>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Recent voice activity</h2><p>Only on this device</p></div></div>
+        ${voiceState.log.length ? `<div class="voice-log">${voiceState.log.map((entry) => `<div class="voice-log-item ${entry.err ? 'err' : ''}"><strong>${esc(entry.title)} · ${esc(entry.at)}</strong>${esc(entry.text)}</div>`).join('')}</div>` : `<div class="empty" style="padding:16px"><div class="muted">Nothing heard yet.</div></div>`}
+      </section>
+    </aside>
+  </div>`;
+}
+
+function mountVoice() {
+  const text = $('#voiceText');
+  if (text) {
+    text.value = voiceState.text;
+    text.addEventListener('input', () => { voiceState.text = text.value; });
+    text.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        voiceApplyText();
+      }
+    });
+  }
+  $$('[data-voice-product]').forEach((select) => {
+    select.addEventListener('change', () => {
+      if (select.value) voiceAssignProduct(select.dataset.voiceProduct, select.value);
+    });
+  });
+  $$('[data-voice-qty]').forEach((input) => {
+    input.addEventListener('change', () => voiceEditQty(input.dataset.voiceQty, input.value));
+  });
+  $$('[data-voice-rate]').forEach((input) => {
+    input.addEventListener('change', () => voiceEditRate(input.dataset.voiceRate, input.value));
+  });
+  $$('[data-voice-disc]').forEach((input) => {
+    input.addEventListener('change', () => voiceEditDisc(input.dataset.voiceDisc, input.value));
+  });
+  voiceCheckEngine();
+}
+
 /* ---------------- invoices ---------------- */
 function invoicesHTML() {
   const list = DB.invoices.slice().sort((a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || '')));
@@ -2613,6 +4976,7 @@ function productFormValues() {
     category: String(fd.get('category') || ''), unit: String(fd.get('unit') || 'pcs'),
     cost: String(fd.get('cost') || ''), price: String(fd.get('price') || ''),
     stock: String(fd.get('stock') || ''), lowStock: String(fd.get('lowStock') || ''),
+    aliases: String(fd.get('aliases') || ''),
     vat: !!form.elements.vat.checked, track: !!form.elements.track.checked,
   };
 }
@@ -2634,6 +4998,7 @@ function openProductModal(id, forBill, prefill = null) {
           <div class="inline-field"><input class="input" name="barcode" value="${esc(data.barcode)}" placeholder="Scan or type" inputmode="text"><button type="button" class="btn sm" data-act="scan-barcode" data-id="${esc(p ? p.id : '')}" title="Scan barcode">${ico('camera')}</button></div>
           <small>The New Bill scanner matches this first, then SKU.</small>
         </div>
+        <div class="field span-2"><label>Voice names / aliases</label><input class="input" name="aliases" value="${esc(Array.isArray(data.aliases) ? data.aliases.join(', ') : String(data.aliases || ''))}" placeholder="chini, चिनी, sugar"><small>Comma-separated names customers use. Voice billing learns these automatically when you confirm a match.</small></div>
         <div class="field"><label>Category</label><input class="input" name="category" list="catList" value="${esc(data.category)}" placeholder="Grocery, Food…"><datalist id="catList">${cats.map((c) => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div class="field"><label>Unit</label><select class="input" name="unit">${unitOptions(data.unit)}</select></div>
         <div class="field"><label>Purchase cost</label><input class="input" name="cost" type="number" min="0" step="any" value="${num(data.cost)}"></div>
@@ -2664,6 +5029,7 @@ function openProductModal(id, forBill, prefill = null) {
       price: num(fd.get('price')),
       stock: num(fd.get('stock')),
       lowStock: num(fd.get('lowStock')),
+      aliases: String(fd.get('aliases') || '').split(',').map((x) => x.trim()).filter(Boolean).slice(0, 12),
       vat: form.elements.vat.checked,
       track: form.elements.track.checked,
     };
@@ -3360,6 +5726,13 @@ function settingsHTML() {
               <small>Uses WhatsApp/WhatsApp Web on this device. No data is sent to any server by this app. You still press Send in WhatsApp.</small>
             </div>
             <div class="field"><label>Default country code</label><input class="input" name="whatsappDefaultCountryCode" value="${esc(s.whatsappDefaultCountryCode || '977')}" placeholder="977"><small>Used when customer phone has no country code (Nepal: 977).</small></div>
+            <div class="field span-2" style="margin-top:4px"><div class="inv-label" style="margin-bottom:8px">Voice billing</div>
+              <label class="check"><input type="checkbox" name="voiceSpeak" ${s.voiceSpeak ? 'checked' : ''}> Speak the bill total aloud after listening</label>
+              <label class="check" style="margin-top:8px"><input type="checkbox" name="voiceAutoAdd" ${s.voiceAutoAdd ? 'checked' : ''}> Add recognized items straight to the current bill</label>
+              <label class="check" style="margin-top:8px"><input type="checkbox" name="voiceOfflineOnly" ${s.voiceOfflineOnly ? 'checked' : ''}> Offline only — never send microphone audio to a cloud service</label>
+              <small>Leave auto-add off to review every voice bill first. The mic uses on-device speech when the browser has the language pack; otherwise it falls back to the browser's online service unless offline-only is ticked. Typing always works offline.</small>
+            </div>
+            <div class="field"><label>Voice language</label><select class="input" name="voiceLang"><option value="ne-NP" ${s.voiceLang !== 'en-IN' ? 'selected' : ''}>नेपाली (Nepali)</option><option value="en-IN" ${s.voiceLang === 'en-IN' ? 'selected' : ''}>English (India)</option></select><small>You can switch language on the Voice Bill page too.</small></div>
           </div>
           <div class="form-actions"><button type="submit" class="btn primary">${ico('check')} Save settings</button></div>
         </form>
@@ -3453,6 +5826,13 @@ function mountSettings() {
     s.showBS = form.elements.showBS.checked;
     s.whatsappShare = form.elements.whatsappShare.checked;
     s.whatsappAuto = form.elements.whatsappAuto ? form.elements.whatsappAuto.checked : false;
+    s.voiceLang = String(fd.get('voiceLang') || 'ne-NP') === 'en-IN' ? 'en-IN' : 'ne-NP';
+    voiceState.lang = s.voiceLang;
+    s.voiceSpeak = form.elements.voiceSpeak ? form.elements.voiceSpeak.checked : false;
+    s.voiceAutoAdd = form.elements.voiceAutoAdd ? form.elements.voiceAutoAdd.checked : false;
+    s.voiceOfflineOnly = form.elements.voiceOfflineOnly ? form.elements.voiceOfflineOnly.checked : false;
+    voiceState.engine = '';
+    voiceState.engineLang = '';
     s.whatsappDefaultCountryCode = String(fd.get('whatsappDefaultCountryCode') || '977').replace(/[^0-9]/g, '') || '977';
     saveDB();
     render();
@@ -4284,18 +6664,18 @@ function readTextFile(file, onLoad, onError) {
 
 function downloadProductTemplate() {
   const rows = [
-    ['name', 'sku', 'barcode', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track'],
-    ['Basmati Rice 25kg', 'RICE-25', '8901000000015', 'Grocery', 'bag', '2200', '2500', '10', '3', 'yes', 'yes'],
-    ['Milk 1L', 'MILK-1L', '8901000000024', 'Dairy', 'pcs', '90', '110', '24', '6', 'yes', 'yes'],
-    ['Delivery charge', 'DELIVERY', '', 'Service', 'service', '0', '100', '0', '0', 'no', 'no']
+    ['name', 'sku', 'barcode', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track', 'aliases'],
+    ['Basmati Rice 25kg', 'RICE-25', '8901000000015', 'Grocery', 'bag', '2200', '2500', '10', '3', 'yes', 'yes', 'chamal, चामल, rice'],
+    ['Milk 1L', 'MILK-1L', '8901000000024', 'Dairy', 'pcs', '90', '110', '24', '6', 'yes', 'yes', 'dudh, दूध, milk'],
+    ['Delivery charge', 'DELIVERY', '', 'Service', 'service', '0', '100', '0', '0', 'no', 'no', '']
   ];
   download('products-template.csv', '\ufeff' + csvRows(rows), 'text/csv;charset=utf-8');
   toast('Product CSV template downloaded');
 }
 function exportProductsCSV() {
-  const rows = [['name', 'sku', 'barcode', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track']];
+  const rows = [['name', 'sku', 'barcode', 'category', 'unit', 'cost', 'price', 'stock', 'lowStock', 'vat', 'track', 'aliases']];
   DB.products.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach((p) => {
-    rows.push([p.name, p.sku || '', p.barcode || '', p.category || '', p.unit || '', num(p.cost), num(p.price), p.track === false ? '' : num(p.stock), num(p.lowStock), p.vat !== false ? 'yes' : 'no', p.track !== false ? 'yes' : 'no']);
+    rows.push([p.name, p.sku || '', p.barcode || '', p.category || '', p.unit || '', num(p.cost), num(p.price), p.track === false ? '' : num(p.stock), num(p.lowStock), p.vat !== false ? 'yes' : 'no', p.track !== false ? 'yes' : 'no', (Array.isArray(p.aliases) ? p.aliases : []).join(', ')]);
   });
   download(`products-${todayISO()}.csv`, '\ufeff' + csvRows(rows), 'text/csv;charset=utf-8');
   toast('Products CSV downloaded');
@@ -4307,13 +6687,15 @@ function importProductsFromCSV(text) {
   if (!['name', 'product', 'product name', 'item', 'item name'].some((key) => Object.prototype.hasOwnProperty.call(map, key))) {
     throw new Error('CSV must have a "name" or "product" column');
   }
+  const hasAliasColumn = ['aliases', 'alias', 'voice names', 'voice name', 'other names']
+    .some((key) => Object.prototype.hasOwnProperty.call(map, csvNormalizeHeader(key)));
   const parsed = [];
   for (let i = 1; i < rows.length; i++) {
     const row = rows[i];
     const name = csvValue(row, map, ['name', 'product', 'product name', 'item', 'item name']);
     if (!name) continue;
     const stockText = csvValue(row, map, ['stock', 'quantity', 'qty', 'opening stock', 'current stock']);
-    parsed.push({
+    const payload = {
       name,
       sku: String(csvValue(row, map, ['sku', 'code', 'sku code']) || '').trim(),
       barcode: normalizeBarcode(csvValue(row, map, ['barcode', 'bar code', 'ean', 'upc'])),
@@ -4325,7 +6707,12 @@ function importProductsFromCSV(text) {
       lowStock: Math.max(0, csvNumber(csvValue(row, map, ['lowstock', 'low stock', 'low stock alert', 'reorder level', 'alert at']))),
       vat: csvBoolean(csvValue(row, map, ['vat', 'apply vat', 'taxable']), true),
       track: csvBoolean(csvValue(row, map, ['track', 'track stock', 'inventory']), true),
-    });
+    };
+    if (hasAliasColumn) {
+      payload.aliases = String(csvValue(row, map, ['aliases', 'alias', 'voice names', 'voice name', 'other names']) || '')
+        .split(/\s*[,;|]\s*/).map((x) => x.trim()).filter(Boolean).slice(0, 12);
+    }
+    parsed.push(payload);
   }
   if (!parsed.length) throw new Error('No product rows found in the CSV');
   if (!confirm(`Import ${parsed.length} product(s)?\n\nProducts with the same barcode, SKU or name will be updated.`)) return;
@@ -4474,26 +6861,27 @@ function seedDemo() {
     footerNote: 'Thank you! Please visit again.',
   };
   const productSeed = [
-    ['Basmati Rice 25kg', 'RICE-25', '8901000000015', 'Grocery', 'bag', 2200, 2500, 40, 5, true],
-    ['Sunflower Oil 1L', 'OIL-1L', '8901000000024', 'Grocery', 'ltr', 230, 270, 60, 10, true],
-    ['Sugar 1kg', 'SUG-1', '8901000000033', 'Grocery', 'kg', 95, 110, 80, 15, true],
-    ['Salt 1kg', 'SALT-1', '8901000000042', 'Grocery', 'kg', 25, 35, 100, 20, true],
-    ['Tea Leaves 500g', 'TEA-500', '8901000000051', 'Beverage', 'pack', 180, 220, 35, 8, true],
-    ['Milk Powder 500g', 'MILK-500', '8901000000060', 'Grocery', 'pack', 420, 490, 25, 6, true],
-    ['Detergent 1kg', 'DET-1', '8901000000079', 'Household', 'pack', 160, 200, 30, 8, true],
-    ['Bath Soap', 'SOAP-1', '8901000000088', 'Household', 'pcs', 55, 75, 70, 15, true],
-    ['Chicken Momo (10 pcs)', 'MOMO-10', '8901000000097', 'Food', 'plate', 120, 180, 50, 10, true],
-    ['Veg Fried Rice', 'FRIED-RICE', '8901000000103', 'Food', 'plate', 90, 150, 50, 10, true],
-    ['Tea (Cup)', 'TEA-CUP', '8901000000112', 'Beverage', 'cup', 10, 25, 200, 30, true],
-    ['A4 Paper Ream', 'A4-REAM', '8901000000121', 'Stationery', 'ream', 420, 520, 20, 5, true],
+    ['Basmati Rice 25kg', 'RICE-25', '8901000000015', 'Grocery', 'bag', 2200, 2500, 40, 5, true, ['chamal', 'चामल', 'rice', 'basmati']],
+    ['Sunflower Oil 1L', 'OIL-1L', '8901000000024', 'Grocery', 'ltr', 230, 270, 60, 10, true, ['tel', 'तेल', 'oil', 'sunflower']],
+    ['Sugar 1kg', 'SUG-1', '8901000000033', 'Grocery', 'kg', 95, 110, 80, 15, true, ['chini', 'चिनी', 'sugar']],
+    ['Salt 1kg', 'SALT-1', '8901000000042', 'Grocery', 'kg', 25, 35, 100, 20, true, ['nun', 'नुन', 'salt']],
+    ['Tea Leaves 500g', 'TEA-500', '8901000000051', 'Beverage', 'pack', 180, 220, 35, 8, true, ['chiya', 'चिया', 'tea', 'chiya patti', 'चिया पत्ती']],
+    ['Milk Powder 500g', 'MILK-500', '8901000000060', 'Grocery', 'pack', 420, 490, 25, 6, true, ['dudh', 'दूध', 'milk', 'milk powder']],
+    ['Detergent 1kg', 'DET-1', '8901000000079', 'Household', 'pack', 160, 200, 30, 8, true, ['surf', 'सर्फ', 'detergent']],
+    ['Bath Soap', 'SOAP-1', '8901000000088', 'Household', 'pcs', 55, 75, 70, 15, true, ['sabun', 'साबुन', 'soap']],
+    ['Chicken Momo (10 pcs)', 'MOMO-10', '8901000000097', 'Food', 'plate', 120, 180, 50, 10, true, ['momo', 'मोमो', 'chicken momo']],
+    ['Veg Fried Rice', 'FRIED-RICE', '8901000000103', 'Food', 'plate', 90, 150, 50, 10, true, ['fried rice', 'फ्राइड राइस', 'veg fried rice']],
+    ['Tea (Cup)', 'TEA-CUP', '8901000000112', 'Beverage', 'cup', 10, 25, 200, 30, true, ['tea cup', 'चिया कप', 'cup tea']],
+    ['A4 Paper Ream', 'A4-REAM', '8901000000121', 'Stationery', 'ream', 420, 520, 20, 5, true, ['paper', 'कागज', 'a4 paper', 'ream']],
   ];
   DB.products = productSeed.map((p) => ({
     id: uid(), name: p[0], sku: p[1], barcode: p[2], category: p[3], unit: p[4], cost: p[5], price: p[6],
-    stock: p[7], lowStock: p[8], vat: p[9], track: true, createdAt: new Date().toISOString(),
+    stock: p[7], lowStock: p[8], vat: p[9], track: true, aliases: Array.isArray(p[10]) ? p[10] : [],
+    createdAt: new Date().toISOString(),
   }));
   DB.parties = [
-    { id: uid(), type: 'customer', name: 'Ram Bahadur Thapa', phone: '9846000001', address: 'Pokhara-8, Kaski', pan: '301111111', vat: '', createdAt: new Date().toISOString() },
-    { id: uid(), type: 'customer', name: 'Sita Sharma', phone: '9856000002', address: 'Baneshwor, Kathmandu', pan: '302222222', vat: '', createdAt: new Date().toISOString() },
+    { id: uid(), type: 'customer', name: 'Ram Bahadur Thapa', phone: '9846000001', address: 'Pokhara-8, Kaski', pan: '301111111', vat: '', aliases: ['राम बहादुर', 'ram bahadur', 'राम'], createdAt: new Date().toISOString() },
+    { id: uid(), type: 'customer', name: 'Sita Sharma', phone: '9856000002', address: 'Baneshwor, Kathmandu', pan: '302222222', vat: '', aliases: ['सीता', 'sita'], createdAt: new Date().toISOString() },
     { id: uid(), type: 'supplier', name: 'Himalayan Traders', phone: '061-456123', address: 'Pokhara-6, Kaski', pan: '', vat: '303333333', createdAt: new Date().toISOString() },
     { id: uid(), type: 'supplier', name: 'Kathmandu Wholesale', phone: '01-4567890', address: 'Kalimati, Kathmandu', pan: '', vat: '304444444', createdAt: new Date().toISOString() },
   ];
@@ -4598,6 +6986,7 @@ function openWelcome() {
 const PAGES = {
   dashboard: { title: 'Dashboard', sub: 'Your business at a glance', render: dashboardHTML },
   billing: { title: 'New Bill', sub: 'Create a VAT or PAN invoice', render: billingHTML, mount: mountBilling },
+  voice: { title: 'Voice Bill', sub: 'Speak in Nepali or English — review, then save', render: voiceHTML, mount: mountVoice },
   invoices: { title: 'Invoices', sub: 'Search, print and record payments', render: invoicesHTML, mount: mountInvoices },
   inventory: { title: 'Inventory', sub: 'Products, stock and low-stock alerts', render: inventoryHTML, mount: mountInventory },
   purchases: { title: 'Purchases', sub: 'Stock bought from suppliers', render: purchasesHTML, mount: mountPurchases },

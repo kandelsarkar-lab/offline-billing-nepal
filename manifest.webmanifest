@@ -1,7 +1,7 @@
 {
   "name": "Billing Nepal",
   "short_name": "Billing Nepal",
-  "description": "Free, fully offline VAT/PAN billing, inventory and stock management for Nepal. Works on phone, tablet and computer.",
+  "description": "Free, fully offline VAT/PAN billing, inventory and stock management for Nepal, with offline Nepali/English voice billing. Works on phone, tablet and computer.",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",

@@ -61,6 +61,20 @@ It is designed for **kirana shops, hotels and restaurants, offices, companies, w
 - Print or **Save as PDF** using the browser print dialog.
 - Optional business logo, PAN/VAT numbers, bank details, terms and footer note.
 
+### Voice billing (Nepali + English)
+
+- **Speak the bill instead of typing it.** Open **Voice Bill**, choose **नेपाली** or **English**, and say items the way you talk in the shop — for example “दुई किलो चिनी दुई सय बीस रुपैयाँ” or “2 kg sugar at 110 rupees”.
+- Understands Nepali, English and romanized Nepali number words, units (किलो, लिटर, वटा, बोरा, kg, litre, pcs, plate, cup), rates, discounts, customer names and payment methods.
+- Fills quantity, rate and line discount; recognizes “नगद / cash / eSewa / Khalti / card / उधारो” and cash received.
+- **Review before saving:** every recognized line shows a confidence badge, and you can change the product, quantity, rate or discount, remove a line, undo or clear.
+- Learns the words you use: confirming a match saves the spoken name as an alias on that product. Aliases are editable in the product form and included in product CSV import/export.
+- Commands such as “undo”, “clear bill”, “save bill”, “फिर्ता” and “सबै हटाउ”.
+- **Offline voice on supported browsers.** The app checks for an on-device speech engine first, offers a one-tap **Download offline pack**, and can be locked to **Offline only** so microphone audio never leaves the device. When no offline pack exists, it falls back to the browser’s speech service (with a clear status chip).
+- **Speak to add while billing.** On **New Bill**, press **Speak to add** in the Items card and matched products go straight into the open bill, including customer, payment and cash received. Switch नेपाली/English in place without leaving the page.
+- If live speech is unavailable, the **typed transcript** box parses the same sentences fully offline.
+- Optional settings to speak the total aloud or add recognized items straight to the current bill. Review-before-adding is the default.
+- **Privacy:** typed bills never leave the device. On-device recognition keeps audio on the device; only the online fallback sends audio to the browser’s speech provider. The app does not record or store audio, and learned aliases stay in local storage.
+
 ### Inventory & stock
 
 - Products and services with SKU, barcode/EAN, category, unit, cost and selling price.
@@ -124,6 +138,18 @@ It is designed for **kirana shops, hotels and restaurants, offices, companies, w
 | Inventory | Reports |
 | --- | --- |
 | ![Inventory](screenshots/inventory.png) | ![Reports](screenshots/reports.png) |
+
+| Voice bill (Nepali) | Voice bill (English) |
+| --- | --- |
+| ![Voice billing in Nepali](screenshots/voice-nepali.png) | ![Voice billing in English](screenshots/voice-english.png) |
+
+| Voice bill (dark) | Voice bill (mobile) |
+| --- | --- |
+| ![Voice billing in dark mode](screenshots/voice-dark.png) | ![Voice billing on mobile](screenshots/voice-mobile.png) |
+
+| Speak to add on New Bill | Offline speech settings |
+| --- | --- |
+| ![Speak to add items while billing](screenshots/voice-billing-speak-add.png) | ![Offline speech engine status](screenshots/voice-empty.png) |
 
 <p align="center">
   <img src="screenshots/mobile.png" alt="Mobile view" width="240"><br>

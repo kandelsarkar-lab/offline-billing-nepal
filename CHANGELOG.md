@@ -12,6 +12,40 @@ All notable changes to this project are documented here. The format is based on 
 - Multi-store support.
 - Optional encrypted backup to a location the user chooses.
 
+## [1.6.0] - 2026-12-13
+
+### Added
+
+- **Offline (on-device) speech, when the browser supports it.** The Voice Bill page now checks for an on-device speech engine before starting the mic, prefers it automatically, and shows whether recognition is on-device or using the browser's online service.
+- **Download offline language pack** button using the browser's speech-recognition language-pack API, with download progress, success and failure messages.
+- **Offline only** switch (also in Settings → Voice billing) that refuses cloud recognition so microphone audio is never sent to a speech provider.
+- **Speak to add on New Bill.** A mic button in the Items card listens and adds matched products straight into the open bill, including quantity, rate, customer, payment method and cash received — without leaving the billing page. A language chip switches Nepali/English in place.
+- Voice engine status chips and a live interim transcript on the billing page.
+
+### Changed
+
+- Voice privacy notes now distinguish on-device recognition from the browser's online fallback.
+- Updated the app version to `1.6.0` and refreshed the offline app cache.
+
+## [1.5.0] - 2026-12-13
+
+### Added
+
+- **Voice billing (Nepali + English):** a new **Voice Bill** page turns shop speech into a reviewable bill. Speak or type phrases such as “दुई किलो चिनी दुई सय बीस रुपैयाँ” or “2 kg sugar at 110 rupees” and the app fills item, quantity, rate and discount.
+- Offline deterministic parser (no cloud parser, no API key) for Nepali, English and romanized Nepali, including number words, “साढे”/half quantities, units, rate markers, percentages, customer names and payment methods.
+- Microphone entry points on the dashboard, New Bill items card and Voice Bill page, with Nepali (`ne-NP`) and English (`en-IN`) language chips, live interim transcript, and a typed-transcript fallback when live speech is unavailable.
+- Editable recognized-bill cards with confidence badges, product reassignment, quantity/rate/discount editing, undo, clear, per-line remove and totals preview.
+- Voice commands for **undo**, **clear bill** and **save bill** in both languages.
+- **Learned product names:** confirming a spoken match saves the phrase as an alias on the product, so the next bill recognizes it automatically. Aliases are editable in the product form, searchable in billing, and included in the product CSV template/export/import.
+- Optional **speak total aloud** and **auto-add to current bill** voice settings; review-before-adding stays the default.
+- Demo products and customers now include Nepali/English voice aliases.
+- Voice privacy notes: typed bills stay fully offline; live microphone audio is handled by the browser speech service and is not recorded or stored by the app.
+
+### Changed
+
+- Updated the app version to `1.5.0` and refreshed the offline app cache.
+
+
 ## [1.4.0] - 2026-12-08
 
 ### Added

@@ -148,6 +148,7 @@ The left sidebar (or the menu button on mobile) contains:
 | --- | --- |
 | **Dashboard** | Today's sales, this month's sales, outstanding balance, stock value, low-stock items and recent invoices. |
 | **New Bill** | Create a VAT bill, PAN bill or estimate. |
+| **Voice Bill** | Speak or type a bill in Nepali or English, review the lines, then add or save. |
 | **Invoices** | Search, filter, view, print, record payments and delete invoices. |
 | **Inventory** | Products, services, stock levels, stock in, adjustments and stock history. |
 | **Purchases** | Record stock bought from suppliers, including VAT. |
@@ -350,6 +351,56 @@ After saving, the invoice preview lets you print A4, print a thermal 80 mm recei
 For VAT and PAN bills, each tracked product's stock is reduced by the quantity sold. Estimates do not change stock.
 
 If you delete an invoice later, the stock is added back automatically.
+
+### Create a bill by voice
+
+**Voice Bill** is an optional, faster way to build the same VAT bill. It is useful when your hands are busy or when typing Nepali is slow.
+
+1. Open **Voice Bill** from the sidebar, the dashboard, or the **Items** card on New Bill.
+2. Choose **नेपाली** or **English**.
+3. Check the speech-engine chip. **On-device · works offline** means audio stays on this device. If it says **Offline pack not installed**, press **Download offline pack** once. If it says **Browser speech · online**, the browser will use its speech service.
+4. Press the round microphone button and speak naturally, or type the sentence in the text box. Typing works fully offline.
+5. Press **Extract bill** if you typed the sentence or want to re-read the text.
+6. Check the recognized lines. Each line shows a confidence badge:
+   - **100% match** was matched to a saved product.
+   - **Check …%** is a close match — confirm the product in the dropdown.
+   - **New item** has no saved product yet; choose one, or add it to the bill by name.
+7. Adjust quantity, rate or discount if needed. Use **Undo**, **Clear** or the bin button to remove lines.
+8. Press **Add to current bill** to keep reviewing on New Bill, or **Save invoice** to save immediately.
+
+### Speak to add while making a bill
+
+On **New Bill**, the Items card has **Speak to add**. Press it, say an item and quantity, and the matched product is added straight into the open bill — no need to visit the Voice Bill page.
+
+- Say the customer, payment method or cash received in the same sentence to fill those fields too.
+- Press **Speak to add** again (it becomes **Stop**) to stop listening.
+- The small language chip switches नेपाली/English in place.
+- If a spoken item cannot be matched to a saved product, the bar says so. Open **Voice Bill** to choose the product manually.
+- Stock limits are respected; if you ask for more than is left, the quantity is reduced to what is available and the bar tells you.
+
+Example sentences:
+
+```text
+दुई किलो चिनी दुई सय बीस रुपैयाँ, एक लिटर तेल तीन सय रुपैयाँ
+दुई किलो चिनी, राम बहादुरलाई बिल, नगद दुई हजार
+2 kg sugar at 110 rupees, 1 kg salt
+three tea and two plates momo, 10 percent discount
+```
+
+The parser understands Nepali, English and romanized Nepali quantities, units, rates, discounts, customer names and payment methods. It also understands commands such as **undo**, **clear bill**, **save bill**, **फिर्ता** and **सबै हटाउ**.
+
+When you confirm a spoken name, the app saves that phrase as a **voice alias** on the product so the next bill recognizes it. You can edit aliases in the product form (**Inventory → product → Voice names / aliases**) or in the product CSV. Old CSV files without an alias column keep the aliases that are already saved.
+
+Voice options are in **Settings → Voice billing**:
+
+- **Speak the bill total aloud** after listening.
+- **Add recognized items straight to the current bill.** This is off by default so you can review first.
+- **Offline only.** Refuse cloud recognition so microphone audio never leaves the device. The mic then needs a downloaded offline language pack; if one is not available, type the bill.
+- **Voice language.**
+
+**Privacy:** typed bills are parsed inside this page and never leave your device. When the speech-engine chip says **On-device · works offline**, microphone audio is recognised on this device. Only the **Browser speech · online** fallback may send audio to your browser's speech provider (for example Chrome's). The app does not record or store audio. Learned aliases stay in this browser's storage.
+
+If live speech is unavailable, blocked or offline, use the text box — the same Nepali/English parser runs without a network. On iPhone/Safari, live speech support varies by version; typing always works.
 
 ---
 
