@@ -3956,6 +3956,7 @@ const voiceState = {
   listening: false,
   stopping: false,
   recognition: null,
+  session: null,
   text: '',
   interim: '',
   parsed: null,
@@ -3980,6 +3981,7 @@ const billVoice = {
   listening: false,
   stopping: false,
   recognition: null,
+  session: null,
   interim: '',
   status: '',
   error: '',
@@ -4141,10 +4143,14 @@ function voiceStop(silent) {
   voiceState.listening = false;
   const rec = voiceState.recognition;
   voiceState.recognition = null;
+  voiceState.session = null;
   voiceStopRecognition(rec);
   voiceState.interim = '';
   voiceState.status = 'Mic stopped';
-  if (!silent) render();
+  if (!silent) {
+    render();
+    voiceCheckEngine(true);
+  }
 }
 
 async function voiceAvailable(Ctor, lang, local) {
@@ -4156,107 +4162,204 @@ async function voiceAvailable(Ctor, lang, local) {
   }
 }
 
-/* Prefer on-device recognition, which keeps audio on this device and works
-   without internet. Fall back to the browser speech service only when the
-   user has not asked for offline-only. */
-async function voicePrepareRecognition(lang) {
+function voiceLangChoices(preferred) {
+  return preferred === 'auto' ? ['ne-NP', 'en-IN'] : [preferred || 'ne-NP'];
+}
+
+function voiceRecognitionErrorMessage(code, local) {
+  if (code === 'not-allowed' || code === 'service-not-allowed') {
+    return local
+      ? 'On-device speech was blocked. Install the offline pack, turn off “Offline only”, or type the bill below.'
+      : 'Microphone permission was blocked. Allow the mic in your browser (HTTPS or localhost), or type the bill below.';
+  }
+  if (code === 'language-not-supported') {
+    return `${voiceLangLabel(voicePreferredLang())} speech is not available in this browser. Switch the language chip, or type the bill below.`;
+  }
+  if (code === 'network') {
+    return 'The browser speech service did not respond. Check internet, install offline speech, or type the bill below.';
+  }
+  if (code === 'audio-capture') {
+    return 'No microphone was found on this device. Type the bill below.';
+  }
+  return `Microphone error: ${code}. You can type the bill below.`;
+}
+
+/* Offline-only is the one case where we must verify the language pack before
+   starting the mic; otherwise we start immediately so the click gesture is
+   preserved (required by Safari/iOS). */
+async function voiceEnsureOfflineReady() {
+  const Ctor = voiceRecognitionCtor();
+  if (!Ctor) return 'This browser does not support on-device speech. Turn off Offline only, or type the bill below.';
+  const lang = voicePreferredLang();
+  const firstLang = voiceLangChoices(lang)[0] || 'ne-NP';
+  if (voiceState.engine === 'offline' && voiceState.engineLang === lang) return '';
+  const status = await voiceAvailable(Ctor, firstLang, true);
+  voiceState.engineStatus = status;
+  if (status === 'available') {
+    voiceState.engine = 'offline';
+    return '';
+  }
+  voiceState.engine = (status === 'downloadable' || status === 'downloading') ? 'pack' : 'none';
+  return `Offline speech for ${voiceLangLabel(firstLang)} is not ready. Download the offline pack, turn off Offline only, or type the bill below.`;
+}
+
+/* Web Speech API supports only ONE active recognition per page. Mixed mode
+   therefore uses a single recogniser at a time and falls back between Nepali
+   and English, instead of starting two microphones together (which breaks
+   recognition in Chrome, Edge and Safari). */
+function voiceStartSession(options) {
+  const { state, isActive, onFinal, onInterim, onStatus, onFail } = options;
   const Ctor = voiceRecognitionCtor();
   if (!Ctor) {
-    return { code: 'unsupported', error: 'This browser does not support live speech. Type the bill instead — the parser works fully offline.' };
+    onFail('unsupported', 'This browser does not support live speech. Type the bill instead — the parser works fully offline.');
+    return;
   }
-  let localStatus = '';
-  if (typeof Ctor.available === 'function') {
-    localStatus = await voiceAvailable(Ctor, lang, true);
-    if (localStatus === 'available') {
-      const rec = new Ctor();
-      rec.lang = lang;
-      try { rec.processLocally = true; } catch (e) { /* old browser */ }
-      return { rec, mode: 'offline', localStatus };
-    }
-  }
-  if (S().voiceOfflineOnly) {
-    const downloadable = localStatus === 'downloadable' || localStatus === 'downloading';
-    return {
-      code: 'local-missing',
-      localStatus: localStatus || 'unavailable',
-      error: downloadable
-        ? `${voiceLangLabel(lang)} offline speech is not installed on this device. Download the offline pack, switch the language, or type the bill — typing always works offline.`
-        : `${voiceLangLabel(lang)} on-device speech is not supported in this browser. Turn off Offline only to use the browser speech service, or type the bill — typing always works offline.`,
-    };
-  }
-  let remoteStatus = 'available';
-  if (typeof Ctor.available === 'function') {
-    remoteStatus = await voiceAvailable(Ctor, lang, false);
-  }
-  if (remoteStatus !== 'available') {
-    return {
-      code: 'unavailable',
-      localStatus: localStatus || 'unavailable',
-      error: `${voiceLangLabel(lang)} speech is not available in this browser. Type the bill — the parser works fully offline.`,
-    };
-  }
-  const rec = new Ctor();
-  rec.lang = lang;
-  try { rec.processLocally = false; } catch (e) { /* old browser */ }
-  return { rec, mode: 'online', localStatus: localStatus || 'unavailable' };
-}
-
-/* In mixed mode we run Nepali and English recognisers together so a shopkeeper
-   can say "2 kg चिनी 220" without tapping a language switch. */
-async function voicePrepareSession(lang) {
-  const langs = lang === 'auto' ? ['ne-NP', 'en-IN'] : [lang];
-  const sessions = [];
-  let firstError = null;
-  for (const item of langs) {
-    try {
-      const prepared = await voicePrepareRecognition(item);
-      if (prepared.rec) sessions.push({ ...prepared, lang: item });
-      else if (!firstError) firstError = prepared;
-    } catch (e) {
-      if (!firstError) firstError = { code: 'error', error: 'Could not start the microphone on this browser.' };
-    }
-  }
-  if (!sessions.length) return firstError || { code: 'unavailable', error: 'Speech recognition is unavailable.' };
-  return {
-    sessions,
-    mode: sessions.some((s) => s.mode === 'offline') ? 'offline' : 'online',
-    langs: sessions.map((s) => s.lang),
-    localStatus: sessions.find((s) => s.localStatus)?.localStatus || 'unavailable',
+  const langs = voiceLangChoices(voicePreferredLang());
+  const session = {
+    rec: null,
+    langIndex: 0,
+    failed: new Set(),
+    wantLocal: !!options.local,
+    restarts: 0,
+    noSpeech: 0,
+    networkErrors: 0,
+    lastFinalAt: 0,
   };
-}
+  state.session = session;
+  state.stopping = false;
+  state.listening = true;
+  state.error = '';
 
-function voiceWireRecognition(rec, prepared, token, isActive, handlers) {
-  rec.interimResults = true;
-  rec.continuous = true;
-  rec.maxAlternatives = 3;
-  rec.onstart = () => {
-    if (!isActive()) { try { rec.stop(); } catch (e) { /* ignore */ } return; }
-    handlers.onStart(prepared);
+  const fail = (code, message) => {
+    if (!isActive() || state.stopping) return;
+    state.listening = false;
+    state.stopping = true;
+    try { if (session.rec) session.rec.stop(); } catch (e) { /* already stopped */ }
+    state.recognition = null;
+    onFail(code, message || voiceRecognitionErrorMessage(code, session.wantLocal));
   };
-  rec.onresult = (event) => {
-    if (!isActive()) return;
-    let finalText = '';
-    let interim = '';
-    let bestScore = 0;
-    for (let i = event.resultIndex; i < event.results.length; i += 1) {
-      const result = event.results[i];
-      const text = voiceBestAlternative(result);
-      if (result.isFinal) {
-        finalText += `${text} `;
-        const score = voiceParseSignature(text).score;
-        if (score > bestScore) bestScore = score;
-      } else {
-        interim += `${text} `;
+
+  const begin = () => {
+    if (!isActive() || state.stopping) return;
+    const lang = langs[session.langIndex] || langs[0];
+    const rec = new Ctor();
+    rec.lang = lang;
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 3;
+    if (session.wantLocal) {
+      try { rec.processLocally = true; } catch (e) { /* older browser */ }
+    }
+    session.rec = rec;
+    state.recognition = rec;
+    onStatus(`Starting ${voiceLangLabel(lang)} microphone…`);
+
+    const restart = (delay) => {
+      if (!isActive() || state.stopping) return;
+      if (session.restarts >= 15) {
+        fail('network', 'The microphone kept stopping. Tap the mic to try again, or type the bill below.');
+        return;
       }
+      session.restarts += 1;
+      setTimeout(() => {
+        if (!isActive() || state.stopping) return;
+        begin();
+      }, delay);
+    };
+
+    rec.onstart = () => {
+      if (!isActive()) { try { rec.stop(); } catch (e) { /* ignore */ } return; }
+      session.restarts = 0;
+      state.listening = true;
+      voiceBeep(880, 0.08);
+      voiceVibrate(30);
+      const where = session.wantLocal ? 'on this device (offline)' : 'through the browser speech service';
+      onStatus(`Listening ${where} in ${voiceLangLabel(lang)} — say item and price`);
+    };
+
+    rec.onresult = (event) => {
+      if (!isActive()) return;
+      let finalText = '';
+      let interim = '';
+      let bestScore = 0;
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const text = voiceBestAlternative(result);
+        if (result.isFinal) {
+          finalText += `${text} `;
+          const score = voiceParseSignature(text).score;
+          if (score > bestScore) bestScore = score;
+        } else {
+          interim += `${text} `;
+        }
+      }
+      onInterim(interim.trim());
+      if (finalText.trim()) {
+        session.lastFinalAt = Date.now();
+        session.noSpeech = 0;
+        session.networkErrors = 0;
+        onFinal(finalText.trim(), bestScore);
+      }
+    };
+
+    rec.onerror = (event) => {
+      if (!isActive() || state.stopping) return;
+      const code = event.error || 'unknown';
+      if (code === 'aborted') return;
+      if (code === 'no-speech') {
+        session.noSpeech += 1;
+        if (session.noSpeech >= 2 && langs.length > 1 && !session.failed.has(lang)) {
+          session.failed.add(lang);
+          session.noSpeech = 0;
+          const next = langs.findIndex((l) => !session.failed.has(l));
+          if (next >= 0) session.langIndex = next;
+          else { session.failed.clear(); session.langIndex = 0; }
+        }
+        onStatus('No speech heard — keep speaking or tap the mic to restart.');
+        return; // onend restarts automatically
+      }
+      if (code === 'network' && session.wantLocal && !S().voiceOfflineOnly) {
+        session.wantLocal = false;
+        onStatus('On-device speech unavailable — switching to browser speech…');
+        return; // onend restarts in browser mode
+      }
+      if (code === 'network' && session.networkErrors < 2) {
+        session.networkErrors += 1;
+        onStatus('Speech connection hiccup — retrying…');
+        return;
+      }
+      if ((code === 'language-not-supported' || code === 'service-not-allowed')
+        && langs.length > 1 && !session.failed.has(lang)) {
+        session.failed.add(lang);
+        const next = langs.findIndex((l) => !session.failed.has(l));
+        if (next >= 0) {
+          session.langIndex = next;
+          onStatus(`Trying ${voiceLangLabel(langs[next])} speech…`);
+          return;
+        }
+      }
+      fail(code);
+    };
+
+    rec.onend = () => {
+      if (!isActive() || state.stopping) return;
+      restart(160);
+    };
+
+    try {
+      rec.start();
+    } catch (e) {
+      // Some browsers throw InvalidStateError when starting too soon after a
+      // previous instance stopped; retry shortly instead of failing silently.
+      restart(320);
     }
-    handlers.onInterim(interim.trim(), prepared);
-    if (finalText.trim()) handlers.onFinal(finalText.trim(), bestScore, prepared);
   };
-  rec.onerror = (event) => handlers.onError(event.error || 'unknown', prepared);
-  rec.onend = () => handlers.onEnd(prepared);
+
+  begin();
 }
 
 async function voiceCheckEngine(force) {
+  if (voiceState.listening || billVoice.listening) return;
   const Ctor = voiceRecognitionCtor();
   const lang = voicePreferredLang();
   if (!force && voiceState.engineLang === lang && voiceState.engine) return;
@@ -4281,20 +4384,11 @@ async function voiceCheckEngine(force) {
   voiceState.engineLang = lang;
   voiceState.engineStatus = '';
   if (currentPage === 'voice') render();
-  const langs = lang === 'auto' ? ['ne-NP', 'en-IN'] : [lang];
-  const statuses = await Promise.all(langs.map((item) => voiceAvailable(Ctor, item, true)));
-  if (voiceState.engineLang !== lang) return;
-  voiceState.engineStatus = statuses.includes('available') ? 'available'
-    : (statuses.includes('downloadable') || statuses.includes('downloading') ? 'downloadable' : statuses[0]);
-  if (statuses.includes('available')) {
-    voiceState.engine = 'offline';
-  } else if (statuses.includes('downloadable') || statuses.includes('downloading')) {
-    voiceState.engine = 'pack';
-  } else {
-    const remotes = await Promise.all(langs.map((item) => voiceAvailable(Ctor, item, false)));
-    if (voiceState.engineLang !== lang) return;
-    voiceState.engine = remotes.includes('available') ? 'online' : 'none';
-  }
+  const status = await voiceAvailable(Ctor, voiceLangChoices(lang)[0], true);
+  if (voiceState.engineLang !== lang || voiceState.listening || billVoice.listening) return;
+  voiceState.engineStatus = status;
+  voiceState.engine = status === 'available' ? 'offline'
+    : (status === 'downloadable' || status === 'downloading') ? 'pack' : 'browser';
   if (currentPage === 'voice') render();
 }
 
@@ -4333,14 +4427,16 @@ async function voiceInstallPack() {
   voiceState.error = '';
   voiceState.status = `Downloading offline ${voiceLangLabel(lang)} speech…`;
   render();
-  const langs = lang === 'auto' ? ['ne-NP', 'en-IN'] : [lang];
   try {
     let ok = false;
-    for (const item of langs) {
+    for (const item of voiceLangChoices(lang)) {
       try {
+        const status = await voiceAvailable(Ctor, item, true);
+        if (status === 'available') { ok = true; continue; }
         ok = await Ctor.install({ langs: [item], processLocally: true, quality: 'dictation' });
       } catch (e) {
-        ok = await Ctor.install({ langs: [item], processLocally: true });
+        try { ok = await Ctor.install({ langs: [item], processLocally: true }); }
+        catch (e2) { ok = false; }
       }
       if (!ok) break;
     }
@@ -4377,33 +4473,24 @@ async function voiceToggle() {
   voiceState.stopping = false;
   voiceState.error = '';
   voiceState.interim = '';
-  voiceState.status = 'Checking speech engine…';
-  voiceState.engine = 'checking';
+  voiceState.status = 'Starting microphone…';
   voiceState.engineLang = voicePreferredLang();
+  voiceState.engine = 'checking';
   render();
 
-  const lang = voicePreferredLang();
-  let prepared;
-  try {
-    prepared = await voicePrepareSession(lang);
-  } catch (e) {
-    prepared = { code: 'error', error: 'Could not start the microphone on this browser. Type the bill instead.' };
-  }
-  if (voiceState.startToken !== token) return;
-
-  voiceState.engineStatus = prepared.localStatus || voiceState.engineStatus;
-  if (!prepared.sessions) {
-    voiceState.error = prepared.error || 'Could not start the microphone. Type the bill instead.';
-    voiceState.status = '';
-    if (prepared.code === 'local-missing') {
-      voiceState.engine = (prepared.localStatus === 'downloadable' || prepared.localStatus === 'downloading') ? 'pack' : 'none';
-    } else if (prepared.code === 'unsupported') {
-      voiceState.engine = 'unsupported';
+  if (S().voiceOfflineOnly) {
+    let error = '';
+    try { error = await voiceEnsureOfflineReady(); }
+    catch (e) { error = 'Could not check offline speech. Turn off Offline only, or type the bill below.'; }
+    if (voiceState.startToken !== token) return;
+    if (error) {
+      voiceState.error = error;
+      voiceState.status = '';
+      voiceLog('Microphone error', error, true);
+      render();
+      toast('Type the bill below, or download offline speech', 'warn');
+      return;
     }
-    voiceLog('Microphone error', voiceState.error, true);
-    render();
-    toast(prepared.code === 'unsupported' ? 'Use the text box below to type the bill' : 'Type the bill below, or download offline speech', 'warn');
-    return;
   }
 
   const isActive = () => voiceState.startToken === token;
@@ -4416,88 +4503,32 @@ async function voiceToggle() {
     voiceApplyText({ speak: !!S().voiceSpeak, fromMic: true, chunk: text });
   });
 
-  voiceState.engineMode = prepared.mode;
-  voiceState.engine = prepared.mode === 'offline' ? 'offline' : 'online';
-  voiceState.recognition = prepared.sessions.map((s) => s.rec);
-  voiceState.status = `Starting ${voiceLangLabel(lang)} microphone…`;
-  render();
-
-  let started = 0;
-  const fatalError = (code, session) => {
-    if (!isActive() || code === 'aborted') return;
-    if (code === 'no-speech') {
-      if (started <= 1) {
-        voiceState.status = 'No speech heard. Keep speaking or press the mic again.';
-        voiceState.error = '';
-        render();
-      }
-      return;
-    }
-    if (code === 'network' && prepared.sessions.length > 1 && started > 1) {
-      voiceState.status = 'One speech engine is offline — listening with the other.';
+  voiceStartSession({
+    state: voiceState,
+    isActive,
+    local: voiceState.engine === 'offline',
+    onStatus: (status) => {
+      voiceState.status = status;
+      voiceState.error = '';
+      voiceState.engineMode = voiceState.session && voiceState.session.wantLocal ? 'offline' : 'online';
+      voiceState.engine = voiceState.engineMode === 'offline' ? 'offline' : 'browser';
       render();
-      return;
-    }
-    voiceState.listening = false;
-    voiceState.stopping = true;
-    voiceStopRecognition(voiceState.recognition);
-    voiceState.recognition = null;
-    if (code === 'not-allowed' || code === 'service-not-allowed') {
-      voiceState.error = session.mode === 'offline'
-        ? 'On-device speech stopped. Install the offline pack, turn off “Offline only”, or type the bill below.'
-        : 'Microphone permission was blocked. Allow the mic in your browser (HTTPS or localhost), or type the bill below.';
-    } else if (code === 'language-not-supported') {
-      voiceState.error = `${voiceLangLabel(voicePreferredLang())} speech is not available in this browser. Switch the language chip, or type the bill below.`;
-    } else if (code === 'network') {
-      voiceState.error = 'The browser speech service did not respond. Check internet, install offline speech, or type the bill below.';
-    } else if (code === 'audio-capture') {
-      voiceState.error = 'No microphone was found on this device. Type the bill below.';
-    } else {
-      voiceState.error = `Microphone error: ${code}. You can type the bill below.`;
-    }
-    voiceLog('Microphone error', voiceState.error, true);
-    render();
-  };
-
-  prepared.sessions.forEach((session) => {
-    const rec = session.rec;
-    voiceWireRecognition(rec, session, token, isActive, {
-      onStart: () => {
-        started += 1;
-        voiceState.listening = true;
-        const where = prepared.mode === 'offline' ? 'on this device (offline)' : 'through the browser speech service';
-        voiceState.status = `Listening ${where} in ${voiceLangLabel(lang)} — say item and price`;
-        if (started === 1) {
-          voiceBeep(880, 0.08);
-          voiceVibrate(30);
-        }
-        render();
-      },
-      onInterim: (interim) => {
-        voiceState.interim = interim;
-        const interimEl = $('#voiceInterim');
-        if (interimEl) interimEl.textContent = interim;
-        const interimWrap = $('#voiceInterimWrap');
-        if (interimWrap) interimWrap.hidden = !interim;
-      },
-      onFinal: (text, score) => dispatchFinal(text, score),
-      onError: (code) => fatalError(code, session),
-      onEnd: () => {
-        if (!isActive()) return;
-        if (voiceState.listening && !voiceState.stopping) {
-          try { rec.start(); return; } catch (e) { /* fall through */ }
-        }
-        voiceState.listening = false;
-        voiceState.recognition = null;
-        if (!voiceState.stopping) voiceState.status = 'Mic stopped';
-        render();
-      },
-    });
-    try {
-      rec.start();
-    } catch (e) {
-      fatalError('audio-capture', session);
-    }
+    },
+    onInterim: (interim) => {
+      voiceState.interim = interim;
+      const interimEl = $('#voiceInterim');
+      if (interimEl) interimEl.textContent = interim;
+      const interimWrap = $('#voiceInterimWrap');
+      if (interimWrap) interimWrap.hidden = !interim;
+    },
+    onFinal: (text, score) => dispatchFinal(text, score),
+    onFail: (code, message) => {
+      voiceState.error = message;
+      voiceState.status = '';
+      voiceLog('Microphone error', message, true);
+      render();
+      toast(code === 'unsupported' ? 'Use the text box below to type the bill' : 'Type the bill below, or try the mic again', 'warn');
+    },
   });
 }
 
@@ -4507,6 +4538,7 @@ function billVoiceStop(silent) {
   billVoice.listening = false;
   const rec = billVoice.recognition;
   billVoice.recognition = null;
+  billVoice.session = null;
   voiceStopRecognition(rec);
   billVoice.interim = '';
   billVoice.status = 'Voice stopped';
@@ -4652,27 +4684,22 @@ async function billVoiceToggle() {
   billVoice.stopping = false;
   billVoice.error = '';
   billVoice.interim = '';
-  billVoice.status = 'Checking speech engine…';
-  const lang = voicePreferredLang();
-  billVoice.lang = lang;
+  billVoice.status = 'Starting microphone…';
+  billVoice.lang = voicePreferredLang();
   render();
 
-  let prepared;
-  try {
-    prepared = await voicePrepareSession(lang);
-  } catch (e) {
-    prepared = { code: 'error', error: 'Could not start the microphone. Type the item above.' };
-  }
-  if (billVoice.startToken !== token) return;
-
-  if (!prepared.sessions) {
-    billVoice.error = prepared.code === 'local-missing'
-      ? 'Offline-only is on and offline speech is not ready. Open Voice Bill to download the pack, or type the item above.'
-      : (prepared.error || 'Live speech is unavailable. Type the item above.');
-    billVoice.status = '';
-    render();
-    toast('Voice unavailable — type the item above', 'warn');
-    return;
+  if (S().voiceOfflineOnly) {
+    let error = '';
+    try { error = await voiceEnsureOfflineReady(); }
+    catch (e) { error = 'Could not check offline speech. Turn off Offline only, or type the item above.'; }
+    if (billVoice.startToken !== token) return;
+    if (error) {
+      billVoice.error = 'Offline-only is on and offline speech is not ready. Open Voice Bill to download the pack, or type the item above.';
+      billVoice.status = '';
+      render();
+      toast('Voice unavailable — type the item above', 'warn');
+      return;
+    }
   }
 
   const isActive = () => billVoice.startToken === token;
@@ -4681,77 +4708,31 @@ async function billVoiceToggle() {
     billVoice.interim = '';
     billVoiceAddHeard(text);
   });
-  billVoice.mode = prepared.mode;
-  billVoice.recognition = prepared.sessions.map((s) => s.rec);
-  billVoice.status = `Starting ${voiceLangLabel(lang)} microphone…`;
-  render();
 
-  let started = 0;
-  prepared.sessions.forEach((session) => {
-    const rec = session.rec;
-    voiceWireRecognition(rec, session, token, isActive, {
-      onStart: () => {
-        started += 1;
-        billVoice.listening = true;
-        billVoice.error = '';
-        billVoice.status = prepared.mode === 'offline'
-          ? `Listening offline in ${voiceLangLabel(lang)} — say item and price`
-          : `Listening in ${voiceLangLabel(lang)} — say item and price`;
-        if (started === 1) {
-          voiceBeep(880, 0.08);
-          voiceVibrate(30);
-        }
-        render();
-      },
-      onInterim: (interim) => {
-        billVoice.interim = interim;
-        const interimEl = $('#billVoiceInterim');
-        if (interimEl) interimEl.textContent = interim;
-        const live = $('#billVoiceLive');
-        if (live) live.hidden = !interim;
-      },
-      onFinal: (text, score) => dispatchFinal(text, score),
-      onError: (code) => {
-        if (!isActive() || code === 'aborted') return;
-        if (code === 'no-speech') {
-          billVoice.status = 'No speech heard. Tap the mic and try again.';
-          billVoice.error = '';
-          render();
-          return;
-        }
-        if (code === 'network' && prepared.sessions.length > 1 && started > 1) return;
-        billVoice.listening = false;
-        billVoice.stopping = true;
-        voiceStopRecognition(billVoice.recognition);
-        billVoice.recognition = null;
-        billVoice.error = code === 'not-allowed' || code === 'service-not-allowed'
-          ? 'Microphone was blocked. Allow the mic, or type the item above.'
-          : code === 'network'
-            ? 'Speech service did not respond. Type the item above; parsing is offline.'
-            : code === 'audio-capture'
-              ? 'No microphone was found. Type the item above.'
-              : `Microphone error: ${code}. Type the item above.`;
-        billVoice.status = '';
-        render();
-      },
-      onEnd: () => {
-        if (!isActive()) return;
-        if (billVoice.listening && !billVoice.stopping) {
-          try { rec.start(); return; } catch (e) { /* fall through */ }
-        }
-        billVoice.listening = false;
-        billVoice.recognition = null;
-        if (!billVoice.stopping) billVoice.status = 'Voice stopped';
-        render();
-      },
-    });
-    try {
-      rec.start();
-    } catch (e) {
-      billVoice.error = 'Could not start the microphone. Type the item above.';
+  voiceStartSession({
+    state: billVoice,
+    isActive,
+    local: voiceState.engine === 'offline',
+    onStatus: (status) => {
+      billVoice.status = status;
+      billVoice.error = '';
+      billVoice.mode = billVoice.session && billVoice.session.wantLocal ? 'offline' : 'online';
+      render();
+    },
+    onInterim: (interim) => {
+      billVoice.interim = interim;
+      const interimEl = $('#billVoiceInterim');
+      if (interimEl) interimEl.textContent = interim;
+      const live = $('#billVoiceLive');
+      if (live) live.hidden = !interim;
+    },
+    onFinal: (text, score) => dispatchFinal(text, score),
+    onFail: (code, message) => {
+      billVoice.error = message;
       billVoice.status = '';
       render();
-    }
+      toast('Type the item above, or try the mic again', 'warn');
+    },
   });
 }
 

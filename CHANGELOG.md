@@ -22,6 +22,10 @@ All notable changes to this project are documented here. The format is based on 
 - **Richer offline voice parser:** glued Devanagari/Romanized number words (`दुईसयबीस`), implicit multi-item splitting without “and” (`चिनी २२० तेल ३१०`), new items with a spoken price, extra units and currency variants, and commands such as `print bill`, `repeat total`, `बिल प्रिन्ट गर` and `जम्मा कति भयो`.
 - Incremental microphone accumulation on Voice Bill so each spoken phrase adds to the bill instead of replacing the previous phrase.
 
+### Fixed
+
+- Live microphone no longer starts two simultaneous Web Speech recognizers (which browsers do not support and which broke recognition). Mixed mode now uses a single recognizer with automatic restart, `no-speech` language fallback (नेपाली → English) and network-retry handling.
+
 ### Changed
 
 - Auto-print after saving now respects the configured default print size (A4, 58 mm or 80 mm).
