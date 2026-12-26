@@ -4903,7 +4903,7 @@ function voiceSpeakDraftTotal() {
 /* Hands-free mode: confident lines go straight into the current bill with stock
    checks, while uncertain lines stay in the review panel below. */
 function voiceAutoCommit(parsed) {
-  const outcome = billVoiceCommitHeard(parsed, { allowNew: false });
+  const outcome = billVoiceCommitHeard(parsed, { allowNew: true });
   const committed = new Set(outcome.addedItems);
   const review = parsed.items.filter((item) => !committed.has(item)).map((item) => ({
     ...item,
