@@ -57,18 +57,19 @@ It is designed for **kirana shops, hotels and restaurants, offices, companies, w
 - Invoice numbering based on the **Bikram Sambat fiscal year** (e.g. `INV-2083-84-0001`).
 - **AD and BS dates** on invoices.
 - Amount in words using the Nepali/Indian numbering system (lakh, crore).
-- **A4 invoice** and **80 mm thermal receipt** printing.
+- **A4 invoice**, **58 mm** and **80 mm thermal receipt** printing.
 - Print or **Save as PDF** using the browser print dialog.
 - Optional business logo, PAN/VAT numbers, bank details, terms and footer note.
 
 ### Voice billing (Nepali + English)
 
-- **Speak the bill instead of typing it.** Open **Voice Bill**, choose **नेपाली** or **English**, and say items the way you talk in the shop — for example “दुई किलो चिनी दुई सय बीस रुपैयाँ” or “2 kg sugar at 110 rupees”.
-- Understands Nepali, English and romanized Nepali number words, units (किलो, लिटर, वटा, बोरा, kg, litre, pcs, plate, cup), rates, discounts, customer names and payment methods.
-- Fills quantity, rate and line discount; recognizes “नगद / cash / eSewa / Khalti / card / उधारो” and cash received.
+- **Speak the bill instead of typing it.** Open **Voice Bill** and speak naturally in Nepali, English or a mix of both — for example “दुई किलो चिनी दुई सय बीस रुपैयाँ”, “2 kg sugar at 110 rupees” or “2 kg चिनी २२०, momo 150”. Mixed mode (**नेपाली + English**, default) listens in both languages together and keeps the best transcript.
+- Understands Nepali, English and romanized Nepali number words (including glued numbers like `दुईसयबीस`), units (किलो, लिटर, वटा, बोरा, kg, litre, pcs, plate, cup), rates, discounts, customer names and payment methods.
+- Fills quantity, rate and line discount; recognizes “नगद / cash / eSewa / Khalti / card / उधारो” and cash received. Multiple items work even without “and” (`चिनी २२० तेल ३१०`), and unregistered items with a spoken price appear as reviewable new lines.
 - **Review before saving:** every recognized line shows a confidence badge, and you can change the product, quantity, rate or discount, remove a line, undo or clear.
+- **Hands-free auto bill:** option to add confident spoken items straight into the open bill with stock checks, while uncertain lines remain in the review panel.
 - Learns the words you use: confirming a match saves the spoken name as an alias on that product. Aliases are editable in the product form and included in product CSV import/export.
-- Commands such as “undo”, “clear bill”, “save bill”, “फिर्ता” and “सबै हटाउ”.
+- Commands such as “undo”, “clear bill”, “new bill”, “save bill”, “print bill”, “repeat total”, “फिर्ता”, “सबै हटाउ” and “जम्मा कति भयो”.
 - **Offline voice on supported browsers.** The app checks for an on-device speech engine first, offers a one-tap **Download offline pack**, and can be locked to **Offline only** so microphone audio never leaves the device. When no offline pack exists, it falls back to the browser’s speech service (with a clear status chip).
 - **Speak to add while billing.** On **New Bill**, press **Speak to add** in the Items card and matched products go straight into the open bill, including customer, payment and cash received. Switch नेपाली/English in place without leaving the page.
 - If live speech is unavailable, the **typed transcript** box parses the same sentences fully offline.
@@ -350,15 +351,15 @@ Open any invoice and click **Print A4**. In the browser print dialog:
 - enable **Background graphics** if you want the table shading,
 - set margins to **Default** or **Minimum**.
 
-### Thermal 80 mm receipt
+### Thermal 58 mm and 80 mm receipts
 
-Open an invoice and click **Thermal 80mm**.
+Open an invoice and choose **Thermal 58mm** or **Thermal 80mm** in the paper-size tabs, then click **Print**.
 
-- Set paper size to **80 mm** (or your printer's roll width).
+- Set paper size to **58 mm** or **80 mm** (or your printer's roll width).
 - Disable headers and footers in the print dialog.
 - Set margins to **None** or **Minimum**.
 
-> If the thermal layout looks too wide, choose "Fit to page" or reduce the scale in the print dialog.
+> You can also set a default print size in **Settings → Default print size**, which is used when you choose **Save & print**. If the receipt looks too wide, choose "Fit to page" or reduce the scale in the print dialog.
 
 ## Data, privacy and backup
 
@@ -437,7 +438,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
 
 - [x] VAT and PAN bills
 - [x] Inventory, purchases and stock adjustments
-- [x] A4 and thermal printing
+- [x] A4, 58 mm and 80 mm thermal printing
 - [x] AD/BS dates and fiscal-year invoice numbers
 - [x] Reports and CSV export
 - [x] JSON backup and restore

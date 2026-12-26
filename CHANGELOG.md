@@ -12,6 +12,21 @@ All notable changes to this project are documented here. The format is based on 
 - Multi-store support.
 - Optional encrypted backup to a location the user chooses.
 
+## [1.7.0] - 2026-12-26
+
+### Added
+
+- **58 mm thermal receipt printing** alongside 80 mm and A4. Invoice preview now has paper-size tabs (A4 / Thermal 58mm / Thermal 80mm) that switch the preview and the Print button, plus a **Thermal 58mm** option in Settings → Default print size. The 58 mm layout uses a compact receipt width, smaller type and safe wrapping for long names, and sets `@page{size:58mm auto;margin:2mm}` for printing.
+- **Mixed-language voice recognition (नेपाली + English, default):** listens in both languages at once, picks the best ASR alternative, and deduplicates overlapping transcripts so the same spoken line is not added twice.
+- **Hands-free auto bill:** when enabled on Voice Bill (or Settings → Voice billing), confident spoken items are added straight into the current bill with stock checks while uncertain lines stay in the review panel. The Voice Bill page shows the live current bill total and a Save now shortcut.
+- **Richer offline voice parser:** glued Devanagari/Romanized number words (`दुईसयबीस`), implicit multi-item splitting without “and” (`चिनी २२० तेल ३१०`), new items with a spoken price, extra units and currency variants, and commands such as `print bill`, `repeat total`, `बिल प्रिन्ट गर` and `जम्मा कति भयो`.
+- Incremental microphone accumulation on Voice Bill so each spoken phrase adds to the bill instead of replacing the previous phrase.
+
+### Changed
+
+- Auto-print after saving now respects the configured default print size (A4, 58 mm or 80 mm).
+- Updated the app version to `1.7.0` and refreshed the offline app cache.
+
 ## [1.6.0] - 2026-12-13
 
 ### Added

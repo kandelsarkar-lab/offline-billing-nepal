@@ -175,7 +175,7 @@ Open **Settings** and complete the **Business profile**:
 | **Invoice prefix** | Defaults to `INV`. Use a short prefix such as `KIR`, `HTL` or `OFF`. |
 | **VAT rate (%)** | Defaults to `13`. Change only if your situation requires it. |
 | **Currency symbol** | Defaults to `Rs.`. |
-| **Default print size** | A4 invoice or thermal 80 mm. |
+| **Default print size** | A4 invoice, thermal 58 mm or thermal 80 mm (used for **Save & print** and preselected in the preview). |
 | **Bank / payment details** | eSewa, Khalti, bank account or QR instructions. |
 | **Terms & conditions** | Printed near the bottom of the invoice. |
 | **Footer note** | A thank-you message or return policy. |
@@ -344,7 +344,7 @@ Add an optional note or remark.
 - **Save invoice** saves it and opens the invoice preview without automatically printing.
 - **Clear** empties the current bill draft.
 
-After saving, the invoice preview lets you print A4, print a thermal 80 mm receipt, or close.
+After saving, the invoice preview lets you print A4, a thermal 58 mm receipt, or a thermal 80 mm receipt, or close.
 
 ### What happens to stock
 
@@ -357,16 +357,17 @@ If you delete an invoice later, the stock is added back automatically.
 **Voice Bill** is an optional, faster way to build the same VAT bill. It is useful when your hands are busy or when typing Nepali is slow.
 
 1. Open **Voice Bill** from the sidebar, the dashboard, or the **Items** card on New Bill.
-2. Choose **नेपाली** or **English**.
+2. Choose **नेपाली + English** (default, listens in both languages at once), **नेपाली**, or **English**.
 3. Check the speech-engine chip. **On-device · works offline** means audio stays on this device. If it says **Offline pack not installed**, press **Download offline pack** once. If it says **Browser speech · online**, the browser will use its speech service.
-4. Press the round microphone button and speak naturally, or type the sentence in the text box. Typing works fully offline.
+4. Press the round microphone button and speak naturally, or type/paste the sentence in the text box. Typing works fully offline. Each spoken phrase is added to the list, so you can build a whole bill hands-free.
 5. Press **Extract bill** if you typed the sentence or want to re-read the text.
 6. Check the recognized lines. Each line shows a confidence badge:
    - **100% match** was matched to a saved product.
    - **Check …%** is a close match — confirm the product in the dropdown.
-   - **New item** has no saved product yet; choose one, or add it to the bill by name.
+   - **New item** has no saved product yet; choose one, or add it to the bill by name (say the item and its price, e.g. “new item soap 80”).
 7. Adjust quantity, rate or discount if needed. Use **Undo**, **Clear** or the bin button to remove lines.
-8. Press **Add to current bill** to keep reviewing on New Bill, or **Save invoice** to save immediately.
+8. Turn on **Hands-free auto bill** to send confident lines straight into the current bill (with stock checks) while uncertain lines stay in the review list. The **Current bill** card shows the running total and a **Save now** button.
+9. Press **Add to current bill** to keep reviewing on New Bill, or **Save invoice** to save immediately. Say **“print bill”** / **“बिल प्रिन्ट गर”** or **“repeat total”** / **“जम्मा कति भयो”** to act by voice.
 
 ### Speak to add while making a bill
 
@@ -374,8 +375,8 @@ On **New Bill**, the Items card has **Speak to add**. Press it, say an item and 
 
 - Say the customer, payment method or cash received in the same sentence to fill those fields too.
 - Press **Speak to add** again (it becomes **Stop**) to stop listening.
-- The small language chip switches नेपाली/English in place.
-- If a spoken item cannot be matched to a saved product, the bar says so. Open **Voice Bill** to choose the product manually.
+- The small language chip cycles through नेपाली + English, नेपाली and English in place.
+- Spoken items with a price are added even if the product is not saved yet; fuzzy matches are sent to **Voice Bill** for review.
 - Stock limits are respected; if you ask for more than is left, the quantity is reduced to what is available and the bar tells you.
 
 Example sentences:
@@ -385,16 +386,19 @@ Example sentences:
 दुई किलो चिनी, राम बहादुरलाई बिल, नगद दुई हजार
 2 kg sugar at 110 rupees, 1 kg salt
 three tea and two plates momo, 10 percent discount
+चिनी २२० तेल ३१० दूध ७०
+2 kg चिनी २२०, momo 150, नगद १०००
+new item soap 80
 ```
 
-The parser understands Nepali, English and romanized Nepali quantities, units, rates, discounts, customer names and payment methods. It also understands commands such as **undo**, **clear bill**, **save bill**, **फिर्ता** and **सबै हटाउ**.
+The offline parser understands Nepali, English and romanized Nepali quantities (including glued numbers like `दुईसयबीस`), units, rates, discounts, customer names and payment methods, and splits multiple items even without “and”. It also understands commands such as **undo**, **new bill**, **clear bill**, **save bill**, **print bill**, **repeat total**, **फिर्ता**, **सबै हटाउ** and **जम्मा कति भयो**.
 
 When you confirm a spoken name, the app saves that phrase as a **voice alias** on the product so the next bill recognizes it. You can edit aliases in the product form (**Inventory → product → Voice names / aliases**) or in the product CSV. Old CSV files without an alias column keep the aliases that are already saved.
 
 Voice options are in **Settings → Voice billing**:
 
 - **Speak the bill total aloud** after listening.
-- **Add recognized items straight to the current bill.** This is off by default so you can review first.
+- **Hands-free auto bill — add confident spoken items straight to the current bill.** This is off by default so you can review first; the same toggle is available on the Voice Bill page.
 - **Offline only.** Refuse cloud recognition so microphone audio never leaves the device. The mic then needs a downloaded offline language pack; if one is not available, type the bill.
 - **Voice language.**
 
@@ -421,7 +425,7 @@ Filter by **type** (VAT, PAN, estimate) or **status** (paid, partial, unpaid, es
 
 ### View and print
 
-Click **View** to open the invoice preview. From there you can print A4 or thermal.
+Click **View** to open the invoice preview. From there you can print A4, thermal 58 mm or thermal 80 mm.
 
 ### Record a payment
 
@@ -514,15 +518,15 @@ Click **Print report** for a clean A4 layout. Use the browser's **Save as PDF** 
 4. Enable **Background graphics** if you want shaded table headers.
 5. Use default or minimum margins.
 
-### Thermal 80 mm
+### Thermal 58 mm and 80 mm
 
-1. Open an invoice and click **Thermal 80mm**.
-2. Choose the receipt printer.
-3. Set paper width to **80 mm** or the roll width supported by the printer.
+1. Open an invoice and click **Thermal 58mm** or **Thermal 80mm** in the paper-size tabs.
+2. Click **Print** and choose the receipt printer.
+3. Set paper width to **58 mm** or **80 mm** (or the roll width supported by the printer).
 4. Disable browser headers and footers.
 5. Set margins to **None** or **Minimum**.
 
-If the receipt is cut off, reduce the scale in the print dialog or choose **Fit to page**.
+The 58 mm layout uses a narrower receipt with compact type and wrapped long names. If the receipt is cut off, reduce the scale in the print dialog or choose **Fit to page**.
 
 ### Print quality tips
 
@@ -668,7 +672,7 @@ If browser data was cleared, restore your latest JSON backup. If you do not have
 - Choose the correct paper size.
 - Set margins to minimum or none.
 - Reduce the scale.
-- For thermal, set the paper width to 80 mm.
+- For thermal, set the paper width to 58 mm or 80 mm to match your roll.
 - Try **Save as PDF** first to check the layout.
 
 ### A product cannot be added to a bill

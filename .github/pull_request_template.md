@@ -30,7 +30,7 @@ Closes #
 - [ ] VAT, PAN and estimate totals still work correctly.
 - [ ] Stock deduction and restoration still work correctly.
 - [ ] Backup export and import still work.
-- [ ] Printing still works (A4 and/or thermal).
+- [ ] Printing still works (A4, thermal 58 mm and/or 80 mm).
 - [ ] I updated the documentation and `CHANGELOG.md` where needed.
 - [ ] I did not include real customer data, backups or personal information.
 

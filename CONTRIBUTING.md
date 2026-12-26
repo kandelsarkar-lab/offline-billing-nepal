@@ -71,7 +71,7 @@ Before opening a pull request, test the flows you touched. At minimum:
 - [ ] Record a purchase with VAT; stock and input VAT update.
 - [ ] Check reports for a date range and export CSV.
 - [ ] Export a JSON backup, reset data, and import the backup.
-- [ ] Print an A4 invoice and a thermal 80 mm receipt (or save as PDF).
+- [ ] Print an A4 invoice and thermal 58 mm / 80 mm receipts (or save as PDF).
 - [ ] Test at desktop width and at a mobile width (around 390 px).
 - [ ] Confirm there are no horizontal scrollbars or overlapping controls.
 

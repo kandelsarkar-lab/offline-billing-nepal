@@ -346,6 +346,10 @@ tbody tr:hover { background: #f8fafc; }
 .invoice-preview { background: #e2e8f0; border-radius: 12px; padding: 14px; overflow: auto; max-height: 64vh; }
 .invoice-preview .inv-sheet.a4 { width: 100%; min-height: 0; padding: 9mm; box-shadow: 0 2px 14px rgba(15, 23, 42, .15); }
 .invoice-preview .inv-sheet.thermal { width: 300px; box-shadow: 0 2px 14px rgba(15, 23, 42, .15); }
+.invoice-preview .inv-sheet.thermal-58 { width: 219px; box-shadow: 0 2px 14px rgba(15, 23, 42, .15); }
+.preview-sizes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.preview-size { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer; }
+.preview-size.active { border-color: var(--brand); background: var(--brand); color: #fff; }
 
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 100; background: rgba(15, 23, 42, .58);
@@ -468,15 +472,24 @@ body.modal-open { overflow: hidden; }
 .inv-sign { text-align: center; padding-top: 30px; border-top: 1px dashed #9ca3af; margin-top: 8px; font-size: 9.5px; }
 .inv-note { font-size: 8.5px; color: #6b7280; margin-top: 12px; text-align: center; }
 
-/* thermal receipt */
+/* thermal receipt (80 mm and 58 mm) */
 .inv-sheet.thermal { width: 80mm; padding: 3mm; font-size: 10px; margin: 0 auto; }
+.inv-sheet.thermal-58 { width: 58mm; padding: 2mm; font-size: 8.5px; line-height: 1.3; margin: 0 auto; }
 .thermal .t-center { text-align: center; }
 .thermal .t-biz { font-size: 14px; font-weight: 800; margin-top: 2px; }
 .thermal .t-rule { border-top: 1px dashed #111; margin: 5px 0; }
 .thermal .t-row { display: flex; justify-content: space-between; gap: 8px; }
+.thermal .t-row > * { min-width: 0; }
+.thermal .t-row > *:last-child { text-align: right; }
 .thermal .t-item { margin: 4px 0; }
 .thermal .t-name { font-weight: 700; }
+.thermal .t-name, .thermal .t-center > div { overflow-wrap: anywhere; }
 .thermal .t-total { font-size: 13px; font-weight: 800; border-top: 1px solid #111; border-bottom: 1px solid #111; padding: 3px 0; margin: 3px 0; }
+.thermal-58 .t-biz { font-size: 11px; }
+.thermal-58 .t-rule { margin: 4px 0; }
+.thermal-58 .t-row { gap: 4px; }
+.thermal-58 .t-item { margin: 3px 0; }
+.thermal-58 .t-total { font-size: 10.5px; padding: 2px 0; }
 
 /* report sheet */
 .rep-sheet { background: #fff; color: #111827; width: 210mm; margin: 0 auto; padding: 12mm; font-size: 10.5px; }
@@ -729,6 +742,13 @@ body.modal-open { overflow: hidden; }
 .voice-engine-btn:disabled { opacity: .65; cursor: wait; }
 .voice-offline-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: #dbeafe; font-weight: 600; cursor: pointer; }
 .voice-offline-toggle input { width: 13px; height: 13px; margin: 0; }
+.voice-auto-toggle { display: inline-flex; align-items: center; gap: 7px; margin-top: 9px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .26); background: rgba(255, 255, 255, .12); color: #e0f2fe; font-size: 11px; font-weight: 700; cursor: pointer; }
+.voice-auto-toggle input { width: 14px; height: 14px; margin: 0; accent-color: #4ade80; }
+.voice-live-bill { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: var(--card); }
+.voice-live-bill .voice-kicker { color: var(--brand); }
+.voice-live-bill-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 3px; }
+.voice-live-bill-row b { font-size: 20px; letter-spacing: -.02em; }
+.voice-live-bill-row span { font-size: 12px; }
 .bill-voice-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 9px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; background: var(--surface-2); }
 .bill-voice-bar.live { border-color: #86efac; background: #f0fdf4; border-style: solid; }
 .bill-voice-bar.err { border-color: #fca5a5; background: #fef2f2; border-style: solid; }
@@ -904,7 +924,7 @@ function openWhatsAppForInvoice(id, opts = {}) {
   if (!phone && !opts.silentNoPhone) toast('Customer phone missing. WhatsApp will open without a selected contact.', 'warn');
   window.open(url, '_blank');
 }
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 const THEME_KEY = 'offline-billing-nepal-theme';
 let deferredInstallPrompt = null;
 
@@ -1085,6 +1105,8 @@ const VP_UNIT_GROUPS = {
   dozen: ['dozen', 'dozens', 'dzn', 'दर्जन'],
   bag: ['bag', 'bags', 'sack', 'sacks', 'बोरा', 'बोरी', 'बोराहरु'],
   box: ['box', 'boxes', 'carton', 'cartons', 'बक्स', 'कार्टन'],
+  jar: ['jar', 'jars', 'जार'],
+  roll: ['roll', 'rolls', 'रोल'],
   plate: ['plate', 'plates', 'प्लेट'],
   cup: ['cup', 'cups', 'कप'],
   bottle: ['bottle', 'bottles', 'बोतल'],
@@ -1128,17 +1150,18 @@ const VP_NUM = {
   'सतासी': 87, 'अठासी': 88, 'उनान्नब्बे': 89, 'नब्बे': 90, 'एकान्नब्बे': 91,
   'बयान्नब्बे': 92, 'तिरान्नब्बे': 93, 'चौरान्नब्बे': 94, 'पन्चान्नब्बे': 95,
   'छयान्नब्बे': 96, 'सन्तान्नब्बे': 97, 'अन्ठान्नब्बे': 98, 'उनान्सय': 99,
-  'सय': 100, 'हजार': 1000, 'हजारौं': 1000, 'लाख': 100000, 'करोड': 10000000,
+  'सय': 100, 'सयौं': 100, 'हजार': 1000, 'हजारौं': 1000, 'लाख': 100000, 'करोड': 10000000,
 
   // Romanised Nepali / Hindi
   ek: 1, dui: 2, doi: 2, tin: 3, teen: 3, char: 4, chaar: 4, panch: 5, paanch: 5, pancha: 5,
-  chha: 6, chhah: 6, chhe: 6, saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dash: 10,
+  chha: 6, chhah: 6, chhe: 6, saat: 7, sat: 7, aath: 8, ath: 8, nau: 9, das: 10, dash: 10, dus: 10,
   eghara: 11, gyarah: 11, barha: 12, barah: 12, terha: 13, terah: 13, chaudha: 14,
   pandhra: 15, pandhrah: 15, sohra: 16, satra: 17, athara: 18, unnais: 19,
   bis: 20, bees: 20, ekkis: 21, bais: 22, teis: 23, chaubis: 24, pachchis: 25,
   chhabbis: 26, sattais: 27, atthais: 28, unantis: 29, tis: 30, tees: 30,
   chalis: 40, challis: 40, pachas: 50, pachaas: 50, sathi: 60, sattari: 70,
-  asi: 80, assi: 80, nabbe: 90, saya: 100, sai: 100, hajar: 1000, hazaar: 1000,
+  asi: 80, assi: 80, nabbe: 90, saya: 100, saye: 100, sai: 100,
+  hajar: 1000, hazaar: 1000, hajjar: 1000,
   lakh: 100000, karod: 10000000,
   do: 2,
 };
@@ -1152,8 +1175,9 @@ const VP_MODS = {
 };
 
 const VP_CURRENCY = new Set([
-  'rupee', 'rupees', 'rs', 'ru.', 'rupaiya', 'rupaya', 'rupaye', 'rupaiyan', 'rupaiyaa',
-  'रुपैयाँ', 'रुपया', 'रुपैंया', 'रुपयाँ', 'रुपैयाँमा', 'रु', 'मूल्य', 'दाम', 'मोल', 'rate', 'price', '@',
+  'rupee', 'rupees', 'rupay', 'rs', 'rs.', 'ru.', 'rupaiya', 'rupiya', 'rupaya', 'rupaye', 'rupaiyan', 'rupaiyaa',
+  'रुपैयाँ', 'रुपैया', 'रुपैयां', 'रुपियाँ', 'रुपिया', 'रुपैंया', 'रुपयाँ', 'रुपये', 'रपैयाँ', 'रुपैयाँमा',
+  'रु', 'रु.', 'मूल्य', 'दाम', 'मोल', 'भाउ', 'किमत', 'दर', 'rate', 'price', '@',
 ]);
 
 const VP_PAYMENTS = [
@@ -1172,9 +1196,12 @@ const VP_STOP = new Set([
   'customer', 'name', 'phone', 'mobile', 'pan', 'vat', 'total', 'amount', 'paid', 'pay', 'payment',
   'received', 'discount', 'off', 'percent', 'percentage', 'only', 'with', 'from', 'in', 'on', 'is', 'it',
   'do', 'me', 'my', 'this', 'that', 'wants', 'want', 'buy', 'bought', 'sold', 'sell', 'sale',
+  'then', 'next', 'another', 'okay', 'ok', 'um', 'uh', 'so', 'right',
   // Nepali / romanised
   'थप', 'थप्नु', 'थप्नुहोस्', 'राख', 'राख्नु', 'राख्नुहोस्', 'देउ', 'दिनु', 'दिनुहोस्', 'ल', 'नि',
   'एउटा', 'एउटै', 'अलि', 'केही', 'अनि', 'र', 'हो', 'है', 'बिल', 'इनभ्वाइस', 'ग्राहक', 'नाम', 'फोन',
+  'अर्को', 'अब', 'फेरि', 'नयाँ', 'आइटम', 'वस्तु', 'सामान', 'ठीक', 'धन्यवाद', 'कृपया', 'भन्नुहोस्', 'हाम्रो',
+  'arko', 'aba', 'feri', 'pheri', 'naya', 'naya item', 'item', 'samana', 'thik', 'dhanyabad',
   'मूल्य', 'दाम', 'मोल', 'रुपैयाँ', 'रुपया', 'प्रति', 'छुट', 'प्रतिशत', 'जम्मा', 'तिर्यो', 'तिरेको',
   'दिएको', 'दिए', 'नगद', 'नगदमा', 'उधारो', 'उधार', 'बाँकी', 'गर्नु', 'गर', 'गर्नुहोस्', 'चाहियो',
   'चाहिन्छ', 'लिनु', 'लिन', 'लिए', 'किन', 'किन्न', 'बेच', 'बेच्न', 'बेच्नु', 'एक', 'दुई',
@@ -1234,17 +1261,43 @@ function vpStripNepaliSuffix(word) {
   return { base: w, suffix: '' };
 }
 
+const VP_NUMBER_WORDS_SORTED = Object.keys(VP_NUM).sort((a, b) => b.length - a.length);
+
+/* Spoken numbers often arrive glued together ("दुईसयबीस", "अकरुपैयाँ" excluded,
+   "duisaybish", "ekhajar"). Only accept a full-token decomposition that contains
+   a multiplier (hundred/thousand/lakh) so ordinary product words are untouched. */
+function vpNumberCompound(raw) {
+  const word = String(raw == null ? '' : raw).normalize('NFC').toLowerCase();
+  if (!word || Object.prototype.hasOwnProperty.call(VP_NUM, word)) return null;
+  let rest = word;
+  const parts = [];
+  let multiplier = false;
+  while (rest) {
+    let match = '';
+    for (const candidate of VP_NUMBER_WORDS_SORTED) {
+      if (rest.startsWith(candidate)) { match = candidate; break; }
+    }
+    if (!match) return null;
+    const value = VP_NUM[match];
+    if (value >= 100) multiplier = true;
+    parts.push(value);
+    rest = rest.slice(match.length);
+  }
+  if (parts.length < 2 || !multiplier) return null;
+  return { value: vpCombineNumber(parts), base: word, suffix: '' };
+}
+
 function vpNumberWord(raw) {
-  const token = String(raw == null ? '' : raw).toLowerCase();
+  const token = String(raw == null ? '' : raw).normalize('NFC').toLowerCase();
   if (!token) return null;
   const stripped = vpStripNepaliSuffix(token);
-  const value = Object.prototype.hasOwnProperty.call(VP_NUM, token)
-    ? VP_NUM[token]
-    : Object.prototype.hasOwnProperty.call(VP_NUM, stripped.base)
-      ? VP_NUM[stripped.base]
-      : null;
-  if (value == null) return null;
-  return { value, suffix: stripped.suffix, base: stripped.base };
+  if (Object.prototype.hasOwnProperty.call(VP_NUM, token)) return { value: VP_NUM[token], suffix: '', base: token };
+  if (Object.prototype.hasOwnProperty.call(VP_NUM, stripped.base)) return { value: VP_NUM[stripped.base], suffix: stripped.suffix, base: stripped.base };
+  const compound = vpNumberCompound(token);
+  if (compound) return compound;
+  const strippedCompound = vpNumberCompound(stripped.base);
+  if (strippedCompound) return { ...strippedCompound, suffix: stripped.suffix };
+  return null;
 }
 
 function vpUnitOf(raw) {
@@ -1394,12 +1447,14 @@ function vpExtractNumberGroups(tokens) {
       currency = true;
       i += 1;
     }
-    if (lastSuffix === 'मा') rate = true;
+    if (lastSuffix === 'मा' || lastSuffix === 'को') rate = true;
     const previous = tokens[start - 1];
     if (previous && (
       previous.norm === 'at' || previous.norm === '@' || previous.norm === 'rate'
       || previous.norm === 'price' || previous.norm === 'मूल्य' || previous.norm === 'दाम'
-      || previous.norm === 'मोल' || vpIsCurrencyToken(previous.raw)
+      || previous.norm === 'मोल' || previous.norm === 'भाउ' || previous.norm === 'किमत'
+      || previous.norm === 'दर' || previous.norm === 'को' || previous.norm === 'का'
+      || previous.norm === 'की' || vpIsCurrencyToken(previous.raw)
     )) rate = true;
 
     groups.push({
@@ -1455,13 +1510,13 @@ function vpTranslitVariants(text) {
     .replace(/bh/g, 'b')
     .replace(/sh/g, 's');
   const variants = new Set([raw, simplified, loose]);
-  const dropFinalA = (value) => value.split(/\s+/).map((word) => word.replace(/a$/, '')).join(' ');
-  const dropInnerA = (value) => value.split(/\s+/).map((word) => word.replace(/a(?=[^aeiou]|$)/g, '')).join(' ');
+  const dropFinalA = (value) => value.split(/\s+/).map((word) => (word.length >= 4 ? word.replace(/a$/, '') : word)).join(' ');
+  const dropInnerA = (value) => value.split(/\s+/).map((word) => (word.length >= 5 ? word.replace(/a(?=[^aeiou]|$)/g, '') : word)).join(' ');
   [raw, simplified, loose].forEach((variant) => {
     variants.add(dropFinalA(variant));
     variants.add(dropInnerA(variant));
   });
-  return Array.from(variants).filter(Boolean);
+  return Array.from(variants).filter((variant) => variant.split(/\s+/).every((word) => word.length >= 2));
 }
 
 function vpClean(text) {
@@ -1541,7 +1596,8 @@ function vpScoreName(query, name) {
 
   let overlap = 0;
   qTokens.forEach((token) => {
-    if (nTokens.some((candidate) => candidate.includes(token) || token.includes(candidate))) overlap += 1;
+    if (token.length < 3) return;
+    if (nTokens.some((candidate) => candidate.length >= 3 && (candidate.includes(token) || token.includes(candidate)))) overlap += 1;
   });
   score = Math.max(score, (overlap / qTokens.length) * 0.82);
   return Math.min(1, score);
@@ -1611,6 +1667,7 @@ function vpProductTokenIndices(tokens, groups) {
     if (used.has(index)) return;
     if (token.kind !== 'word') return;
     if (vpIsCurrencyToken(token.raw) || vpPercentToken(token.norm) || vpUnitOf(token.raw)) return;
+    if (vpNumberWord(token.raw)) return;
     if (VP_STOP.has(token.norm)) return;
     const base = vpStripNepaliSuffix(token.norm).base;
     if (!base || VP_STOP.has(base)) return;
@@ -1630,6 +1687,7 @@ function vpProductPhrase(tokens, groups, { loose = false } = {}) {
     if (token.kind === 'word' && (vpIsCurrencyToken(token.raw) || vpPercentToken(token.norm))) return;
     if (token.kind === 'word' && VP_STOP.has(token.norm)) return;
     if (token.kind === 'word' && vpUnitOf(token.raw)) return;
+    if (token.kind === 'word' && vpNumberWord(token.raw)) return;
     if (token.kind === 'word') {
       const base = vpStripNepaliSuffix(token.norm).base;
       if (!base || VP_STOP.has(base)) return;
@@ -1742,7 +1800,9 @@ function vpParseSegment(tokens, products, options = {}) {
     rate = rateGroup ? rateGroup.value : null;
   }
 
-  const product = match.best;
+  // A very low fuzzy score is not a product match — keep the spoken name as a
+  // new line item instead of silently attaching it to an unrelated product.
+  const product = match.score >= 0.58 ? match.best : null;
   if (!product && !phrase) return null;
   if (!product && match.score < 0.2 && !groups.length) return null;
 
@@ -1789,6 +1849,103 @@ function vpParseSegment(tokens, products, options = {}) {
   };
 }
 
+/* Fast spoken shop speech often has no "and" or comma between lines:
+   "चिनी २२० तेल ३१०", "2 kg sugar 220 1 kg salt 35". Find product anchors
+   and split right before the next item's quantity or product name. */
+function vpProductWordIndex(products) {
+  const index = new Map();
+  const add = (word, id) => {
+    const key = String(word || '').toLowerCase().trim();
+    if (!key) return;
+    if (!index.has(key)) index.set(key, new Set());
+    index.get(key).add(id);
+  };
+  (products || []).forEach((product) => {
+    const names = [product.name, product.sku, ...(Array.isArray(product.aliases) ? product.aliases : [])];
+    names.filter(Boolean).forEach((name) => {
+      const words = vpCleanMatchText(name).split(' ').filter(Boolean);
+      words.forEach((word) => {
+        add(word, product.id);
+        vpTranslitVariants(word).forEach((variant) => add(variant, product.id));
+      });
+    });
+  });
+  return index;
+}
+
+function vpSplitImplicitItems(tokens, products) {
+  if (!tokens || tokens.length < 4 || !products || !products.length) return [tokens];
+  const groups = vpExtractNumberGroups(tokens);
+  if (!groups.length) return [tokens];
+  const wordIndex = vpProductWordIndex(products);
+  const anchors = [];
+  const wordBase = (token) => token.kind === 'word' ? vpStripNepaliSuffix(vpCleanMatchText(token.norm)).base : '';
+  for (let i = 0; i < tokens.length; i += 1) {
+    const base = wordBase(tokens[i]);
+    if (!base || VP_STOP.has(base) || vpNumberWord(base) || vpUnitOf(base) || vpIsCurrencyToken(base)) continue;
+    const translit = /[\u0900-\u097F]/.test(base) ? vpTransliterate(base) : base;
+    if (!wordIndex.has(base) && !wordIndex.has(translit)) continue;
+    const phrase = [base];
+    if (i + 1 < tokens.length && tokens[i + 1].kind === 'word') {
+      const next = wordBase(tokens[i + 1]);
+      if (next && !VP_STOP.has(next) && !vpNumberWord(next) && !vpUnitOf(next)) phrase.push(next);
+    }
+    const match = vpMatchProduct(phrase.join(' '), products);
+    if (match.score >= 0.86 && match.best) anchors.push({ index: i, id: match.best.id, score: match.score });
+  }
+  if (anchors.length < 2) return [tokens];
+
+  // Drop overlapping anchors from the same multi-word product name.
+  const bestAnchors = [];
+  anchors.forEach((anchor) => {
+    const prior = bestAnchors[bestAnchors.length - 1];
+    if (prior && anchor.index <= prior.index + 1) {
+      if (anchor.score > prior.score) bestAnchors[bestAnchors.length - 1] = anchor;
+      return;
+    }
+    bestAnchors.push(anchor);
+  });
+  if (bestAnchors.length < 2) return [tokens];
+
+  const cuts = [];
+  let chunkStart = 0;
+  let seenRate = false;
+  for (let a = 0; a < bestAnchors.length; a += 1) {
+    const anchor = bestAnchors[a];
+    if (a > 0) {
+      const between = groups.filter((g) => g.start >= chunkStart && g.end < anchor.index);
+      const productWords = tokens.slice(chunkStart, anchor.index).filter((t) => t.kind === 'word' && !vpUnitOf(t.raw) && !vpIsCurrencyToken(t.raw) && !vpNumberWord(t.raw));
+      const lastRate = between.filter((g) => g.rate || g.currency || (!g.unit && !g.percent))
+        .filter((g) => !(anchor.index - g.end <= 2 && !g.unit && !g.rate && !g.currency
+          && Number.isInteger(g.value) && g.value <= 20)).pop();
+      const rateBefore = seenRate || !!(lastRate && lastRate.start > chunkStart);
+      if (productWords.length && rateBefore) {
+        let cut = anchor.index;
+        const nextQty = between.find((g) => g.unit && !g.percent && !g.rate && (!lastRate || g.start > lastRate.end))
+          || between.find((g) => !g.unit && !g.percent && !g.rate && Number.isInteger(g.value) && g.value > 0 && g.value <= 20
+            && (!lastRate || g.start > lastRate.end) && anchor.index - g.end <= 2);
+        if (nextQty) cut = nextQty.start;
+        if (cut > chunkStart && cut < tokens.length) {
+          cuts.push(cut);
+          chunkStart = cut;
+          seenRate = false;
+        }
+      }
+    }
+    const after = groups.filter((g) => g.start >= anchor.index && (a + 1 >= bestAnchors.length || g.start < bestAnchors[a + 1].index));
+    seenRate = after.some((g) => g.rate || g.currency || (!g.unit && !g.percent));
+  }
+  if (!cuts.length) return [tokens];
+  const parts = [];
+  let start = 0;
+  cuts.concat([tokens.length]).forEach((end) => {
+    const part = tokens.slice(start, end);
+    if (part.length) parts.push(part);
+    start = end;
+  });
+  return parts.length > 1 ? parts : [tokens];
+}
+
 function vpSplitQtyGroups(tokens) {
   if (!tokens || tokens.length < 3) return [tokens];
   const groups = vpExtractNumberGroups(tokens);
@@ -1809,14 +1966,16 @@ function vpSplitQtyGroups(tokens) {
   return parts.length > 1 ? parts : [tokens];
 }
 
+const VP_SEGMENT_WORDS = '(?:plus|ani|अनि|then|next|अब|अर्को|फेरि|arko|aba|pheri|add|थप|थप्नु|थप्नुहोस्|add item|new item|नयाँ वस्तु|नयाँ आइटम)';
+const VP_SEGMENT_WORD_RE = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${VP_SEGMENT_WORDS}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
+
 function vpSegmentText(text) {
   let s = vpNormalize(text);
   s = s.replace(new RegExp(`(${VP_NUMWORD_PATTERN})\\s+and\\s+(?=${VP_NUMWORD_PATTERN}\\b)`, 'giu'), '$1 ');
-  s = s.replace(/\b(?:plus|ani|अनि)\b/giu, ' | ');
+  s = s.replace(VP_SEGMENT_WORD_RE, ' | ');
   s = s.replace(/\s*[+;,।:]\s*/gu, ' | ');
   s = s.replace(/\s+and\s+/giu, ' | ');
   s = s.replace(/\s+र\s+/gu, ' | ');
-  s = s.replace(/\b(?:add|थप|थप्नु|थप्नुहोस्|add item)\b/giu, ' | ');
   return s.split('|').map((part) => part.trim()).filter(Boolean);
 }
 
@@ -1934,9 +2093,11 @@ function vpRemoveTokens(text, tokens) {
 }
 
 const VP_COMMANDS = {
-  undo: ['undo', 'remove last', 'last item remove', 'फिर्ता', 'अघिल्लो हटाउ', 'पछिल्लो हटाउ'],
-  clear: ['clear bill', 'clear all', 'सबै हटाउ', 'सफा गर', 'खाली गर', 'बिल खाली'],
-  save: ['save bill', 'save invoice', 'बिल बनाऊ', 'बिल बनाउ', 'बिल सेभ', 'बिल सुरक्षित', 'बिल सेभ गर'],
+  undo: ['undo', 'remove last', 'last item remove', 'delete last item', 'फिर्ता', 'अघिल्लो हटाउ', 'पछिल्लो हटाउ', 'अन्तिम हटाउ'],
+  clear: ['clear bill', 'clear all', 'new bill', 'सबै हटाउ', 'सफा गर', 'खाली गर', 'बिल खाली', 'नयाँ बिल'],
+  save: ['save bill', 'save invoice', 'bill save', 'invoice save', 'बिल बनाऊ', 'बिल बनाउ', 'बिल सेभ', 'बिल सुरक्षित', 'बिल सेभ गर', 'बिल सुरक्षित गर'],
+  print: ['print bill', 'print invoice', 'बिल प्रिन्ट', 'बिल प्रिन्ट गर', 'प्रिन्ट गर'],
+  total: ['repeat total', 'say total', 'what is the total', 'how much', 'कति भयो', 'जम्मा कति', 'कुल कति', 'रकम भन', 'जम्मा भन'],
 };
 
 function vpPhraseRegex(phrase) {
@@ -2019,6 +2180,8 @@ function vpParse(text, options = {}) {
   if (vpHasPhrase(source, VP_COMMANDS.clear)) result.actions.push('clear');
   else if (vpHasPhrase(source, VP_COMMANDS.undo)) result.actions.push('undo');
   if (vpHasPhrase(source, VP_COMMANDS.save)) result.actions.push('save');
+  if (vpHasPhrase(source, VP_COMMANDS.print)) result.actions.push('print');
+  if (vpHasPhrase(source, VP_COMMANDS.total)) result.actions.push('total');
 
   const phoneMatch = source.match(/(?:\+?977[-\s]?)?(9\d{9})\b/);
   if (phoneMatch) {
@@ -2084,25 +2247,38 @@ function vpParse(text, options = {}) {
     ...VP_COMMANDS.undo,
     ...VP_COMMANDS.clear,
     ...VP_COMMANDS.save,
+    ...VP_COMMANDS.print,
+    ...VP_COMMANDS.total,
   ]);
 
   const segments = vpSegmentText(source);
   segments.forEach((segment) => {
     const tokens = vpTokenize(segment);
     if (!tokens.length) return;
-    const chunks = vpSplitQtyGroups(tokens);
-    chunks.forEach((chunk) => {
-      const item = vpParseSegment(chunk, products, { vatRate: settings.vatRate });
-      if (!item) return;
-      if (!item.productId && !item.name) return;
-      if (!item.productId && item.rate <= 0 && !item.qtyExplicit) return;
-      // A weak fuzzy match with no quantity or rate is usually a name, payment
-      // or command fragment, not a real line item.
-      if (!item.qtyExplicit && !item.rateExplicit && vpFloat(item.confidence) < 0.75) return;
-      if (!item.qtyExplicit && vpFloat(item.confidence) < 0.55) return;
-      if (result.discount && !item.disc) item.disc = result.discount;
-      if (item.qty <= 0) item.qty = 1;
-      result.items.push(item);
+    vpSplitQtyGroups(tokens).forEach((chunk) => {
+      vpSplitImplicitItems(chunk, products).forEach((sub) => {
+        const item = vpParseSegment(sub, products, { vatRate: settings.vatRate });
+        if (!item) return;
+        if (!item.productId && !item.name) return;
+        const spoken = String(item.spokenName || '').trim();
+        // An unregistered item with a clearly spoken price is still a real bill
+        // line — keep it as a reviewable new item instead of dropping it.
+        const newWithPrice = !item.productId && item.rateExplicit && item.rate > 0
+          && spoken.length >= 2 && /[\p{L}\p{M}]/u.test(spoken);
+        if (!item.productId && !newWithPrice && (item.rate <= 0 || !item.qtyExplicit)) return;
+        // A weak fuzzy match with no quantity or rate is usually a name, payment
+        // or command fragment, not a real line item.
+        if (!item.qtyExplicit && !item.rateExplicit && !newWithPrice && vpFloat(item.confidence) < 0.75) return;
+        if (!item.qtyExplicit && !newWithPrice && vpFloat(item.confidence) < 0.55) return;
+        if (newWithPrice) {
+          item.name = spoken;
+          item.needsReview = true;
+          item.isNew = true;
+        }
+        if (result.discount && !item.disc) item.disc = result.discount;
+        if (item.qty <= 0) item.qty = 1;
+        result.items.push(item);
+      });
     });
   });
 
@@ -2160,9 +2336,10 @@ function defaultSettings() {
     whatsappShare: false,
     whatsappAuto: false,
     whatsappDefaultCountryCode: '977',
-    voiceLang: 'ne-NP',
+    voiceLang: 'auto',
     voiceSpeak: false,
     voiceAutoAdd: false,
+    voiceAutoBill: false,
     voiceOfflineOnly: false,
   };
 }
@@ -2428,6 +2605,22 @@ function handleAction(action, id, el, idx) {
     case 'voice-speak': voiceSpeakSummary(); break;
     case 'voice-remove-item': voiceRemoveItem(idx); break;
     case 'voice-install': voiceInstallPack(); break;
+    case 'voice-auto-bill': {
+      S().voiceAutoBill = !!(el && el.checked);
+      saveDB();
+      voiceState.status = S().voiceAutoBill
+        ? 'Hands-free auto bill is on — confident items go straight into the current bill'
+        : 'Hands-free auto bill is off — review items before adding';
+      render();
+      toast(S().voiceAutoBill ? 'Hands-free auto bill enabled' : 'Review before adding enabled');
+      break;
+    }
+    case 'voice-save-current': {
+      if (voiceState.items.length) voiceAddToBill({ stay: true, silent: true });
+      if (draft && draft.items.length) saveBill(false);
+      else toast('Add at least one item to the bill', 'warn');
+      break;
+    }
     case 'voice-offline-only': {
       S().voiceOfflineOnly = !!(el && el.checked);
       saveDB();
@@ -2471,7 +2664,26 @@ function handleAction(action, id, el, idx) {
     case 'view-invoice': openInvoicePreview(DB.invoices.find((i) => i.id === id)); break;
     case 'print-invoice': {
       const inv = DB.invoices.find((i) => i.id === id);
-      if (inv) printInvoice(inv, el.dataset.size || 'a4');
+      if (inv) printInvoice(inv, el.dataset.size || S().printSize || 'a4');
+      break;
+    }
+    case 'preview-size': {
+      const inv = DB.invoices.find((i) => i.id === (el.dataset.inv || ''));
+      const size = printSizeInfo(id).key;
+      const body = $('#invoicePreviewBody');
+      if (inv && body && body.dataset.invId === inv.id) {
+        body.innerHTML = invoiceTemplate(inv, size);
+        document.querySelectorAll('#modalRoot .preview-size').forEach((btn) => {
+          const active = btn.dataset.id === size;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+        const printBtn = $('#previewPrintBtn');
+        if (printBtn) {
+          printBtn.dataset.size = size;
+          printBtn.innerHTML = `${ico('print')} Print ${printSizeInfo(size).short}`;
+        }
+      }
       break;
     }
     case 'whatsapp-invoice': openWhatsAppForInvoice(id); break;
@@ -3383,7 +3595,7 @@ function billingHTML() {
         <div class="bill-voice-bar ${billVoice.listening ? 'live' : billVoice.error ? 'err' : ''}">
           <button type="button" class="btn sm ${billVoice.listening ? 'danger' : ''}" data-act="bill-voice-toggle">${ico(billVoice.listening ? 'close' : 'mic')} ${billVoice.listening ? 'Stop' : 'Speak to add'}</button>
           <span class="bill-voice-status"><span class="dot"></span>${esc(billVoice.error || billVoice.status || 'Say “दुई किलो चिनी दुई सय बीस” — matched items go straight into this bill.')}</span>
-          <button type="button" class="btn sm ghost" data-act="bill-voice-lang" title="Switch voice language">${esc(voiceLangLabel(S().voiceLang || 'ne-NP'))}</button>
+          <button type="button" class="btn sm ghost" data-act="bill-voice-lang" title="Switch voice language">${esc(voiceLangLabel(voicePreferredLang()))}</button>
         </div>
         <div class="voice-working" id="billVoiceLive" ${billVoice.interim ? '' : 'hidden'}><span class="dot"></span><span id="billVoiceInterim">${esc(billVoice.interim)}</span></div>
         ${d.items.length ? `<div class="table-wrap"><table class="bill-table">
@@ -3638,17 +3850,21 @@ function openInvoicePreview(inv, autoPrint) {
   const phoneHint = !phone
     ? `<div class="notice" style="margin-top:10px">WhatsApp: no customer phone on this bill. The message will open and you can choose the contact in WhatsApp.</div>`
     : '';
+  const size = printSizeInfo(s.printSize).key;
   openModal({
     title: `Invoice ${esc(inv.no)}`,
     wide: true,
-    body: `<div class="preview-note">Print, save as PDF, or send the bill on WhatsApp.</div>${phoneHint}<div class="invoice-preview">${invoiceTemplate(inv, 'a4')}</div>`,
+    body: `<div class="preview-note">Print, save as PDF, or send the bill on WhatsApp. Choose your paper size below.</div>${phoneHint}
+      <div class="preview-sizes" role="group" aria-label="Paper size">
+        ${Object.values(PRINT_SIZES).map((p) => `<button type="button" class="preview-size ${p.key === size ? 'active' : ''}" data-act="preview-size" data-id="${p.key}" data-inv="${esc(inv.id)}" aria-pressed="${p.key === size}">${p.short}</button>`).join('')}
+      </div>
+      <div class="invoice-preview" id="invoicePreviewBody" data-inv-id="${esc(inv.id)}">${invoiceTemplate(inv, size)}</div>`,
     footer: `
       ${wa}
-      <button type="button" class="btn" data-act="print-invoice" data-id="${inv.id}" data-size="thermal">${ico('print')} Thermal 80mm</button>
-      <button type="button" class="btn primary" data-act="print-invoice" data-id="${inv.id}" data-size="a4">${ico('print')} Print A4</button>
+      <button type="button" class="btn primary" id="previewPrintBtn" data-act="print-invoice" data-id="${inv.id}" data-size="${size}">${ico('print')} Print ${printSizeInfo(size).short}</button>
       <button type="button" class="btn ghost" data-act="close-modal">Close</button>`,
   });
-  if (autoPrint) setTimeout(() => printInvoice(inv, 'a4'), 400);
+  if (autoPrint) setTimeout(() => printInvoice(inv, size), 400);
 }
 
 function openPaymentModal(id) {
@@ -3721,6 +3937,18 @@ const VOICE_EXAMPLES = [
     label: 'English · mixed rates',
     text: '1 kg salt and 2 kg sugar at 105 rupees',
   },
+  {
+    label: 'Rapid shop speech · no “and”',
+    text: 'चिनी २२० तेल ३१० दूध ७०',
+  },
+  {
+    label: 'Mixed Nepali + English',
+    text: '2 kg चिनी २२०, momo 150, नगद १०००',
+  },
+  {
+    label: 'New item with spoken price',
+    text: 'new item soap 80',
+  },
 ];
 
 const voiceState = {
@@ -3769,11 +3997,103 @@ function voiceSupported() {
   return !!voiceRecognitionCtor();
 }
 function voiceLangLabel(lang) {
-  if (String(lang).toLowerCase().startsWith('en')) return 'English';
+  const value = String(lang || '');
+  if (value === 'auto') return 'नेपाली + English';
+  if (value.toLowerCase().startsWith('en')) return 'English';
   return 'नेपाली';
 }
 function voicePreferredLang() {
-  return voiceState.lang || S().voiceLang || 'ne-NP';
+  return voiceState.lang || S().voiceLang || 'auto';
+}
+function voiceLangCycle(current) {
+  const cur = current || 'ne-NP';
+  if (cur === 'ne-NP') return 'en-IN';
+  if (cur === 'en-IN') return 'auto';
+  return 'ne-NP';
+}
+
+/* Pick the ASR alternative that yields the most usable bill line items instead
+   of blindly trusting the first hypothesis. */
+function voiceBestAlternative(result) {
+  const alts = Array.from((result && result.alternatives) || []);
+  if (!alts.length) return '';
+  if (alts.length === 1) return String(alts[0].transcript || '').trim();
+  let best = String(alts[0].transcript || '').trim();
+  let bestScore = -1;
+  alts.forEach((alt) => {
+    const text = String(alt.transcript || '').trim();
+    if (!text) return;
+    const parsed = vpParse(text, { products: DB.products, parties: DB.parties, settings: S() });
+    const score = parsed.items.reduce((sum, it) => sum
+      + 2 + num(it.confidence) * 2 + (it.rateExplicit ? 3 : 0) + (it.productId ? 2 : 0), 0)
+      + parsed.actions.length * 2 + (parsed.party ? 1 : 0) + (parsed.received != null ? 1 : 0);
+    if (score > bestScore) { bestScore = score; best = text; }
+  });
+  return best;
+}
+
+function voiceWordSet(text) {
+  const words = vpClean(text).split(' ').filter(Boolean);
+  const set = new Set();
+  words.forEach((word) => {
+    set.add(word);
+    const translit = /[\u0900-\u097F]/.test(word)
+      ? vpTransliterate(word).replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u')
+      : word;
+    set.add(translit);
+    if (translit.length >= 4) set.add(translit.replace(/a$/, ''));
+  });
+  return set;
+}
+
+function voiceWordsOverlap(a, b) {
+  if (!a.size || !b.size) return 0;
+  let hits = 0;
+  a.forEach((word) => { if (b.has(word)) hits += 1; });
+  return hits / Math.min(a.size, b.size);
+}
+
+function voiceParseSignature(text) {
+  const parsed = vpParse(text, { products: DB.products, parties: DB.parties, settings: S() });
+  const tokens = parsed.items.map((it) => `${it.productId || String(it.spokenName || it.name).toLowerCase()}|${num(it.qty)}|${num(it.rate)}`);
+  const score = parsed.items.reduce((sum, it) => sum
+    + 2 + num(it.confidence) * 2 + (it.rateExplicit ? 3 : 0) + (it.productId ? 2 : 0), 0)
+    + parsed.actions.length * 2 + (parsed.party ? 1 : 0) + (parsed.received != null ? 1 : 0);
+  return { tokens, score };
+}
+
+/* When two engines (Nepali + English) hear the same phrase, keep the better
+   transcript once instead of adding the same items twice. */
+function voiceFinalDispatcher(isActive, onFinal) {
+  const queue = [];
+  return (text, score) => {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const words = voiceWordSet(clean);
+    const signature = voiceParseSignature(clean);
+    const entry = { text: clean, score: Math.max(num(score), signature.score), words, tokens: signature.tokens, at: Date.now() };
+    queue.push(entry);
+    setTimeout(() => {
+      if (!isActive()) return;
+      if (queue.indexOf(entry) < 0) return;
+      const similar = queue.filter((other) => Math.abs(other.at - entry.at) <= 1000 && (
+        voiceWordsOverlap(other.words, words) >= 0.55
+        || (other.tokens.length > 0 && entry.tokens.length > 0
+          && (other.tokens.every((t) => entry.tokens.includes(t)) || entry.tokens.every((t) => other.tokens.includes(t))))
+      ));
+      if (similar.length > 1) {
+        const winner = similar.reduce((a, b) => (b.score > a.score ? b : a));
+        similar.forEach((item) => {
+          const idx = queue.indexOf(item);
+          if (idx >= 0) queue.splice(idx, 1);
+        });
+        if (winner !== entry) return;
+      } else {
+        queue.splice(queue.indexOf(entry), 1);
+      }
+      onFinal(entry.text);
+    }, 220);
+  };
 }
 function voiceLog(title, text, err) {
   voiceState.log.unshift({ title, text, err: !!err, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) });
@@ -3809,15 +4129,19 @@ function voiceVibrate(pattern) {
   }
 }
 
+function voiceStopRecognition(rec) {
+  (Array.isArray(rec) ? rec : [rec]).filter(Boolean).forEach((item) => {
+    try { item.stop(); } catch (e) { /* already stopped */ }
+  });
+}
+
 function voiceStop(silent) {
   voiceState.startToken += 1;
   voiceState.stopping = true;
   voiceState.listening = false;
   const rec = voiceState.recognition;
   voiceState.recognition = null;
-  if (rec) {
-    try { rec.stop(); } catch (e) { /* already stopped */ }
-  }
+  voiceStopRecognition(rec);
   voiceState.interim = '';
   voiceState.status = 'Mic stopped';
   if (!silent) render();
@@ -3877,6 +4201,61 @@ async function voicePrepareRecognition(lang) {
   return { rec, mode: 'online', localStatus: localStatus || 'unavailable' };
 }
 
+/* In mixed mode we run Nepali and English recognisers together so a shopkeeper
+   can say "2 kg चिनी 220" without tapping a language switch. */
+async function voicePrepareSession(lang) {
+  const langs = lang === 'auto' ? ['ne-NP', 'en-IN'] : [lang];
+  const sessions = [];
+  let firstError = null;
+  for (const item of langs) {
+    try {
+      const prepared = await voicePrepareRecognition(item);
+      if (prepared.rec) sessions.push({ ...prepared, lang: item });
+      else if (!firstError) firstError = prepared;
+    } catch (e) {
+      if (!firstError) firstError = { code: 'error', error: 'Could not start the microphone on this browser.' };
+    }
+  }
+  if (!sessions.length) return firstError || { code: 'unavailable', error: 'Speech recognition is unavailable.' };
+  return {
+    sessions,
+    mode: sessions.some((s) => s.mode === 'offline') ? 'offline' : 'online',
+    langs: sessions.map((s) => s.lang),
+    localStatus: sessions.find((s) => s.localStatus)?.localStatus || 'unavailable',
+  };
+}
+
+function voiceWireRecognition(rec, prepared, token, isActive, handlers) {
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.maxAlternatives = 3;
+  rec.onstart = () => {
+    if (!isActive()) { try { rec.stop(); } catch (e) { /* ignore */ } return; }
+    handlers.onStart(prepared);
+  };
+  rec.onresult = (event) => {
+    if (!isActive()) return;
+    let finalText = '';
+    let interim = '';
+    let bestScore = 0;
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      const result = event.results[i];
+      const text = voiceBestAlternative(result);
+      if (result.isFinal) {
+        finalText += `${text} `;
+        const score = voiceParseSignature(text).score;
+        if (score > bestScore) bestScore = score;
+      } else {
+        interim += `${text} `;
+      }
+    }
+    handlers.onInterim(interim.trim(), prepared);
+    if (finalText.trim()) handlers.onFinal(finalText.trim(), bestScore, prepared);
+  };
+  rec.onerror = (event) => handlers.onError(event.error || 'unknown', prepared);
+  rec.onend = () => handlers.onEnd(prepared);
+}
+
 async function voiceCheckEngine(force) {
   const Ctor = voiceRecognitionCtor();
   const lang = voicePreferredLang();
@@ -3902,17 +4281,19 @@ async function voiceCheckEngine(force) {
   voiceState.engineLang = lang;
   voiceState.engineStatus = '';
   if (currentPage === 'voice') render();
-  const localStatus = await voiceAvailable(Ctor, lang, true);
+  const langs = lang === 'auto' ? ['ne-NP', 'en-IN'] : [lang];
+  const statuses = await Promise.all(langs.map((item) => voiceAvailable(Ctor, item, true)));
   if (voiceState.engineLang !== lang) return;
-  voiceState.engineStatus = localStatus;
-  if (localStatus === 'available') {
+  voiceState.engineStatus = statuses.includes('available') ? 'available'
+    : (statuses.includes('downloadable') || statuses.includes('downloading') ? 'downloadable' : statuses[0]);
+  if (statuses.includes('available')) {
     voiceState.engine = 'offline';
-  } else if (localStatus === 'downloadable' || localStatus === 'downloading') {
+  } else if (statuses.includes('downloadable') || statuses.includes('downloading')) {
     voiceState.engine = 'pack';
   } else {
-    const remoteStatus = await voiceAvailable(Ctor, lang, false);
+    const remotes = await Promise.all(langs.map((item) => voiceAvailable(Ctor, item, false)));
     if (voiceState.engineLang !== lang) return;
-    voiceState.engine = remoteStatus === 'available' ? 'online' : 'none';
+    voiceState.engine = remotes.includes('available') ? 'online' : 'none';
   }
   if (currentPage === 'voice') render();
 }
@@ -3952,12 +4333,16 @@ async function voiceInstallPack() {
   voiceState.error = '';
   voiceState.status = `Downloading offline ${voiceLangLabel(lang)} speech…`;
   render();
+  const langs = lang === 'auto' ? ['ne-NP', 'en-IN'] : [lang];
   try {
     let ok = false;
-    try {
-      ok = await Ctor.install({ langs: [lang], processLocally: true, quality: 'dictation' });
-    } catch (e) {
-      ok = await Ctor.install({ langs: [lang], processLocally: true });
+    for (const item of langs) {
+      try {
+        ok = await Ctor.install({ langs: [item], processLocally: true, quality: 'dictation' });
+      } catch (e) {
+        ok = await Ctor.install({ langs: [item], processLocally: true });
+      }
+      if (!ok) break;
     }
     voiceState.installing = false;
     if (ok) {
@@ -4000,14 +4385,14 @@ async function voiceToggle() {
   const lang = voicePreferredLang();
   let prepared;
   try {
-    prepared = await voicePrepareRecognition(lang);
+    prepared = await voicePrepareSession(lang);
   } catch (e) {
     prepared = { code: 'error', error: 'Could not start the microphone on this browser. Type the bill instead.' };
   }
   if (voiceState.startToken !== token) return;
 
   voiceState.engineStatus = prepared.localStatus || voiceState.engineStatus;
-  if (!prepared.rec) {
+  if (!prepared.sessions) {
     voiceState.error = prepared.error || 'Could not start the microphone. Type the bill instead.';
     voiceState.status = '';
     if (prepared.code === 'local-missing') {
@@ -4021,104 +4406,99 @@ async function voiceToggle() {
     return;
   }
 
-  const rec = prepared.rec;
+  const isActive = () => voiceState.startToken === token;
+  const dispatchFinal = voiceFinalDispatcher(isActive, (text) => {
+    if (!isActive()) return;
+    voiceState.text = `${voiceState.text} ${text}`.trim();
+    voiceState.interim = '';
+    voiceBeep(1040, 0.07);
+    voiceVibrate(18);
+    voiceApplyText({ speak: !!S().voiceSpeak, fromMic: true, chunk: text });
+  });
+
   voiceState.engineMode = prepared.mode;
-  voiceState.engine = prepared.mode === 'offline' ? 'offline' : (prepared.mode === 'online' ? 'online' : 'browser');
-  try {
-    rec.interimResults = true;
-    rec.continuous = true;
-    rec.maxAlternatives = 1;
+  voiceState.engine = prepared.mode === 'offline' ? 'offline' : 'online';
+  voiceState.recognition = prepared.sessions.map((s) => s.rec);
+  voiceState.status = `Starting ${voiceLangLabel(lang)} microphone…`;
+  render();
 
-    rec.onstart = () => {
-      if (voiceState.startToken !== token) {
-        try { rec.stop(); } catch (e) { /* ignore */ }
-        return;
-      }
-      voiceState.listening = true;
-      voiceState.recognition = rec;
-      const where = prepared.mode === 'offline' ? 'on this device (offline)' : 'through the browser speech service';
-      voiceState.status = `Listening ${where} in ${voiceLangLabel(rec.lang)} — speak naturally`;
-      voiceBeep(880, 0.08);
-      voiceVibrate(30);
-      render();
-    };
-
-    rec.onresult = (event) => {
-      if (voiceState.startToken !== token) return;
-      let finalText = '';
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        const result = event.results[i];
-        const transcript = result[0] && result[0].transcript ? result[0].transcript : '';
-        if (result.isFinal) finalText += `${transcript} `;
-        else interim += `${transcript} `;
-      }
-      voiceState.interim = interim.trim();
-      const interimEl = $('#voiceInterim');
-      if (interimEl) interimEl.textContent = voiceState.interim;
-      const interimWrap = $('#voiceInterimWrap');
-      if (interimWrap) interimWrap.hidden = !voiceState.interim;
-      if (finalText.trim()) {
-        voiceState.text = `${voiceState.text} ${finalText.trim()}`.trim();
-        voiceState.interim = '';
-        voiceBeep(1040, 0.07);
-        voiceVibrate(18);
-        voiceApplyText({ speak: !!S().voiceSpeak, fromMic: true });
-      }
-    };
-
-    rec.onerror = (event) => {
-      const code = event.error || 'unknown';
-      if (code === 'aborted') return;
-      voiceState.listening = false;
-      voiceState.recognition = null;
-      if (code === 'not-allowed' || code === 'service-not-allowed') {
-        voiceState.error = prepared.mode === 'offline'
-          ? 'On-device speech stopped. Install the offline pack, turn off “Offline only”, or type the bill below.'
-          : 'Microphone permission was blocked. Allow the mic in your browser (HTTPS or localhost), or type the bill below.';
-      } else if (code === 'language-not-supported') {
-        voiceState.error = `${voiceLangLabel(voicePreferredLang())} speech is not available in this browser. Switch the language chip, or type the bill below.`;
-      } else if (code === 'no-speech') {
-        voiceState.status = 'No speech heard. Press the mic and try again.';
+  let started = 0;
+  const fatalError = (code, session) => {
+    if (!isActive() || code === 'aborted') return;
+    if (code === 'no-speech') {
+      if (started <= 1) {
+        voiceState.status = 'No speech heard. Keep speaking or press the mic again.';
         voiceState.error = '';
         render();
-        return;
-      } else if (code === 'network') {
-        voiceState.error = 'The browser speech service did not respond. Check internet, install offline speech, or type the bill below.';
-      } else if (code === 'audio-capture') {
-        voiceState.error = 'No microphone was found on this device. Type the bill below.';
-      } else {
-        voiceState.error = `Microphone error: ${code}. You can type the bill below.`;
       }
-      voiceLog('Microphone error', voiceState.error, true);
+      return;
+    }
+    if (code === 'network' && prepared.sessions.length > 1 && started > 1) {
+      voiceState.status = 'One speech engine is offline — listening with the other.';
       render();
-    };
-
-    rec.onend = () => {
-      if (voiceState.startToken !== token) return;
-      if (voiceState.listening && !voiceState.stopping) {
-        try {
-          rec.start();
-          return;
-        } catch (e) {
-          /* fall through and stop cleanly */
-        }
-      }
-      voiceState.listening = false;
-      voiceState.recognition = null;
-      if (!voiceState.stopping) voiceState.status = 'Mic stopped';
-      render();
-    };
-
-    voiceState.recognition = rec;
-    voiceState.status = 'Starting microphone…';
-    render();
-    rec.start();
-  } catch (e) {
-    voiceState.error = 'Could not start the microphone on this browser. Type the bill instead.';
+      return;
+    }
+    voiceState.listening = false;
+    voiceState.stopping = true;
+    voiceStopRecognition(voiceState.recognition);
+    voiceState.recognition = null;
+    if (code === 'not-allowed' || code === 'service-not-allowed') {
+      voiceState.error = session.mode === 'offline'
+        ? 'On-device speech stopped. Install the offline pack, turn off “Offline only”, or type the bill below.'
+        : 'Microphone permission was blocked. Allow the mic in your browser (HTTPS or localhost), or type the bill below.';
+    } else if (code === 'language-not-supported') {
+      voiceState.error = `${voiceLangLabel(voicePreferredLang())} speech is not available in this browser. Switch the language chip, or type the bill below.`;
+    } else if (code === 'network') {
+      voiceState.error = 'The browser speech service did not respond. Check internet, install offline speech, or type the bill below.';
+    } else if (code === 'audio-capture') {
+      voiceState.error = 'No microphone was found on this device. Type the bill below.';
+    } else {
+      voiceState.error = `Microphone error: ${code}. You can type the bill below.`;
+    }
     voiceLog('Microphone error', voiceState.error, true);
     render();
-  }
+  };
+
+  prepared.sessions.forEach((session) => {
+    const rec = session.rec;
+    voiceWireRecognition(rec, session, token, isActive, {
+      onStart: () => {
+        started += 1;
+        voiceState.listening = true;
+        const where = prepared.mode === 'offline' ? 'on this device (offline)' : 'through the browser speech service';
+        voiceState.status = `Listening ${where} in ${voiceLangLabel(lang)} — say item and price`;
+        if (started === 1) {
+          voiceBeep(880, 0.08);
+          voiceVibrate(30);
+        }
+        render();
+      },
+      onInterim: (interim) => {
+        voiceState.interim = interim;
+        const interimEl = $('#voiceInterim');
+        if (interimEl) interimEl.textContent = interim;
+        const interimWrap = $('#voiceInterimWrap');
+        if (interimWrap) interimWrap.hidden = !interim;
+      },
+      onFinal: (text, score) => dispatchFinal(text, score),
+      onError: (code) => fatalError(code, session),
+      onEnd: () => {
+        if (!isActive()) return;
+        if (voiceState.listening && !voiceState.stopping) {
+          try { rec.start(); return; } catch (e) { /* fall through */ }
+        }
+        voiceState.listening = false;
+        voiceState.recognition = null;
+        if (!voiceState.stopping) voiceState.status = 'Mic stopped';
+        render();
+      },
+    });
+    try {
+      rec.start();
+    } catch (e) {
+      fatalError('audio-capture', session);
+    }
+  });
 }
 
 function billVoiceStop(silent) {
@@ -4127,30 +4507,31 @@ function billVoiceStop(silent) {
   billVoice.listening = false;
   const rec = billVoice.recognition;
   billVoice.recognition = null;
-  if (rec) {
-    try { rec.stop(); } catch (e) { /* already stopped */ }
-  }
+  voiceStopRecognition(rec);
   billVoice.interim = '';
   billVoice.status = 'Voice stopped';
   if (!silent) render();
 }
 
-function billVoiceAddHeard(text) {
-  const clean = String(text || '').trim();
-  if (!clean) return;
-  const parsed = vpParse(clean, { products: DB.products, parties: DB.parties, settings: S() });
+/* Shared stock-checked commit used by the billing-page mic and the hands-free
+   Voice Bill auto-add. New items with a spoken price can be added by name so a
+   shopkeeper is never blocked by an unregistered product. */
+function billVoiceCommitHeard(parsed, options = {}) {
   const d = ensureDraft();
   let added = 0;
   let review = 0;
   let blocked = 0;
   const notes = [];
+  const addedItems = [];
   parsed.items.forEach((item) => {
     const product = item.productId ? DB.products.find((p) => p.id === item.productId) : null;
-    // Add only confident, unambiguous matches. Anything fuzzy goes to the
-    // Voice Bill page where it can be checked before it reaches the bill.
-    if (!product || item.needsReview || num(item.confidence) < 0.8) { review += 1; return; }
+    const spoken = String(item.spokenName || item.name || '').trim();
+    const validNew = options.allowNew && !product && item.rateExplicit && item.rate > 0
+      && spoken.length >= 2 && /[\p{L}\p{M}]/u.test(spoken);
+    if (product && (item.needsReview || num(item.confidence) < 0.8)) { review += 1; return; }
+    if (!product && !validNew) { review += 1; return; }
     let qty = num(item.qty) > 0 ? r2(num(item.qty)) : 1;
-    if (d.type !== 'estimate' && product.track !== false) {
+    if (product && d.type !== 'estimate' && product.track !== false) {
       const already = r2(d.items.filter((it) => it.productId === product.id).reduce((sum, it) => sum + num(it.qty), 0));
       const available = r2(num(product.stock) - already);
       if (available <= 0) {
@@ -4164,18 +4545,19 @@ function billVoiceAddHeard(text) {
       }
     }
     d.items.push({
-      productId: product.id,
-      name: product.name,
-      sku: product.sku || '',
-      unit: product.unit || item.unit || '',
+      productId: product ? product.id : '',
+      name: product ? product.name : spoken,
+      sku: product ? (product.sku || '') : '',
+      unit: product ? (product.unit || item.unit || '') : (item.unit || ''),
       qty,
-      rate: item.rate > 0 ? num(item.rate) : num(product.price),
+      rate: item.rate > 0 ? num(item.rate) : (product ? num(product.price) : 0),
       disc: Math.max(0, Math.min(100, num(item.disc))),
-      vat: product.vat !== false,
+      vat: product ? product.vat !== false : item.vat !== false,
       vatRate: num(S().vatRate),
-      cost: num(product.cost),
+      cost: product ? num(product.cost) : 0,
     });
-    voiceLearnAlias(item, product);
+    if (product) voiceLearnAlias(item, product);
+    addedItems.push(item);
     added += 1;
   });
   if (parsed.party && String(parsed.party.name || '').trim()) {
@@ -4191,22 +4573,70 @@ function billVoiceAddHeard(text) {
   }
   if (parsed.payment) d.payment = parsed.payment;
   if (parsed.received != null) d.received = num(parsed.received);
+  saveDB();
+  return { added, review, blocked, notes, addedItems };
+}
 
-  billVoice.heard += added;
+function billVoiceAddHeard(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return;
+  const parsed = vpParse(clean, { products: DB.products, parties: DB.parties, settings: S() });
+  voiceLog('Billing voice', clean);
+  if (parsed.actions.includes('undo')) {
+    const d = ensureDraft();
+    if (d.items.length) d.items.pop();
+    saveDB();
+    billVoice.status = 'Last item removed — keep speaking';
+    render();
+    toast('Last item removed');
+    return;
+  }
+  if (parsed.actions.includes('clear')) {
+    const d = ensureDraft();
+    d.items = [];
+    d.party = null;
+    d.partyId = '';
+    d.received = 0;
+    saveDB();
+    billVoice.status = 'Bill cleared — start speaking the new bill';
+    render();
+    toast('Bill cleared');
+    return;
+  }
+  if (parsed.actions.includes('total')) {
+    const t = billTotals(d);
+    const msg = `Bill total ${money(t.total)}`;
+    billVoice.status = msg;
+    render();
+    toast(msg);
+    return;
+  }
+  if (parsed.actions.includes('print') || parsed.actions.includes('save')) {
+    if (draft && draft.items.length) {
+      billVoiceStop(true);
+      render();
+      saveBill(false);
+    } else {
+      toast('Add at least one item before saving', 'warn');
+    }
+    return;
+  }
+
+  const outcome = billVoiceCommitHeard(parsed, { allowNew: true });
+  billVoice.heard += outcome.added;
   const bits = [];
-  if (added) bits.push(`${added} item${added === 1 ? '' : 's'} added`);
-  if (review) bits.push(`${review} needs review in Voice Bill`);
-  if (blocked) bits.push(`${blocked} blocked by stock`);
-  if (notes.length) bits.push(notes[0]);
+  if (outcome.added) bits.push(`${outcome.added} item${outcome.added === 1 ? '' : 's'} added`);
+  if (outcome.review) bits.push(`${outcome.review} needs review in Voice Bill`);
+  if (outcome.blocked) bits.push(`${outcome.blocked} blocked by stock`);
+  if (outcome.notes.length) bits.push(outcome.notes[0]);
   billVoice.status = bits.length
     ? `${bits.join(' · ')} — keep speaking or tap stop`
-    : 'Listening — say an item and quantity';
-  if (added) {
+    : 'Listening — say an item and price';
+  if (outcome.added) {
     voiceBeep(1040, 0.07);
     voiceVibrate(18);
-    toast(`${added} item${added === 1 ? '' : 's'} added to the bill`);
+    toast(`${outcome.added} item${outcome.added === 1 ? '' : 's'} added to the bill`);
   }
-  voiceLog('Billing voice', clean);
   render();
 }
 
@@ -4223,19 +4653,19 @@ async function billVoiceToggle() {
   billVoice.error = '';
   billVoice.interim = '';
   billVoice.status = 'Checking speech engine…';
-  const lang = S().voiceLang || 'ne-NP';
+  const lang = voicePreferredLang();
   billVoice.lang = lang;
   render();
 
   let prepared;
   try {
-    prepared = await voicePrepareRecognition(lang);
+    prepared = await voicePrepareSession(lang);
   } catch (e) {
     prepared = { code: 'error', error: 'Could not start the microphone. Type the item above.' };
   }
   if (billVoice.startToken !== token) return;
 
-  if (!prepared.rec) {
+  if (!prepared.sessions) {
     billVoice.error = prepared.code === 'local-missing'
       ? 'Offline-only is on and offline speech is not ready. Open Voice Bill to download the pack, or type the item above.'
       : (prepared.error || 'Live speech is unavailable. Type the item above.');
@@ -4245,102 +4675,90 @@ async function billVoiceToggle() {
     return;
   }
 
-  const rec = prepared.rec;
+  const isActive = () => billVoice.startToken === token;
+  const dispatchFinal = voiceFinalDispatcher(isActive, (text) => {
+    if (!isActive()) return;
+    billVoice.interim = '';
+    billVoiceAddHeard(text);
+  });
   billVoice.mode = prepared.mode;
-  try {
-    rec.interimResults = true;
-    rec.continuous = true;
-    rec.maxAlternatives = 1;
+  billVoice.recognition = prepared.sessions.map((s) => s.rec);
+  billVoice.status = `Starting ${voiceLangLabel(lang)} microphone…`;
+  render();
 
-    rec.onstart = () => {
-      if (billVoice.startToken !== token) {
-        try { rec.stop(); } catch (e) { /* ignore */ }
-        return;
-      }
-      billVoice.listening = true;
-      billVoice.recognition = rec;
-      billVoice.error = '';
-      billVoice.status = prepared.mode === 'offline'
-        ? `Listening offline in ${voiceLangLabel(lang)} — say items`
-        : `Listening via browser speech (online) in ${voiceLangLabel(lang)} — say items`;
-      voiceBeep(880, 0.08);
-      voiceVibrate(30);
-      render();
-    };
-
-    rec.onresult = (event) => {
-      if (billVoice.startToken !== token) return;
-      let finalText = '';
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        const result = event.results[i];
-        const transcript = result[0] && result[0].transcript ? result[0].transcript : '';
-        if (result.isFinal) finalText += `${transcript} `;
-        else interim += `${transcript} `;
-      }
-      billVoice.interim = interim.trim();
-      const interimEl = $('#billVoiceInterim');
-      if (interimEl) interimEl.textContent = billVoice.interim;
-      const live = $('#billVoiceLive');
-      if (live) live.hidden = !billVoice.interim;
-      if (finalText.trim()) {
-        billVoice.interim = '';
-        billVoiceAddHeard(finalText.trim());
-      }
-    };
-
-    rec.onerror = (event) => {
-      const code = event.error || 'unknown';
-      if (code === 'aborted') return;
-      billVoice.listening = false;
-      billVoice.recognition = null;
-      if (code === 'no-speech') {
-        billVoice.status = 'No speech heard. Tap the mic and try again.';
+  let started = 0;
+  prepared.sessions.forEach((session) => {
+    const rec = session.rec;
+    voiceWireRecognition(rec, session, token, isActive, {
+      onStart: () => {
+        started += 1;
+        billVoice.listening = true;
         billVoice.error = '';
+        billVoice.status = prepared.mode === 'offline'
+          ? `Listening offline in ${voiceLangLabel(lang)} — say item and price`
+          : `Listening in ${voiceLangLabel(lang)} — say item and price`;
+        if (started === 1) {
+          voiceBeep(880, 0.08);
+          voiceVibrate(30);
+        }
         render();
-        return;
-      }
-      if (code === 'not-allowed' || code === 'service-not-allowed') {
-        billVoice.error = 'Microphone was blocked. Allow the mic, or type the item above.';
-      } else if (code === 'network') {
-        billVoice.error = 'Speech service did not respond. Type the item above; parsing is offline.';
-      } else if (code === 'audio-capture') {
-        billVoice.error = 'No microphone was found. Type the item above.';
-      } else {
-        billVoice.error = `Microphone error: ${code}. Type the item above.`;
-      }
+      },
+      onInterim: (interim) => {
+        billVoice.interim = interim;
+        const interimEl = $('#billVoiceInterim');
+        if (interimEl) interimEl.textContent = interim;
+        const live = $('#billVoiceLive');
+        if (live) live.hidden = !interim;
+      },
+      onFinal: (text, score) => dispatchFinal(text, score),
+      onError: (code) => {
+        if (!isActive() || code === 'aborted') return;
+        if (code === 'no-speech') {
+          billVoice.status = 'No speech heard. Tap the mic and try again.';
+          billVoice.error = '';
+          render();
+          return;
+        }
+        if (code === 'network' && prepared.sessions.length > 1 && started > 1) return;
+        billVoice.listening = false;
+        billVoice.stopping = true;
+        voiceStopRecognition(billVoice.recognition);
+        billVoice.recognition = null;
+        billVoice.error = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'Microphone was blocked. Allow the mic, or type the item above.'
+          : code === 'network'
+            ? 'Speech service did not respond. Type the item above; parsing is offline.'
+            : code === 'audio-capture'
+              ? 'No microphone was found. Type the item above.'
+              : `Microphone error: ${code}. Type the item above.`;
+        billVoice.status = '';
+        render();
+      },
+      onEnd: () => {
+        if (!isActive()) return;
+        if (billVoice.listening && !billVoice.stopping) {
+          try { rec.start(); return; } catch (e) { /* fall through */ }
+        }
+        billVoice.listening = false;
+        billVoice.recognition = null;
+        if (!billVoice.stopping) billVoice.status = 'Voice stopped';
+        render();
+      },
+    });
+    try {
+      rec.start();
+    } catch (e) {
+      billVoice.error = 'Could not start the microphone. Type the item above.';
       billVoice.status = '';
       render();
-    };
-
-    rec.onend = () => {
-      if (billVoice.startToken !== token) return;
-      if (billVoice.listening && !billVoice.stopping) {
-        try {
-          rec.start();
-          return;
-        } catch (e) { /* fall through */ }
-      }
-      billVoice.listening = false;
-      billVoice.recognition = null;
-      if (!billVoice.stopping) billVoice.status = 'Voice stopped';
-      render();
-    };
-
-    billVoice.recognition = rec;
-    billVoice.status = 'Starting microphone…';
-    render();
-    rec.start();
-  } catch (e) {
-    billVoice.error = 'Could not start the microphone. Type the item above.';
-    billVoice.status = '';
-    render();
-  }
+    }
+  });
 }
 
 function billVoiceSetLang() {
   if (billVoice.listening) billVoiceStop(true);
-  const next = (S().voiceLang || 'ne-NP') === 'ne-NP' ? 'en-IN' : 'ne-NP';
+  const next = voiceLangCycle(voicePreferredLang());
+  voiceState.lang = '';
   S().voiceLang = next;
   saveDB();
   billVoice.status = `Voice language: ${voiceLangLabel(next)}`;
@@ -4352,7 +4770,7 @@ function billVoiceSetLang() {
 function voiceSetLang(lang) {
   if (voiceState.listening) voiceStop(true);
   if (billVoice.listening) billVoiceStop(true);
-  voiceState.lang = lang === 'en-IN' ? 'en-IN' : 'ne-NP';
+  voiceState.lang = ['auto', 'en-IN', 'ne-NP'].includes(lang) ? lang : 'ne-NP';
   S().voiceLang = voiceState.lang;
   saveDB();
   voiceState.status = '';
@@ -4454,9 +4872,54 @@ function voiceAssignProduct(idx, productId) {
   toast(`Matched to ${product.name}`);
 }
 
+function voiceSpeakDraftTotal() {
+  const d = ensureDraft();
+  if (!d.items.length) return;
+  const t = billTotals(d);
+  const n = d.items.length;
+  const lang = voicePreferredLang();
+  const text = lang.startsWith('ne')
+    ? `बिलमा ${n} वस्तु छन्। जम्मा ${fmt(t.total)} रुपैयाँ।`
+    : `The bill has ${n} item${n === 1 ? '' : 's'}. Total ${S().currency || 'Rs.'} ${fmt(t.total)}.`;
+  try {
+    speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang.startsWith('ne') ? 'ne-NP' : 'en-IN';
+    speechSynthesis.speak(utter);
+  } catch (e) { /* speaking is optional */ }
+}
+
+/* Hands-free mode: confident lines go straight into the current bill with stock
+   checks, while uncertain lines stay in the review panel below. */
+function voiceAutoCommit(parsed) {
+  const outcome = billVoiceCommitHeard(parsed, { allowNew: false });
+  const committed = new Set(outcome.addedItems);
+  const review = parsed.items.filter((item) => !committed.has(item)).map((item) => ({
+    ...item,
+    localId: uid(),
+    productId: item.productId || '',
+    name: item.name || item.spokenName || 'Unmatched item',
+    qty: item.qty > 0 ? item.qty : 1,
+    rate: Math.max(0, item.rate || 0),
+  }));
+  voiceState.items = review;
+  const t = billTotals(ensureDraft());
+  const bits = [];
+  if (outcome.added) bits.push(`${outcome.added} added to bill`);
+  if (review.length) bits.push(`${review.length} to review`);
+  if (outcome.blocked) bits.push(`${outcome.blocked} blocked by stock`);
+  voiceState.status = `${bits.join(' · ')} · Bill total ${money(t.total)} — keep speaking`;
+  if (outcome.added) {
+    voiceBeep(1040, 0.07);
+    voiceVibrate(18);
+    if (S().voiceSpeak) voiceSpeakDraftTotal();
+  }
+  return outcome;
+}
+
 function voiceApplyText(opts) {
   const options = opts || {};
-  const text = String(voiceState.text || '').trim();
+  const text = String(options.chunk || voiceState.text || '').trim();
   if (!text) {
     toast('Speak or type a bill first', 'warn');
     return;
@@ -4478,7 +4941,7 @@ function voiceApplyText(opts) {
   if (parsed.received != null) voiceState.received = parsed.received;
   voiceState.discount = parsed.discount || 0;
 
-  let items = parsed.items.map((item) => ({
+  const parsedItems = parsed.items.map((item) => ({
     ...item,
     localId: uid(),
     productId: item.productId || '',
@@ -4488,51 +4951,85 @@ function voiceApplyText(opts) {
   }));
 
   if (parsed.actions.includes('clear')) {
-    items = [];
+    voiceState.items = [];
     voiceState.text = '';
     voiceState.party = null;
     voiceState.payment = '';
     voiceState.received = null;
     voiceState.discount = 0;
+    const d = ensureDraft();
+    d.items = [];
+    saveDB();
     voiceLog('Command', 'Clear bill');
-  } else if (parsed.actions.includes('undo')) {
-    items = items.slice(0, -1);
+    voiceState.status = 'Bill cleared — speak the new bill';
+    render();
+    toast('Bill cleared');
+    return;
+  }
+  if (parsed.actions.includes('undo')) {
+    if (voiceState.items.length) voiceState.items.pop();
+    else {
+      const d = ensureDraft();
+      if (d.items.length) { d.items.pop(); saveDB(); }
+    }
     voiceLog('Command', 'Remove last item');
+    voiceState.status = 'Last item removed — keep speaking';
+    render();
+    toast('Last voice item removed');
+    return;
   }
-  if (parsed.actions.includes('save')) {
-    voiceState.pendingSave = true;
-    voiceLog('Command', 'Save requested');
+  if (parsed.actions.includes('total')) {
+    voiceLog('Command', 'Ask total');
+    if (draft && draft.items.length) voiceSpeakDraftTotal();
+    else voiceSpeakSummary();
+    const t = draft && draft.items.length ? billTotals(draft) : voiceTotals();
+    voiceState.status = `Bill total ${money(t.total)}`;
+    render();
+    return;
   }
-
-  voiceState.items = items;
-  voiceState.pendingSave = false;
-  if (parsed.actions.includes('save')) {
+  if (parsed.actions.includes('print') || parsed.actions.includes('save')) {
+    if (voiceState.items.length) voiceAddToBill({ stay: true, silent: true });
+    voiceLog('Command', parsed.actions.includes('print') ? 'Print bill' : 'Save requested');
+    if (draft && draft.items.length) {
+      billVoiceStop(true);
+      render();
+      saveBill(false);
+      return;
+    }
     voiceState.pendingSave = true;
     toast('Bill ready. Review it, then press Save invoice.', 'warn');
+    render();
+    return;
   }
 
+  // Mic phrases arrive one at a time — append them so a full spoken bill builds
+  // up instead of each phrase replacing the previous one.
+  voiceState.items = options.fromMic ? [...voiceState.items, ...parsedItems] : parsedItems;
+  voiceState.pendingSave = false;
+
   const summary = [];
-  if (items.length) summary.push(`${items.length} item${items.length === 1 ? '' : 's'}`);
+  if (voiceState.items.length) summary.push(`${voiceState.items.length} item${voiceState.items.length === 1 ? '' : 's'}`);
   if (voiceState.party && voiceState.party.name) summary.push(voiceState.party.name);
   if (voiceState.payment) summary.push(voiceState.payment);
   if (voiceState.received != null) summary.push(`received ${fmt(voiceState.received)}`);
   voiceLog(`Heard · ${voiceLangLabel(voicePreferredLang())}`, parsed.transcript || text);
 
+  if (S().voiceAutoBill && options.fromMic && parsed.items.length) {
+    voiceAutoCommit(parsed);
+    render();
+    return;
+  }
+
   if (options.fromMic) {
-    if (items.length) voiceState.status = `Heard ${summary.join(' · ')}. Keep speaking or review below.`;
-    else voiceState.status = 'Listening — try saying an item and quantity.';
+    voiceState.status = summary.length
+      ? `Heard ${summary.join(' · ')}. Keep speaking or review below.`
+      : 'Listening — try saying an item and price.';
   } else {
-    voiceState.status = items.length ? `Recognized ${summary.join(' · ')}` : 'No bill items found. Try “दुई किलो चिनी” or “2 kg sugar”.';
+    voiceState.status = summary.length ? `Recognized ${summary.join(' · ')}` : 'No bill items found. Try “दुई किलो चिनी” or “2 kg sugar”.';
   }
 
-  if (options.speak && items.length) voiceSpeakSummary();
-
+  if (options.speak && parsedItems.length) voiceSpeakSummary();
   render();
-
-  if (S().voiceAutoAdd && items.length && !voiceState.pendingSave) {
-    voiceAddToBill({ stay: true, silent: true });
-    toast('Voice items added to the current bill');
-  }
 }
 
 function voiceTotals() {
@@ -4615,8 +5112,9 @@ function voiceSpeakSummary() {
   const n = voiceState.items.length;
   const cur = S().currency || 'Rs.';
   const lang = voicePreferredLang();
+  const utterLang = lang === 'auto' ? 'ne-NP' : lang;
   let text;
-  if (lang.startsWith('ne')) {
+  if (lang.startsWith('ne') || lang === 'auto') {
     text = `बिलमा ${n} वस्तु छन्। जम्मा ${fmt(t.total)} रुपैयाँ।`;
     if (voiceState.party && voiceState.party.name) text = `ग्राहक ${voiceState.party.name}। ${text}`;
     if (voiceState.payment) text += ` भुक्तानी ${voiceState.payment}।`;
@@ -4628,7 +5126,7 @@ function voiceSpeakSummary() {
   try {
     speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang;
+    utter.lang = utterLang;
     utter.rate = 0.98;
     speechSynthesis.speak(utter);
   } catch (e) {
@@ -4712,12 +5210,14 @@ function voiceHTML() {
         <div class="voice-hero-copy">
           <span class="voice-kicker">${ico('spark')} Voice billing · Nepali + English</span>
           <h2>Speak the bill. We'll do the typing.</h2>
-          <p>Say item, quantity and rate the way you talk in the shop. Customer, cash received and discount are picked up too. Review below before saving.</p>
+          <p>Say item, quantity and price the way you talk in the shop — even mixed Nepali and English, even without saying “and”. Customer, cash received and discount are picked up too.</p>
           <div class="voice-langs" role="group" aria-label="Voice language">
+            <button type="button" class="voice-lang ${lang === 'auto' ? 'active' : ''}" data-act="voice-lang" data-id="auto" aria-pressed="${lang === 'auto'}">नेपाली + English</button>
             <button type="button" class="voice-lang ${lang === 'ne-NP' ? 'active' : ''}" data-act="voice-lang" data-id="ne-NP" aria-pressed="${lang === 'ne-NP'}">नेपाली</button>
             <button type="button" class="voice-lang ${lang === 'en-IN' ? 'active' : ''}" data-act="voice-lang" data-id="en-IN" aria-pressed="${lang === 'en-IN'}">English</button>
           </div>
           ${voiceEngineHTML()}
+          <label class="voice-auto-toggle"><input type="checkbox" data-act="voice-auto-bill" ${S().voiceAutoBill ? 'checked' : ''}> <span>Hands-free auto bill — add confident items as I speak</span></label>
           <div class="voice-status ${statusClass}"><span class="dot"></span>${esc(statusText)}</div>
         </div>
         <div class="voice-mic-wrap">
@@ -4727,6 +5227,18 @@ function voiceHTML() {
           <small>${voiceState.listening ? 'Tap to stop' : 'Tap to speak'}</small>
         </div>
       </section>
+
+      ${draft && draft.items.length ? (() => {
+        const dt = billTotals(draft);
+        return `<section class="card voice-live-bill">
+          <div><span class="voice-kicker" style="color:var(--brand)">${ico('receipt')} Current bill</span>
+          <div class="voice-live-bill-row"><b>${money(dt.total)}</b><span class="muted">${draft.items.length} item${draft.items.length === 1 ? '' : 's'}${draft.party && draft.party.name ? ' · ' + esc(draft.party.name) : ''}</span></div></div>
+          <div class="scan-tools" style="margin:0">
+            <button type="button" class="btn sm" data-page="billing">Open bill</button>
+            <button type="button" class="btn sm success" data-act="voice-save-current">${ico('check')} Save now</button>
+          </div>
+        </section>`;
+      })() : ''}
 
       <section class="card">
         <div class="card-head">
@@ -4775,11 +5287,14 @@ function voiceHTML() {
       <section class="card">
         <div class="card-head"><div><h2>How it understands you</h2><p>No cloud parser, no setup</p></div></div>
         <div class="voice-privacy">
-          <p><strong>Natural numbers:</strong> “दुई सय बीस”, “साढे दुई किलो”, “10 percent”, “2.5 kg”.</p>
+          <p><strong>Mixed language:</strong> “नेपाली + English” listens in both languages at once and keeps the best transcript. Say “2 kg चिनी २२०, momo 150”.</p>
+          <p><strong>Natural numbers:</strong> “दुई सय बीस”, “दुईसयबीस”, “साढे दुई किलो”, “10 percent”, “2.5 kg”.</p>
+          <p><strong>Prices:</strong> “चिनी २२०”, “चिनीको मूल्य दुई सय”, “sugar at 120 per kg”, “चिनी २२० तेल ३१०” — items are split even without “and”.</p>
+          <p><strong>New items:</strong> name + price works even if the product is not saved yet; match it from the dropdown to save an alias.</p>
           <p><strong>Units:</strong> किलो, लिटर, वटा, प्याकेट, बोरा, kg, litre, pcs, pack, plate, cup.</p>
           <p><strong>Customer:</strong> saved names are matched in Nepali or English. Say “राम बहादुरलाई बिल”.</p>
           <p><strong>Payment:</strong> “नगद”, “cash”, “eSewa”, “Khalti”, “card”, “उधारो”.</p>
-          <p><strong>Commands:</strong> “undo”, “clear bill”, “save bill”, “फिर्ता”, “सबै हटाउ”.</p>
+          <p><strong>Commands:</strong> “undo”, “clear bill”, “new bill”, “save bill”, “print bill”, “repeat total”, “फिर्ता”, “सबै हटाउ”, “बिल सेभ गर”, “जम्मा कति भयो”.</p>
         </div>
       </section>
       <section class="card">
@@ -5715,7 +6230,7 @@ function settingsHTML() {
             <div class="field"><label>Invoice prefix</label><input class="input" name="invoicePrefix" value="${esc(s.invoicePrefix)}" placeholder="INV"></div>
             <div class="field"><label>VAT rate (%)</label><input class="input" name="vatRate" type="number" min="0" max="100" step="any" value="${num(s.vatRate)}"></div>
             <div class="field"><label>Currency symbol</label><input class="input" name="currency" value="${esc(s.currency)}" placeholder="Rs."></div>
-            <div class="field"><label>Default print size</label><select class="input" name="printSize"><option value="a4" ${s.printSize === 'a4' ? 'selected' : ''}>A4 invoice</option><option value="thermal" ${s.printSize === 'thermal' ? 'selected' : ''}>Thermal 80mm</option></select></div>
+            <div class="field"><label>Default print size</label><select class="input" name="printSize"><option value="a4" ${s.printSize === 'a4' ? 'selected' : ''}>A4 invoice</option><option value="thermal58" ${s.printSize === 'thermal58' ? 'selected' : ''}>Thermal 58mm</option><option value="thermal" ${s.printSize === 'thermal' ? 'selected' : ''}>Thermal 80mm</option></select></div>
             <div class="field span-2"><label>Bank / payment details</label><input class="input" name="bankDetails" value="${esc(s.bankDetails)}" placeholder="e.g. eSewa: 98XXXXXXXX, Bank: ..."></div>
             <div class="field span-2"><label>Terms &amp; conditions</label><textarea class="input" name="terms" rows="2">${esc(s.terms)}</textarea></div>
             <div class="field span-2"><label>Footer note</label><input class="input" name="footerNote" value="${esc(s.footerNote)}"></div>
@@ -5728,11 +6243,11 @@ function settingsHTML() {
             <div class="field"><label>Default country code</label><input class="input" name="whatsappDefaultCountryCode" value="${esc(s.whatsappDefaultCountryCode || '977')}" placeholder="977"><small>Used when customer phone has no country code (Nepal: 977).</small></div>
             <div class="field span-2" style="margin-top:4px"><div class="inv-label" style="margin-bottom:8px">Voice billing</div>
               <label class="check"><input type="checkbox" name="voiceSpeak" ${s.voiceSpeak ? 'checked' : ''}> Speak the bill total aloud after listening</label>
-              <label class="check" style="margin-top:8px"><input type="checkbox" name="voiceAutoAdd" ${s.voiceAutoAdd ? 'checked' : ''}> Add recognized items straight to the current bill</label>
+              <label class="check" style="margin-top:8px"><input type="checkbox" name="voiceAutoAdd" ${s.voiceAutoBill || s.voiceAutoAdd ? 'checked' : ''}> Hands-free auto bill — add confident spoken items straight to the current bill</label>
               <label class="check" style="margin-top:8px"><input type="checkbox" name="voiceOfflineOnly" ${s.voiceOfflineOnly ? 'checked' : ''}> Offline only — never send microphone audio to a cloud service</label>
-              <small>Leave auto-add off to review every voice bill first. The mic uses on-device speech when the browser has the language pack; otherwise it falls back to the browser's online service unless offline-only is ticked. Typing always works offline.</small>
+              <small>Leave auto bill off to review every voice bill first. The mic uses on-device speech when the browser has the language pack; otherwise it falls back to the browser's online service unless offline-only is ticked. Typing or pasting a transcript always works offline.</small>
             </div>
-            <div class="field"><label>Voice language</label><select class="input" name="voiceLang"><option value="ne-NP" ${s.voiceLang !== 'en-IN' ? 'selected' : ''}>नेपाली (Nepali)</option><option value="en-IN" ${s.voiceLang === 'en-IN' ? 'selected' : ''}>English (India)</option></select><small>You can switch language on the Voice Bill page too.</small></div>
+            <div class="field"><label>Voice language</label><select class="input" name="voiceLang"><option value="auto" ${s.voiceLang === 'auto' || !s.voiceLang ? 'selected' : ''}>नेपाली + English (mixed)</option><option value="ne-NP" ${s.voiceLang === 'ne-NP' ? 'selected' : ''}>नेपाली (Nepali)</option><option value="en-IN" ${s.voiceLang === 'en-IN' ? 'selected' : ''}>English (India)</option></select><small>Mixed mode listens in both languages together. You can switch on the Voice Bill page too.</small></div>
           </div>
           <div class="form-actions"><button type="submit" class="btn primary">${ico('check')} Save settings</button></div>
         </form>
@@ -5819,17 +6334,20 @@ function mountSettings() {
     s.invoicePrefix = String(fd.get('invoicePrefix') || '').trim() || 'INV';
     s.vatRate = Math.max(0, Math.min(100, num(fd.get('vatRate'))));
     s.currency = String(fd.get('currency') || 'Rs.').trim() || 'Rs.';
-    s.printSize = String(fd.get('printSize') || 'a4');
+    const chosenPrintSize = String(fd.get('printSize') || 'a4');
+    s.printSize = PRINT_SIZES[chosenPrintSize] ? chosenPrintSize : 'a4';
     s.bankDetails = String(fd.get('bankDetails') || '').trim();
     s.terms = String(fd.get('terms') || '').trim();
     s.footerNote = String(fd.get('footerNote') || '').trim();
     s.showBS = form.elements.showBS.checked;
     s.whatsappShare = form.elements.whatsappShare.checked;
     s.whatsappAuto = form.elements.whatsappAuto ? form.elements.whatsappAuto.checked : false;
-    s.voiceLang = String(fd.get('voiceLang') || 'ne-NP') === 'en-IN' ? 'en-IN' : 'ne-NP';
+    const chosenLang = String(fd.get('voiceLang') || 'auto');
+    s.voiceLang = ['auto', 'ne-NP', 'en-IN'].includes(chosenLang) ? chosenLang : 'auto';
     voiceState.lang = s.voiceLang;
     s.voiceSpeak = form.elements.voiceSpeak ? form.elements.voiceSpeak.checked : false;
-    s.voiceAutoAdd = form.elements.voiceAutoAdd ? form.elements.voiceAutoAdd.checked : false;
+    s.voiceAutoBill = form.elements.voiceAutoAdd ? form.elements.voiceAutoAdd.checked : false;
+    s.voiceAutoAdd = s.voiceAutoBill;
     s.voiceOfflineOnly = form.elements.voiceOfflineOnly ? form.elements.voiceOfflineOnly.checked : false;
     voiceState.engine = '';
     voiceState.engineLang = '';
@@ -6346,9 +6864,19 @@ function resetAll() {
 }
 
 /* ---------------- invoice / report templates ---------------- */
+const PRINT_SIZES = {
+  a4: { key: 'a4', short: 'A4', page: '@page{size:A4;margin:10mm}' },
+  thermal58: { key: 'thermal58', short: 'Thermal 58mm', page: '@page{size:58mm auto;margin:2mm}' },
+  thermal: { key: 'thermal', short: 'Thermal 80mm', page: '@page{size:80mm auto;margin:2mm}' },
+};
+function printSizeInfo(size) {
+  return PRINT_SIZES[size] || PRINT_SIZES.a4;
+}
+
 function invoiceTemplate(inv, size) {
   if (!inv) return '';
-  if (size === 'thermal') return thermalTemplate(inv);
+  if (size === 'thermal58') return thermalTemplate(inv, 58);
+  if (size === 'thermal') return thermalTemplate(inv, 80);
   const s = S();
   const bs = adToBs(inv.date);
   const isVat = inv.type === 'vat';
@@ -6442,7 +6970,8 @@ function invoiceTemplate(inv, size) {
   </div>`;
 }
 
-function thermalTemplate(inv) {
+function thermalTemplate(inv, width) {
+  const narrow = Number(width) === 58;
   const s = S();
   const isVat = inv.type === 'vat';
   const party = inv.party || {};
@@ -6456,9 +6985,9 @@ function thermalTemplate(inv) {
       <div class="t-row"><span>${fmt(it.qty)} ${esc(it.unit || '')} × ${fmt(it.rate)}</span><span>${fmt(net + vatAmt)}</span></div>
     </div>`;
   }).join('');
-  return `<div class="inv-sheet thermal">
+  return `<div class="inv-sheet thermal ${narrow ? 'thermal-58' : ''}">
     <div class="t-center">
-      ${s.logo ? `<img src="${esc(s.logo)}" style="max-width:52px;max-height:52px;object-fit:contain"><br>` : ''}
+      ${s.logo ? `<img src="${esc(s.logo)}" style="max-width:${narrow ? 36 : 52}px;max-height:${narrow ? 36 : 52}px;object-fit:contain"><br>` : ''}
       <div class="t-biz">${esc(s.businessName || 'My Business')}</div>
       <div>${esc(s.address || '')}</div>
       <div>${s.phone ? 'Tel: ' + esc(s.phone) : ''}</div>
@@ -6486,10 +7015,10 @@ function thermalTemplate(inv) {
 
 function printInvoice(inv, size) {
   if (!inv) return;
-  const printSize = size || S().printSize || 'a4';
+  const printSize = printSizeInfo(size || S().printSize || 'a4');
   const style = $('#printPageStyle');
-  if (style) style.textContent = printSize === 'thermal' ? '@page{size:80mm auto;margin:2mm}' : '@page{size:A4;margin:10mm}';
-  $('#printRoot').innerHTML = invoiceTemplate(inv, printSize);
+  if (style) style.textContent = printSize.page;
+  $('#printRoot').innerHTML = invoiceTemplate(inv, printSize.key);
   document.body.classList.add('printing');
   setTimeout(() => {
     window.print();
