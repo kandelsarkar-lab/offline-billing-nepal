@@ -4017,7 +4017,19 @@ function voiceLangCycle(current) {
 /* Pick the ASR alternative that yields the most usable bill line items instead
    of blindly trusting the first hypothesis. */
 function voiceBestAlternative(result) {
-  const alts = Array.from((result && result.alternatives) || []);
+  // Real SpeechRecognitionResult objects expose their alternatives via
+  // indexed access (result[i], count in result.length). Some polyfills and
+  // test mocks expose an `alternatives` array instead.
+  const alts = [];
+  if (result) {
+    if (Array.isArray(result.alternatives)) {
+      alts.push(...result.alternatives);
+    } else {
+      const n = (typeof result.length === 'number' && result.length > 0) ? result.length : 0;
+      for (let i = 0; i < n; i += 1) alts.push(result[i]);
+      if (!alts.length && result.transcript) alts.push(result);
+    }
+  }
   if (!alts.length) return '';
   if (alts.length === 1) return String(alts[0].transcript || '').trim();
   let best = String(alts[0].transcript || '').trim();

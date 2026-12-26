@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format is based on 
 ### Fixed
 
 - Mixed-mode live speech (नेपाली + English) now rotates to the next language when a recognizer ends silently with no speech in the current language. Previously it restarted the same language forever, so speech in the other language was never heard.
+- Live speech results are now read with the standard Web Speech API shape (alternatives via `result[i]`, count in `result.length`). Previously the code read a non-existent `result.alternatives` property, so every transcript looked empty and no items were ever added from live speech.
 
 ## [1.7.0] - 2026-12-26
 
