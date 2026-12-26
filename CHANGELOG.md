@@ -12,6 +12,10 @@ All notable changes to this project are documented here. The format is based on 
 - Multi-store support.
 - Optional encrypted backup to a location the user chooses.
 
+### Fixed
+
+- Mixed-mode live speech (नेपाली + English) now rotates to the next language when a recognizer ends silently with no speech in the current language. Previously it restarted the same language forever, so speech in the other language was never heard.
+
 ## [1.7.0] - 2026-12-26
 
 ### Added

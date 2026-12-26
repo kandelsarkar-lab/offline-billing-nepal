@@ -4224,6 +4224,7 @@ function voiceStartSession(options) {
     noSpeech: 0,
     networkErrors: 0,
     lastFinalAt: 0,
+    lastSpeechAt: 0,
   };
   state.session = session;
   state.stopping = false;
@@ -4270,6 +4271,7 @@ function voiceStartSession(options) {
     rec.onstart = () => {
       if (!isActive()) { try { rec.stop(); } catch (e) { /* ignore */ } return; }
       session.restarts = 0;
+      session.lastSpeechAt = Date.now();
       state.listening = true;
       voiceBeep(880, 0.08);
       voiceVibrate(30);
@@ -4282,6 +4284,7 @@ function voiceStartSession(options) {
       let finalText = '';
       let interim = '';
       let bestScore = 0;
+      session.lastSpeechAt = Date.now();
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const result = event.results[i];
         const text = voiceBestAlternative(result);
@@ -4343,6 +4346,21 @@ function voiceStartSession(options) {
 
     rec.onend = () => {
       if (!isActive() || state.stopping) return;
+      if (langs.length > 1 && !session.failed.has(lang) && Date.now() - session.lastSpeechAt > 1500) {
+        // The recognizer ended silently with no speech in this language.
+        // Rotate to the next language in mixed mode instead of restarting
+        // the same one forever (which left the mic "running" with no results).
+        session.failed.add(lang);
+        const next = langs.findIndex((l) => !session.failed.has(l));
+        if (next >= 0) {
+          session.langIndex = next;
+          session.noSpeech = 0;
+          onStatus(`No speech in ${voiceLangLabel(lang)} — trying ${voiceLangLabel(langs[next])}`);
+        } else {
+          session.failed.clear();
+          session.langIndex = 0;
+        }
+      }
       restart(160);
     };
 
