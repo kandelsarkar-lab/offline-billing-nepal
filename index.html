@@ -4607,7 +4607,7 @@ function billVoiceCommitHeard(parsed, options = {}) {
     }
     d.items.push({
       productId: product ? product.id : '',
-      name: product ? product.name : spoken,
+      name: spoken,
       sku: product ? (product.sku || '') : '',
       unit: product ? (product.unit || item.unit || '') : (item.unit || ''),
       qty,

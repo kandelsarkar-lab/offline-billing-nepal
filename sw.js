@@ -1,6 +1,6 @@
 /* Billing Nepal — service worker
    Keeps the app shell available offline after the first visit. */
-const CACHE_NAME = 'offline-billing-nepal-v20';
+const CACHE_NAME = 'offline-billing-nepal-v21';
 const APP_SHELL = [
   './',
   './index.html',

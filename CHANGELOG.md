@@ -18,6 +18,7 @@ All notable changes to this project are documented here. The format is based on 
 - Live speech results are now read with the standard Web Speech API shape (alternatives via `result[i]`, count in `result.length`). Previously the code read a non-existent `result.alternatives` property, so every transcript looked empty and no items were ever added from live speech.
 - Hands-free auto bill now adds new items that have a spoken price (same as “Speak to add”), instead of sending them to the review list.
 - Voice bill items no longer fall back to the inventory price when no rate is spoken. The rate is only used if it was said in the voice/text.
+- Bill items added from voice (hands-free auto bill, “Speak to add”) now use the spoken item name, not the matched product's inventory name.
 
 ## [1.7.0] - 2026-12-26
 
