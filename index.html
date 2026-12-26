@@ -1813,7 +1813,6 @@ function vpParseSegment(tokens, products, options = {}) {
     && vpUnitCanonical(spokenUnit) !== vpUnitCanonical(productUnit)
     && !(vpUnitCanonical(spokenUnit) === 'pcs' && ['pcs', 'piece', 'unit'].includes(vpUnitCanonical(productUnit))));
 
-  if (rate == null && product) rate = Number(product.price) || 0;
   if (quantity == null || quantity <= 0) quantity = 1;
   if (!Number.isFinite(rate)) rate = 0;
 
@@ -4612,7 +4611,7 @@ function billVoiceCommitHeard(parsed, options = {}) {
       sku: product ? (product.sku || '') : '',
       unit: product ? (product.unit || item.unit || '') : (item.unit || ''),
       qty,
-      rate: item.rate > 0 ? num(item.rate) : (product ? num(product.price) : 0),
+      rate: item.rate > 0 ? num(item.rate) : 0,
       disc: Math.max(0, Math.min(100, num(item.disc))),
       vat: product ? product.vat !== false : item.vat !== false,
       vatRate: num(S().vatRate),

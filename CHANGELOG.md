@@ -17,6 +17,7 @@ All notable changes to this project are documented here. The format is based on 
 - Mixed-mode live speech (नेपाली + English) now rotates to the next language when a recognizer ends silently with no speech in the current language. Previously it restarted the same language forever, so speech in the other language was never heard.
 - Live speech results are now read with the standard Web Speech API shape (alternatives via `result[i]`, count in `result.length`). Previously the code read a non-existent `result.alternatives` property, so every transcript looked empty and no items were ever added from live speech.
 - Hands-free auto bill now adds new items that have a spoken price (same as “Speak to add”), instead of sending them to the review list.
+- Voice bill items no longer fall back to the inventory price when no rate is spoken. The rate is only used if it was said in the voice/text.
 
 ## [1.7.0] - 2026-12-26
 
