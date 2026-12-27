@@ -4607,7 +4607,7 @@ function billVoiceCommitHeard(parsed, options = {}) {
     }
     d.items.push({
       productId: product ? product.id : '',
-      name: spoken,
+      name: product ? product.name : (spoken || item.name || 'Item'),
       sku: product ? (product.sku || '') : '',
       unit: product ? (product.unit || item.unit || '') : (item.unit || ''),
       qty,
@@ -5012,9 +5012,9 @@ function voiceApplyText(opts) {
     return;
   }
 
-  // Mic phrases arrive one at a time — append them so a full spoken bill builds
-  // up instead of each phrase replacing the previous one.
-  voiceState.items = options.fromMic ? [...voiceState.items, ...parsedItems] : parsedItems;
+  // For mic input, show only the newly spoken item(s) in review so the next
+  // spoken item doesn't mix with the previous one. (Text box is cleared below.)
+  voiceState.items = parsedItems;
   voiceState.pendingSave = false;
 
   const summary = [];
@@ -5023,6 +5023,13 @@ function voiceApplyText(opts) {
   if (voiceState.payment) summary.push(voiceState.payment);
   if (voiceState.received != null) summary.push(`received ${fmt(voiceState.received)}`);
   voiceLog(`Heard · ${voiceLangLabel(voicePreferredLang())}`, parsed.transcript || text);
+
+  // After a spoken phrase is processed, clear the text box so the next
+  // spoken item doesn't get mixed with the previous one.
+  if (options.fromMic) {
+    voiceState.text = '';
+    voiceState.interim = '';
+  }
 
   if (S().voiceAutoBill && options.fromMic && parsed.items.length) {
     voiceAutoCommit(parsed);
@@ -5096,9 +5103,9 @@ function voiceAddToBill(options) {
   voiceState.received = null;
   voiceState.discount = 0;
   voiceState.pendingSave = false;
-  voiceState.status = opts.stay ? 'Added to the bill — speak or type the next item.' : '';
+  voiceState.status = 'Added to bill — speak the next item.';
   if (!opts.silent) toast(`${added} item${added === 1 ? '' : 's'} added to the bill${unmatched ? ` · ${unmatched} matched by name only` : ''}`);
-  if (opts.stay) render();
+  if (opts.stay || currentPage === 'voice') render();
   else navigate('billing');
   return true;
 }
