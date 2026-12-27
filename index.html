@@ -1313,6 +1313,17 @@ function vpUnitCanonical(raw) {
   return VP_UNIT_LOOKUP[token] || VP_UNIT_LOOKUP[vpStripNepaliSuffix(token).base] || token;
 }
 
+function vpConvertQty(qty, fromUnit, toUnit) {
+  const from = vpUnitCanonical(fromUnit);
+  const to = vpUnitCanonical(toUnit);
+  if (!from || !to || from === to) return null;
+  const mass = { g: 1, kg: 1000, quintal: 100000 };
+  const volume = { ml: 1, l: 1000 };
+  if (mass[from] != null && mass[to] != null) return vpFloat((num(qty) * mass[from]) / mass[to]);
+  if (volume[from] != null && volume[to] != null) return vpFloat((num(qty) * volume[from]) / volume[to]);
+  return null;
+}
+
 function vpIsCurrencyToken(raw) {
   const token = String(raw == null ? '' : raw).toLowerCase().trim();
   if (!token) return false;
@@ -1806,15 +1817,57 @@ function vpParseSegment(tokens, products, options = {}) {
   if (!product && !phrase) return null;
   if (!product && match.score < 0.2 && !groups.length) return null;
 
-  const spokenUnit = quantityGroup && quantityGroup.unit ? quantityGroup.unit : '';
+  let spokenUnit = quantityGroup && quantityGroup.unit ? quantityGroup.unit : '';
   const productUnit = product && product.unit ? String(product.unit) : '';
-  const unit = spokenUnit || productUnit;
-  const unitMismatch = !!(spokenUnit && productUnit
+  let unit = spokenUnit || productUnit;
+  let unitMismatch = !!(spokenUnit && productUnit
     && vpUnitCanonical(spokenUnit) !== vpUnitCanonical(productUnit)
     && !(vpUnitCanonical(spokenUnit) === 'pcs' && ['pcs', 'piece', 'unit'].includes(vpUnitCanonical(productUnit))));
 
   if (quantity == null || quantity <= 0) quantity = 1;
   if (!Number.isFinite(rate)) rate = 0;
+
+  // When user speaks in a compatible unit (e.g. "500 gram sugar" but product is kg),
+  // convert qty into the product's unit so billing and stock are correct.
+  if (product && spokenUnit && productUnit && unitMismatch) {
+    const convertedQty = vpConvertQty(quantity, spokenUnit, productUnit);
+    if (convertedQty != null) {
+      const originalQty = quantity;
+      quantity = convertedQty;
+      unit = productUnit;
+      unitMismatch = false;
+
+      // If a rate was spoken, decide whether it means "per product unit" or
+      // "total for this quantity" (common: "500 gram chini 60" => Rs 60 total).
+      if (rateExplicit && rate > 0) {
+        const productPrice = num(product.price);
+        const asPerUnitTotal = r2(quantity * rate);          // rate treated as per-product-unit
+        const asTotalPerUnit = quantity > 0 ? r2(rate / quantity) : rate; // rate treated as total
+        const explicitPerUnit = !!(rateGroup && (rateGroup.currency || rateGroup.rate));
+        if (productPrice > 0) {
+          const dPerUnit = Math.abs(rate - productPrice);
+          const dTotal = Math.abs(asTotalPerUnit - productPrice);
+          // If treating as total gives a per-unit price much closer to saved price, use it.
+          if (dTotal + 0.01 < dPerUnit && asTotalPerUnit > 0) {
+            rate = asTotalPerUnit;
+          }
+          // If user explicitly marked per-unit (e.g. "120 per kg") keep it.
+          else if (explicitPerUnit && dPerUnit <= dTotal + 0.01) {
+            /* keep rate as per-product-unit */
+          }
+          // else keep rate as per-product-unit
+        } else if (!explicitPerUnit && originalQty > 0 && quantity < 1 && asTotalPerUnit > 0) {
+          // No saved price, small converted qty (e.g. 500g): spoken amount is usually the total.
+          rate = asTotalPerUnit;
+        }
+      }
+    }
+  }
+
+  // If no explicit rate was spoken, fall back to the matched product's saved price.
+  if ((!Number.isFinite(rate) || rate <= 0) && !rateExplicit && product && num(product.price) > 0) {
+    rate = num(product.price);
+  }
 
   const topCandidate = match.candidates[0];
   const secondCandidate = match.candidates[1];
@@ -4357,20 +4410,20 @@ function voiceStartSession(options) {
 
     rec.onend = () => {
       if (!isActive() || state.stopping) return;
-      if (langs.length > 1 && !session.failed.has(lang) && Date.now() - session.lastSpeechAt > 1500) {
+      if (langs.length > 1 && Date.now() - session.lastSpeechAt > 4000) {
         // The recognizer ended silently with no speech in this language.
-        // Rotate to the next language in mixed mode instead of restarting
-        // the same one forever (which left the mic "running" with no results).
-        session.failed.add(lang);
-        const next = langs.findIndex((l) => !session.failed.has(l));
-        if (next >= 0) {
+        // Rotate to the next language in mixed mode, but only after a longer
+        // quiet period so we don't flip away while the user is speaking.
+        session.noSpeechLang = (session.noSpeechLang || 0) + 1;
+        if (session.noSpeechLang >= 2) {
+          session.noSpeechLang = 0;
+          const next = (session.langIndex + 1) % langs.length;
           session.langIndex = next;
           session.noSpeech = 0;
-          onStatus(`No speech in ${voiceLangLabel(lang)} — trying ${voiceLangLabel(langs[next])}`);
-        } else {
-          session.failed.clear();
-          session.langIndex = 0;
+          onStatus(`No speech heard — trying ${voiceLangLabel(langs[next])} mode. Keep speaking.`);
         }
+      } else {
+        session.noSpeechLang = 0;
       }
       restart(160);
     };
@@ -5012,9 +5065,10 @@ function voiceApplyText(opts) {
     return;
   }
 
-  // For mic input, show only the newly spoken item(s) in review so the next
-  // spoken item doesn't mix with the previous one. (Text box is cleared below.)
-  voiceState.items = parsedItems;
+  // Mic phrases arrive one at a time — append them so the spoken bill builds up
+  // in the review/preview section. The user can review all items then add/save.
+  // For mic input we keep previous reviewed items and append new ones.
+  voiceState.items = options.fromMic ? [...voiceState.items, ...parsedItems] : parsedItems;
   voiceState.pendingSave = false;
 
   const summary = [];
