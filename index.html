@@ -4027,6 +4027,9 @@ const voiceState = {
   engineMode: '',
   installing: false,
   startToken: 0,
+  // record-then-extract buffer (ChatGPT-style: record first, extract on stop)
+  buffer: '',
+  bufferChunks: [],
 };
 
 const billVoice = {
@@ -4201,7 +4204,22 @@ function voiceStopRecognition(rec) {
   });
 }
 
-function voiceStop(silent) {
+function voiceStop(opts) {
+  const options = (opts && typeof opts === 'object') ? opts : { silent: !!opts };
+  const extract = !!options.extract;
+  const session = voiceState.session;
+  // Flush any pending final chunk so the last spoken words are not lost.
+  if (session && session.flushTimer) { clearTimeout(session.flushTimer); session.flushTimer = null; }
+  if (session && session.pendingFinal) {
+    const pending = String(session.pendingFinal || '').trim();
+    if (pending) {
+      voiceState.buffer = `${String(voiceState.buffer || '').trim()} ${pending}`.trim();
+      voiceState.bufferChunks = Array.isArray(voiceState.bufferChunks) ? voiceState.bufferChunks : [];
+      voiceState.bufferChunks.push(pending);
+    }
+    session.pendingFinal = '';
+    session.pendingScore = 0;
+  }
   voiceState.startToken += 1;
   voiceState.stopping = true;
   voiceState.listening = false;
@@ -4209,9 +4227,25 @@ function voiceStop(silent) {
   voiceState.recognition = null;
   voiceState.session = null;
   voiceStopRecognition(rec);
+  const buffered = String(voiceState.buffer || '').trim();
   voiceState.interim = '';
-  voiceState.status = 'Mic stopped';
-  if (!silent) {
+  if (extract && buffered) {
+    // Record-then-extract: turn the full buffered speech into bill items now.
+    voiceState.text = buffered;
+    voiceState.status = 'Extracting bill from your recording…';
+    if (!options.silent) render();
+    voiceApplyText({ fromMic: false, chunk: buffered });
+    voiceState.buffer = '';
+    voiceState.bufferChunks = [];
+    voiceState.status = voiceState.items.length
+      ? `Extracted ${voiceState.items.length} item${voiceState.items.length === 1 ? '' : 's'} — review, then Save/Print.`
+      : 'Could not understand items. Edit the text and press Extract bill.';
+    if (!options.silent) render();
+    toast(voiceState.items.length ? 'Bill extracted from voice' : 'No items found — edit text and try Extract', voiceState.items.length ? 'ok' : 'warn');
+    return;
+  }
+  voiceState.status = buffered ? 'Recording stopped — press Extract bill to make the bill.' : 'Mic stopped';
+  if (!options.silent) {
     render();
     voiceCheckEngine(true);
   }
@@ -4561,8 +4595,7 @@ async function voiceInstallPack() {
 
 async function voiceToggle() {
   if (voiceState.listening) {
-    voiceStop();
-    toast('Microphone stopped');
+    voiceStop({ extract: true });
     return;
   }
   if (billVoice.listening) billVoiceStop(true);
@@ -4571,6 +4604,8 @@ async function voiceToggle() {
   voiceState.stopping = false;
   voiceState.error = '';
   voiceState.interim = '';
+  voiceState.buffer = '';
+  voiceState.bufferChunks = [];
   voiceState.status = 'Starting microphone…';
   voiceState.engineLang = voicePreferredLang();
   voiceState.engine = 'checking';
@@ -4594,11 +4629,22 @@ async function voiceToggle() {
   const isActive = () => voiceState.startToken === token;
   const dispatchFinal = voiceFinalDispatcher(isActive, (text) => {
     if (!isActive()) return;
-    voiceState.text = `${voiceState.text} ${text}`.trim();
+    // RECORD-THEN-EXTRACT: buffer the speech while recording; extract into bill on stop.
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    voiceState.buffer = `${voiceState.buffer} ${clean}`.trim();
+    voiceState.bufferChunks.push(clean);
     voiceState.interim = '';
-    voiceBeep(1040, 0.07);
-    voiceVibrate(18);
-    voiceApplyText({ speak: !!S().voiceSpeak, fromMic: true, chunk: text });
+    voiceState.text = voiceState.buffer; // show what's been captured
+    voiceBeep(1040, 0.05);
+    voiceVibrate(10);
+    const live = $('#voiceInterim');
+    if (live) live.textContent = clean;
+    const wrap = $('#voiceInterimWrap');
+    if (wrap) wrap.hidden = false;
+    // update status without full re-render to avoid interrupting mic
+    const statusEl = document.querySelector('.voice-status');
+    if (statusEl) statusEl.innerHTML = `<span class="dot"></span>${esc(`Recording… captured: ${voiceState.buffer.slice(-80)}`)}`;
   });
 
   voiceStartSession({
@@ -4615,17 +4661,19 @@ async function voiceToggle() {
     onInterim: (interim) => {
       voiceState.interim = interim;
       const interimEl = $('#voiceInterim');
-      if (interimEl) interimEl.textContent = interim;
+      if (interimEl) interimEl.textContent = interim || '(listening…)';
       const interimWrap = $('#voiceInterimWrap');
-      if (interimWrap) interimWrap.hidden = !interim;
+      if (interimWrap) interimWrap.hidden = !interim && !voiceState.listening;
     },
     onFinal: (text, score) => dispatchFinal(text, score),
     onFail: (code, message) => {
-      voiceState.error = message;
-      voiceState.status = '';
+      // If we already captured something, keep it for extraction.
+      const hadBuffer = !!String(voiceState.buffer || '').trim();
+      voiceState.error = hadBuffer ? '' : message;
+      voiceState.status = hadBuffer ? 'Mic stopped — press Extract to make the bill.' : '';
       voiceLog('Microphone error', message, true);
       render();
-      toast(code === 'unsupported' ? 'Use the text box below to type the bill' : 'Type the bill below, or try the mic again', 'warn');
+      if (!hadBuffer) toast(code === 'unsupported' ? 'Use the text box below to type the bill' : 'Type the bill below, or try the mic again', 'warn');
     },
   });
 }
@@ -5065,10 +5113,10 @@ function voiceApplyText(opts) {
     return;
   }
 
-  // Mic phrases arrive one at a time — append them so the spoken bill builds up
-  // in the review/preview section. The user can review all items then add/save.
-  // For mic input we keep previous reviewed items and append new ones.
-  voiceState.items = options.fromMic ? [...voiceState.items, ...parsedItems] : parsedItems;
+  // Build the review/preview list. Record-then-extract replaces with the full
+  // extracted result; mic/append mode accumulates.
+  const shouldAppend = !!options.fromMic || !!options.append;
+  voiceState.items = shouldAppend ? [...voiceState.items, ...parsedItems] : parsedItems;
   voiceState.pendingSave = false;
 
   const summary = [];
@@ -5293,10 +5341,10 @@ function voiceHTML() {
           <div class="voice-status ${statusClass}"><span class="dot"></span>${esc(statusText)}</div>
         </div>
         <div class="voice-mic-wrap">
-          <button type="button" class="voice-orb ${voiceState.listening ? 'listening' : ''}" data-act="voice-toggle" aria-label="${voiceState.listening ? 'Stop microphone' : 'Start microphone'}">
+          <button type="button" class="voice-orb ${voiceState.listening ? 'listening' : ''}" data-act="voice-toggle" aria-label="${voiceState.listening ? 'Stop and extract bill' : 'Start recording'}">
             ${ico(voiceState.listening ? 'close' : 'mic')}
           </button>
-          <small>${voiceState.listening ? 'Tap to stop' : 'Tap to speak'}</small>
+          <small>${voiceState.listening ? 'Tap to stop & extract' : 'Tap to record'}</small>
         </div>
       </section>
 
