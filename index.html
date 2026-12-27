@@ -4227,21 +4227,26 @@ function voiceStop(opts) {
   voiceState.recognition = null;
   voiceState.session = null;
   voiceStopRecognition(rec);
-  const buffered = String(voiceState.buffer || '').trim();
+  // Fallback: if no final chunks were captured, use the last interim/text.
+  let buffered = String(voiceState.buffer || '').trim();
+  if (!buffered) {
+    const fallback = String(voiceState.interim || voiceState.text || '').trim();
+    if (fallback) buffered = fallback;
+  }
   voiceState.interim = '';
   if (extract && buffered) {
-    // Record-then-extract: turn the full buffered speech into bill items now.
+    // Record first, then use AI speech recognition result to make the bill at the end.
     voiceState.text = buffered;
-    voiceState.status = 'Extracting bill from your recording…';
+    voiceState.status = 'AI is detecting your spoken words and making the bill…';
     if (!options.silent) render();
     voiceApplyText({ fromMic: false, chunk: buffered });
     voiceState.buffer = '';
     voiceState.bufferChunks = [];
     voiceState.status = voiceState.items.length
-      ? `Extracted ${voiceState.items.length} item${voiceState.items.length === 1 ? '' : 's'} — review, then Save/Print.`
-      : 'Could not understand items. Edit the text and press Extract bill.';
+      ? `Bill ready: ${voiceState.items.length} item${voiceState.items.length === 1 ? '' : 's'} detected — review, then Save/Print.`
+      : 'Could not detect bill items. Edit the text and press Extract bill.';
     if (!options.silent) render();
-    toast(voiceState.items.length ? 'Bill extracted from voice' : 'No items found — edit text and try Extract', voiceState.items.length ? 'ok' : 'warn');
+    toast(voiceState.items.length ? 'Bill made from voice' : 'No items found — edit text and try Extract', voiceState.items.length ? 'ok' : 'warn');
     return;
   }
   voiceState.status = buffered ? 'Recording stopped — press Extract bill to make the bill.' : 'Mic stopped';
@@ -4606,7 +4611,7 @@ async function voiceToggle() {
   voiceState.interim = '';
   voiceState.buffer = '';
   voiceState.bufferChunks = [];
-  voiceState.status = 'Starting microphone…';
+  voiceState.status = 'Recording… speak your full bill, then tap stop to make the bill';
   voiceState.engineLang = voicePreferredLang();
   voiceState.engine = 'checking';
   render();
@@ -5294,7 +5299,7 @@ function voiceHTML() {
   const statusClass = voiceState.error ? 'err' : voiceState.listening ? 'live' : '';
   const statusText = voiceState.error
     || voiceState.status
-    || (supported ? 'Ready — press the mic and speak your bill' : 'Live speech is not supported in this browser — type below');
+    || (supported ? 'Ready — tap record, speak the full bill, then stop to let AI make the bill' : 'Live speech is not supported in this browser — type below');
   const meta = [];
   if (voiceState.party && voiceState.party.name) meta.push(`<span class="voice-chip">${ico('users')} ${esc(voiceState.party.name)}${voiceState.party.phone ? ' · ' + esc(voiceState.party.phone) : ''}</span>`);
   if (voiceState.payment) meta.push(`<span class="voice-chip">${ico('receipt')} ${esc(voiceState.payment)}</span>`);
@@ -5341,10 +5346,11 @@ function voiceHTML() {
           <div class="voice-status ${statusClass}"><span class="dot"></span>${esc(statusText)}</div>
         </div>
         <div class="voice-mic-wrap">
-          <button type="button" class="voice-orb ${voiceState.listening ? 'listening' : ''}" data-act="voice-toggle" aria-label="${voiceState.listening ? 'Stop and extract bill' : 'Start recording'}">
+          <button type="button" class="voice-orb ${voiceState.listening ? 'listening' : ''}" data-act="voice-toggle" aria-label="${voiceState.listening ? 'Stop and make bill' : 'Start recording'}">
             ${ico(voiceState.listening ? 'close' : 'mic')}
           </button>
-          <small>${voiceState.listening ? 'Tap to stop & extract' : 'Tap to record'}</small>
+          <small>${voiceState.listening ? 'Tap to stop & make bill' : 'Tap to record'}</small>
+          <div class="muted" style="font-size:10px;text-align:center;max-width:120px">${voiceState.listening ? 'AI will detect words after stop' : 'Record first, AI makes bill'}</div>
         </div>
       </section>
 
