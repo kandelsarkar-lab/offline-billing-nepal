@@ -3821,7 +3821,7 @@ function saveBill(autoPrint, opts = {}) {
   const bad = d.items.find((it) => num(it.qty) <= 0 || num(it.rate) < 0);
   if (bad) { toast('Check quantity and rate of every item', 'warn'); return; }
   const totals = billTotals(d);
-  if (d.type !== 'estimate') {
+  if (d.type !== 'estimate' && !d.noStock) {
     const needed = new Map();
     d.items.forEach((it) => {
       const p = DB.products.find((x) => x.id === it.productId);
@@ -3867,7 +3867,7 @@ function saveBill(autoPrint, opts = {}) {
     createdAt: new Date().toISOString(),
   };
   inv.status = invoiceStatus(inv);
-  if (d.type !== 'estimate') {
+  if (d.type !== 'estimate' && !d.noStock) {
     inv.items.forEach((it) => {
       const p = DB.products.find((x) => x.id === it.productId);
       if (p && p.track !== false) p.stock = r2(num(p.stock) - num(it.qty));
@@ -4311,7 +4311,7 @@ function voiceStartSession(options) {
     rec.lang = lang;
     rec.interimResults = true;
     rec.continuous = true;
-    rec.maxAlternatives = 3;
+    rec.maxAlternatives = 5;
     if (session.wantLocal) {
       try { rec.processLocally = true; } catch (e) { /* older browser */ }
     }
@@ -4348,10 +4348,14 @@ function voiceStartSession(options) {
       let finalText = '';
       let interim = '';
       let bestScore = 0;
+      let bestConfidence = 0;
       session.lastSpeechAt = Date.now();
       for (let i = event.resultIndex; i < event.results.length; i += 1) {
         const result = event.results[i];
         const text = voiceBestAlternative(result);
+        if (result && result[0] && typeof result[0].confidence === 'number') {
+          bestConfidence = Math.max(bestConfidence, result[0].confidence);
+        }
         if (result.isFinal) {
           finalText += `${text} `;
           const score = voiceParseSignature(text).score;
@@ -4365,7 +4369,19 @@ function voiceStartSession(options) {
         session.lastFinalAt = Date.now();
         session.noSpeech = 0;
         session.networkErrors = 0;
-        onFinal(finalText.trim(), bestScore);
+        // Delay slightly so near-simultaneous final chunks can be merged and
+        // the deduper can pick the better transcript.
+        clearTimeout(session.flushTimer);
+        session.pendingFinal = `${session.pendingFinal || ''} ${finalText.trim()}`.trim();
+        session.pendingScore = Math.max(num(session.pendingScore), bestScore, bestConfidence * 2);
+        session.flushTimer = setTimeout(() => {
+          if (!isActive() || state.stopping) return;
+          const text = String(session.pendingFinal || '').trim();
+          const score = num(session.pendingScore);
+          session.pendingFinal = '';
+          session.pendingScore = 0;
+          if (text) onFinal(text, score);
+        }, 650);
       }
     };
 
@@ -4627,62 +4643,46 @@ function billVoiceStop(silent) {
   if (!silent) render();
 }
 
-/* Shared stock-checked commit used by the billing-page mic and the hands-free
-   Voice Bill auto-add. New items with a spoken price can be added by name so a
-   shopkeeper is never blocked by an unregistered product. */
+/* Voice-bill commit: make a standalone bill from spoken items WITHOUT touching
+   inventory/stock. This behaves like an estimate for stock purposes, but the
+   final bill is printed as a normal bill (no "estimate" label). */
 function billVoiceCommitHeard(parsed, options = {}) {
   const d = ensureDraft();
+  d.noStock = true; // never deduct/check inventory for voice-created bills
   let added = 0;
   let review = 0;
   let blocked = 0;
   const notes = [];
   const addedItems = [];
   parsed.items.forEach((item) => {
-    const product = item.productId ? DB.products.find((p) => p.id === item.productId) : null;
     const spoken = String(item.spokenName || item.name || '').trim();
-    const validNew = options.allowNew && !product && item.rateExplicit && item.rate > 0
-      && spoken.length >= 2 && /[\p{L}\p{M}]/u.test(spoken);
-    if (product && (item.needsReview || num(item.confidence) < 0.8)) { review += 1; return; }
-    if (!product && !validNew) { review += 1; return; }
-    let qty = num(item.qty) > 0 ? r2(num(item.qty)) : 1;
-    if (product && d.type !== 'estimate' && product.track !== false) {
-      const already = r2(d.items.filter((it) => it.productId === product.id).reduce((sum, it) => sum + num(it.qty), 0));
-      const available = r2(num(product.stock) - already);
-      if (available <= 0) {
-        blocked += 1;
-        notes.push(`${product.name} is out of stock`);
-        return;
-      }
-      if (qty > available) {
-        qty = available;
-        notes.push(`only ${available} ${product.unit || 'unit'} of ${product.name} left`);
-      }
-    }
+    const name = spoken || String(item.name || '').trim();
+    if (!name) { review += 1; return; }
+    const qty = num(item.qty) > 0 ? r2(num(item.qty)) : 1;
+    const rate = item.rate > 0 ? num(item.rate) : 0;
     d.items.push({
-      productId: product ? product.id : '',
-      name: product ? product.name : (spoken || item.name || 'Item'),
-      sku: product ? (product.sku || '') : '',
-      unit: product ? (product.unit || item.unit || '') : (item.unit || ''),
+      productId: '', // do not link to inventory
+      name,
+      sku: '',
+      unit: item.unit || '',
       qty,
-      rate: item.rate > 0 ? num(item.rate) : 0,
+      rate,
       disc: Math.max(0, Math.min(100, num(item.disc))),
-      vat: product ? product.vat !== false : item.vat !== false,
+      vat: item.vat !== false,
       vatRate: num(S().vatRate),
-      cost: product ? num(product.cost) : 0,
+      cost: 0,
     });
-    if (product) voiceLearnAlias(item, product);
     addedItems.push(item);
     added += 1;
   });
   if (parsed.party && String(parsed.party.name || '').trim()) {
-    const saved = DB.parties.find((p) => p.type === 'customer' && String(p.name || '').toLowerCase() === String(parsed.party.name).toLowerCase());
-    d.partyId = saved ? saved.id : '';
+    d.partyId = '';
     d.party = {
       name: parsed.party.name,
-      phone: parsed.party.phone || (saved ? saved.phone : '') || '',
-      address: parsed.party.address || (saved ? saved.address : '') || '',
-      pan: parsed.party.pan || (saved ? saved.pan : '') || '',
-      vat: parsed.party.vat || (saved ? saved.vat : '') || '',
+      phone: parsed.party.phone || '',
+      address: parsed.party.address || '',
+      pan: parsed.party.pan || '',
+      vat: parsed.party.vat || '',
     };
   }
   if (parsed.payment) d.payment = parsed.payment;
@@ -5114,40 +5114,39 @@ function voiceAddToBill(options) {
     return false;
   }
   const d = ensureDraft();
+  // Voice-created bills are standalone (no inventory/stock deduction), like an estimate
+  // in behavior, but the final bill is printed as a normal bill.
+  d.noStock = true;
   let added = 0;
-  let unmatched = 0;
   voiceState.items.forEach((item) => {
-    const product = item.productId ? DB.products.find((p) => p.id === item.productId) : null;
-    if (!product) unmatched += 1;
+    const name = String(item.name || item.spokenName || '').trim() || 'Item';
     d.items.push({
-      productId: product ? product.id : '',
-      name: product ? product.name : (item.name || 'Item'),
-      sku: product ? (product.sku || '') : '',
-      unit: product ? (product.unit || item.unit || '') : (item.unit || ''),
+      productId: '',
+      name,
+      sku: '',
+      unit: item.unit || '',
       qty: num(item.qty) > 0 ? num(item.qty) : 1,
       rate: Math.max(0, num(item.rate)),
       disc: Math.max(0, Math.min(100, num(item.disc))),
-      vat: product ? product.vat !== false : item.vat !== false,
+      vat: item.vat !== false,
       vatRate: num(S().vatRate),
-      cost: product ? num(product.cost) : 0,
+      cost: 0,
     });
     added += 1;
-    if (product) voiceLearnAlias(item, product);
   });
   if (voiceState.party && String(voiceState.party.name || '').trim()) {
-    const saved = DB.parties.find((p) => p.type === 'customer' && String(p.name || '').toLowerCase() === String(voiceState.party.name).toLowerCase());
-    d.partyId = saved ? saved.id : '';
+    d.partyId = '';
     d.party = {
       name: voiceState.party.name,
-      phone: voiceState.party.phone || (saved ? saved.phone : '') || '',
-      address: voiceState.party.address || (saved ? saved.address : '') || '',
-      pan: voiceState.party.pan || (saved ? saved.pan : '') || '',
-      vat: voiceState.party.vat || (saved ? saved.vat : '') || '',
+      phone: voiceState.party.phone || '',
+      address: voiceState.party.address || '',
+      pan: voiceState.party.pan || '',
+      vat: voiceState.party.vat || '',
     };
   }
   if (voiceState.payment) d.payment = voiceState.payment;
   if (voiceState.received != null) d.received = num(voiceState.received);
-  voiceLog('Added to bill', `${added} item${added === 1 ? '' : 's'}${unmatched ? ` · ${unmatched} without a saved product` : ''}`);
+  voiceLog('Added to bill', `${added} item${added === 1 ? '' : 's'}`);
   voiceState.items = [];
   voiceState.text = '';
   voiceState.interim = '';
@@ -5158,7 +5157,7 @@ function voiceAddToBill(options) {
   voiceState.discount = 0;
   voiceState.pendingSave = false;
   voiceState.status = 'Added to bill — speak the next item.';
-  if (!opts.silent) toast(`${added} item${added === 1 ? '' : 's'} added to the bill${unmatched ? ` · ${unmatched} matched by name only` : ''}`);
+  if (!opts.silent) toast(`${added} item${added === 1 ? '' : 's'} added to the bill`);
   if (opts.stay || currentPage === 'voice') render();
   else navigate('billing');
   return true;
@@ -5170,6 +5169,8 @@ function voiceSave() {
     toast('Add at least one item to the bill', 'warn');
     return;
   }
+  // Voice bills are standalone (no inventory/stock deduction) but print as a normal bill.
+  draft.noStock = true;
   navigate('billing');
   saveBill(false);
 }
@@ -7037,7 +7038,7 @@ function invoiceTemplate(inv, size) {
         <div class="inv-sign">Authorised signature</div>
       </div>
     </div>
-    <div class="inv-note">${esc(s.footerNote || 'Thank you for your business!')} · This is a computer generated ${inv.type === 'estimate' ? 'estimate' : 'invoice'}.</div>
+    <div class="inv-note">${esc(s.footerNote || 'Thank you for your business!')} · This is a computer generated invoice.</div>
   </div>`;
 }
 
